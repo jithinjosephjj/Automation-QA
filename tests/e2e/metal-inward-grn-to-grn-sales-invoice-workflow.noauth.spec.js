@@ -11,7 +11,7 @@ const state = makeState('e2e-grn-sales-state.json');
  * GRN-type sales invoice (Transaction Sub Type "GRN" - priced later), with
  * the usual stock steps in between - all at Cochin:
  *
- *   TC-GRN-01  Metal Inward (GRN)     Sub Transaction Type GRN / Stock / Direct, vendor Luxurio, 1 pc Tendulkar 91.60, 60 g
+ *   TC-GRN-01  Metal Inward (GRN)     Sub Transaction Type GRN / Stock / Direct, vendor RAJA, 1 pc Tendulkar 91.60, 60 g
  *   TC-GRN-02  Lot Generation         from the inward
  *   TC-GRN-03  Barcode                one tag from the lot (as the barcode employee suja)
  *   TC-GRN-04  Counter Allocation     fetch the lot (the tag's RFID is kept)
@@ -32,7 +32,7 @@ const DATA = {
     subTransactionType: 'GRN', // selected FIRST - it drives the vendor fetch; #invoiceNo is relabelled "Voucher Number"
     inwardType: 'Stock',
     purchaseType: 'Direct',
-    vendor: 'Luxurio',
+    vendor: 'RAJA',
     purchaser: 'Ajin G',
     item: {
       entryMode: 'SINGLE TAG',
@@ -63,7 +63,7 @@ async function login(loginPage, creds = {}) {
 }
 
 test.describe('Metal Inward GRN - GRN Sales Invoice - Workflow', () => {
-  test('TC-GRN-01 metal inward (GRN / Stock / Direct, Luxurio)', async ({ loginPage, metalInward, page }) => {
+  test('TC-GRN-01 metal inward (GRN / Stock / Direct, RAJA)', async ({ loginPage, metalInward, page }) => {
     test.setTimeout(600_000);
     state.reset(); // a new inward starts a new chain
     await login(loginPage);

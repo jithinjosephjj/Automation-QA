@@ -11,7 +11,7 @@ const env = require('../../utils/env');
  *   Business Unit:        Cochin
  *   Inward Type:          Stock
  *   Purchase Type:        Direct
- *   Vendor:               Luxurio (Credit Days auto 89 → Due Date auto)
+ *   Vendor:               RAJA (Credit Days auto from the vendor → Due Date auto; Luxurio lost Gold,Ring-Tendulkar on qa 18-11-2026)
  *   Article:              Tendulkar (typed search; back-fills Gold / Ring)
  *   Purity:               91.60      No Of Pcs: 1
  *   Gross Weight:         60.000 (60 g keeps the value-approval gate green)
@@ -39,14 +39,14 @@ test.describe('Metal Inward - GRN workflow', () => {
     await expect(metalInward.tab).toBeVisible();
     await metalInward.openAddWizard();
 
-    // ---- Basic Details: GRN / Cochin / Stock / Direct / Luxurio ----
+    // ---- Basic Details: GRN / Cochin / Stock / Direct / RAJA ----
     const voucherNo = uniqueRef('MI-GRN');
     const picked = await metalInward.fillBasicDetails({
       subTransactionType: 'GRN',
       businessUnit: env.BU,
       inwardType: 'Stock',
       purchaseType: 'Direct',
-      vendor: 'Luxurio',
+      vendor: 'RAJA',
       purchaser: 'Ajin G',
       invoiceNo: voucherNo, // #invoiceNo carries the "Voucher Number" label on GRN
     });
@@ -54,10 +54,10 @@ test.describe('Metal Inward - GRN workflow', () => {
     expect(picked.subTransactionType).toContain('GRN');
     expect(picked.inwardType).toEqual(['Stock', 'Order']);
     expect(picked.purchaseType).toEqual(['Direct', 'Goods Receipt']);
-    expect(picked.vendor).toContain('Luxurio');
+    expect(picked.vendor).toContain('RAJA');
 
     // Credit Days auto-populates from the vendor; Due Date is calculated and
-    // locked (89 days for Luxurio at the time of mapping - config-owned, so
+    // locked (89 days for Luxurio when mapped, RAJA's own value since 18-11-2026 - config-owned, so
     // assert presence, not the exact number).
     await expect(metalInward.creditDays).not.toHaveValue('');
     await expect(metalInward.dueDate).toBeDisabled();
@@ -88,11 +88,11 @@ test.describe('Metal Inward - GRN workflow', () => {
     expect(await metalInward.numberOf('Gross Weight')).toBeCloseTo(60, 3);
     expect(await metalInward.numberOf('Net Weight')).toBeCloseTo(60, 3);
 
-    // Wastage / making auto-populate from the VENDOR's config - Luxurio's
+    // Wastage / making auto-populate from the VENDOR's config - RAJA's
     // values are config-owned, so log them and only assert they parsed.
     const wastage = await metalInward.numberOf('Wastage');
     const makingCharges = await metalInward.numberOf('Making Charges');
-    console.log(`Luxurio vendor config: wastage=${wastage}, making charges=${makingCharges}`);
+    console.log(`RAJA vendor config: wastage=${wastage}, making charges=${makingCharges}`);
     expect(Number.isNaN(wastage)).toBe(false);
     expect(Number.isNaN(makingCharges)).toBe(false);
 
@@ -113,7 +113,13 @@ test.describe('Metal Inward - GRN workflow', () => {
     expect(amount('Gross Weight')).toBeCloseTo(60, 3);
     expect(amount('Net Weight')).toBeCloseTo(60, 3);
     expect(amount('Metal Amount')).toBe(0);
-    expect(amount('Making Amount')).toBeCloseTo(makingCharges * 60, 1);
+    // Making Amount depends on the vendor's Making On: per gram (Luxurio) it is
+    // the charge x 60 g net; per piece / flat (RAJA: 1200 for the 1 pc, 18-11-2026)
+    // it is the charge itself. Accept either - the vendor config is qa-owned.
+    const makingAmount = amount('Making Amount');
+    const perGram = Math.abs(makingAmount - makingCharges * 60) < 0.05;
+    const perPiece = Math.abs(makingAmount - makingCharges) < 0.05;
+    expect(perGram || perPiece, `Making Amount ${makingAmount} = making charge ${makingCharges} x 60 g (per gram) or x 1 pc (per piece)`).toBe(true);
 
     // ---- Next -> Review & Submit ----
     await metalInward.clickNext();

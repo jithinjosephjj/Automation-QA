@@ -7,7 +7,7 @@ const state = makeState('e2e-remodel-state.json');
 /**
  * E2E WORKFLOW — METAL INWARD / REMODEL ISSUE / REMODEL RECEIPT.
  *
- * Chain (QA lead recording, 02-09-2026): Metal Inward (stock, vendor
+ * Chain (QA lead recording, 02-09-2026): Metal Inward (stock, vendor RAJA since 18-11-2026 - Luxurio lost Gold,Ring-Tendulkar on qa; the remodel ISSUE keeps vendor
  * Luxurio - the remodel screens list catalog vendors only, RAJA is absent)
  * → Remodel Issue (/inv/app-issue-list Remodel tab: Remodel Type "Bangle
  * size alteration" + vendor + Stock Source "Inward" + "Metal Inward" →
@@ -24,7 +24,7 @@ const DATA = {
     subTransactionType: 'Invoice',
     inwardType: 'Stock',
     purchaseType: 'Direct',
-    vendor: 'Luxurio',
+    vendor: 'RAJA',
     purchaser: 'Abc',
     item: {
       entryMode: 'SINGLE TAG',

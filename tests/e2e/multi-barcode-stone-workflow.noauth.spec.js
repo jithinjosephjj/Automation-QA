@@ -19,7 +19,7 @@ const state = makeState('e2e-multi-barcode-stone-state.json');
  *              Inward, employee Ubaid, Location Kakkanad)
  *   TC-MBS-03  suja:  Barcode Generation (Item Type Stone, Stock): Pieces 10, Stone
  *              Gross Weight 100, Multi Barcode ticked with 10 -> Submit answers with 10
- *              tag references; the post-save Barcode Print (Copies 10) when qa has a
+ *              tag references; the post-save Barcode Print (Copies 1) when qa has a
  *              print configuration for stone tags, else recorded as a setup gap
  *
  * Numbers chain through e2e-multi-barcode-stone-state.json. MUST run headed.
@@ -54,7 +54,7 @@ const DATA = {
     grossWeight: 100,
     multiBarcode: TAGS,
     descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' },
-    print: { destination: process.env.PRINTER || undefined, copies: Number(process.env.PRINT_COPIES || 10) },
+    print: { destination: process.env.PRINTER || undefined, copies: Number(process.env.PRINT_COPIES || 1) },
   },
 };
 

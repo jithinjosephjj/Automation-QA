@@ -7,7 +7,7 @@ const state = makeState('e2e-hallmark-state.json');
 /**
  * E2E WORKFLOW — METAL INWARD / HALLMARK ISSUE / HALLMARK RECEIPT.
  *
- * Chain: Metal Inward (stock, vendor Luxurio - the hallmark screens list
+ * Chain: Metal Inward (stock, vendor RAJA since 18-11-2026 - Luxurio lost Gold,Ring-Tendulkar on qa; the hallmark ISSUE keeps vendor Luxurio: the hallmark screens list
  * catalog vendors, and the receipt lists only vendors with pending
  * hallmark issues) → Hallmark Issue (/inv/app-issue-list Hallmark tab:
  * vendor + Stock Source "Inward" + "Metal Inward" → inward row → count-
@@ -23,7 +23,7 @@ const DATA = {
     subTransactionType: 'Invoice',
     inwardType: 'Stock',
     purchaseType: 'Direct',
-    vendor: 'Luxurio',
+    vendor: 'RAJA',
     purchaser: 'Abc',
     item: {
       entryMode: 'SINGLE TAG',

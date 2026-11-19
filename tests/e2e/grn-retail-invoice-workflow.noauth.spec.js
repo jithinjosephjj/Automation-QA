@@ -18,7 +18,7 @@ const state = makeState('e2e-grn-retail-invoice-state.json');
  *   TC-GRI-01  Kakkanad, admin: Procurement > Stock Inward > Metal, Sub
  *              Transaction Type GRN (picked FIRST - it drives the vendor fetch;
  *              #invoiceNo is relabelled "Voucher Number") / Stock / Direct,
- *              vendor Luxurio; Tendulkar 91.60, 1 pc, 60 g, no rate (the GRN
+ *              vendor RAJA; Tendulkar 91.60, 1 pc, 60 g, no rate (the GRN
  *              item form carries none); "Process with Barcode or Lot?" = No
  *   TC-GRI-02  Kakkanad, admin: Lot Generation (employee Ubaid, Location Kakkanad)
  *   TC-GRI-03  Kakkanad, suja:  Barcode Generation for the lot (1 piece, Additional
@@ -42,7 +42,7 @@ const state = makeState('e2e-grn-retail-invoice-state.json');
  */
 
 const HEAD_OFFICE = 'Kakkanad';
-const VENDOR = process.env.VENDOR || 'Luxurio'; // the GRN vendor of the GRN chains (Credit Days auto-fill)
+const VENDOR = process.env.VENDOR || 'RAJA'; // the GRN vendor of the GRN chains (RAJA since 18-11-2026: Luxurio lost Gold,Ring-Tendulkar on qa) (Credit Days auto-fill)
 
 const DATA = {
   inward: {

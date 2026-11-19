@@ -57,8 +57,21 @@ class MetalInwardPage extends StockInwardBasePage {
   async fillJobworkBasicDetails({ businessUnit = 'Cochin', vendor = 'RAJA', inwardType = 'Order', invoiceNo, invoiceDate } = {}) {
     await this.pick('subTransactionType', 'Jobwork');
     await this.pick('businessUnit', businessUnit, { exact: true });
-    // "Order" for jobworks raised from an order; "Direct" for direct jobworks
-    await this.pick('inwardType', inwardType, { exact: true });
+    // Inward Type auto-populates for Jobwork ("Order", 18-11-2026) and the app
+    // locks the control - a pick on the disabled dropdown finds no options and
+    // throws. Read what the app landed on; pick only when the control is still
+    // open and empty (older builds).
+    await this.settle(1_500); // the auto-fill lands after the sub type pick
+    const inwardHost = this.select('inwardType');
+    const locked = (await inwardHost.locator('input[role="combobox"]').isDisabled().catch(() => false))
+      || (await inwardHost.evaluate((el) => el.classList.contains('ng-select-disabled')).catch(() => false));
+    const landed = await this.selectValue('inwardType');
+    if (locked || landed) {
+      console.log(`jobwork inward: Inward Type auto-populated "${landed}"${locked ? ' (locked)' : ''} - not picking`);
+    } else {
+      // "Order" for jobworks raised from an order; "Direct" for direct jobworks
+      await this.pick('inwardType', inwardType, { exact: true });
+    }
     await this.pick('purchaseType', 'Direct', { exact: true });
     await this.settle(2_000); // vendor list refetches per the types
     await this.pick('vendor', vendor);

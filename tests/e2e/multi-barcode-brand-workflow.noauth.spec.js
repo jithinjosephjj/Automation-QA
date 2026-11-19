@@ -7,7 +7,7 @@ const state = makeState('e2e-multi-barcode-brand-state.json');
 /**
  * E2E WORKFLOW — MULTI BARCODE for BRAND: BRAND INWARD (100 pcs, 1000 g) -> LOT
  * (Item Type Brand) -> BRAND BARCODE with "Multi Barcode" ticked (10 tags of
- * 10 pcs / 100 g) and the post-save Barcode Print (Copies 10). Requested
+ * 10 pcs / 100 g) and the post-save Barcode Print (Copies 1). Requested
  * 14-11-2026 ("do multibarcode for brand inward"); the metal twin is
  * multi-barcode-metal-workflow.noauth.spec.js.
  *
@@ -57,7 +57,7 @@ const DATA = {
     grossWeight: 100,
     multiBarcode: TAGS,
     descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' },
-    print: undefined, // no barcode print for Brand (user 14-11-2026: qa has no print configuration for brand tags - 501 'No print configuration is available')
+    print: { destination: process.env.PRINTER || undefined, copies: Number(process.env.PRINT_COPIES || 1) }, // the post-save Barcode Print dialog: the (first) printer, Copies 1 (default 1 copy since 19-11-2026, PRINT_COPIES overrides); qa had no print configuration for brand tags on 14-11-2026 (501) - then the setup-gap path records it
   },
 };
 

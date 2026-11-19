@@ -17,7 +17,7 @@ const state = makeState('e2e-multi-barcode-metal-state.json');
  *              Multi Barcode ticked with 10, Additional Charges, no counter -> Submit:
  *              the save answers with 10 tag references (10 x 10 pcs / 100 g = the lot);
  *              the post-save Barcode Print dialog: Label Template as offered, Destination =
- *              the (first) printer, Copies 10, Print
+ *              the (first) printer, Copies 1, Print
  *
  * Numbers chain through e2e-multi-barcode-metal-state.json. MUST run headed.
  */
@@ -39,7 +39,7 @@ const DATA = {
     multiBarcode: Number(process.env.MULTI_BARCODE || 10),
     descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' },
     counter: null,
-    print: { destination: process.env.PRINTER || undefined, copies: Number(process.env.PRINT_COPIES || 10) }, // the post-save Barcode Print dialog: the (first) printer, Copies 10, Print (user 14-11-2026)
+    print: { destination: process.env.PRINTER || undefined, copies: Number(process.env.PRINT_COPIES || 1) }, // the post-save Barcode Print dialog: the (first) printer, Copies 1, Print (user 14-11-2026; default 1 copy since 19-11-2026, PRINT_COPIES overrides)
   },
 };
 

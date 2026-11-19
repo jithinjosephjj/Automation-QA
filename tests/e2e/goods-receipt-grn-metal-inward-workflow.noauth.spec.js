@@ -9,7 +9,7 @@ const state = makeState('e2e-goods-receipt-grn-state.json');
  *
  * Chain (user screenshot, 16-09-2026):
  *   1. Goods Receipt /prc/view-goods-receipt, Generation Type "Direct":
- *      Vendor Luxurio, Material Metal, free-text Description,
+ *      Vendor RAJA (Luxurio lost Gold,Ring-Tendulkar on qa, 18-11-2026), Material Metal, free-text Description,
  *      Gold / Ring / 91.60, Qty 50, Gross Weight with Tare 100.000,
  *      Stone Weight 10.000 → Net Weight 90.000 (calculated).
  *   2. Metal Inward, Sub Transaction Type GRN + Purchase Type "Goods
@@ -21,7 +21,7 @@ const state = makeState('e2e-goods-receipt-grn-state.json');
  */
 
 const DATA = {
-  vendor: 'Luxurio',
+  vendor: 'RAJA',
   goodsReceipt: {
     generationType: 'Direct',
     materialType: 'Metal',

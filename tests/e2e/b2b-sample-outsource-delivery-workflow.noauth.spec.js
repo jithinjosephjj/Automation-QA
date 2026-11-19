@@ -53,8 +53,13 @@ const DATA = {
   delivery: { customer: 'Luxurio', itemType: 'Metal', dispatchType: 'Our Employee', employee: 'Sioniquser16' },
 };
 
+// the sample chains run at the COCHIN branch (user 19-11-2026): SampleReceipt has no
+// Number Series at Kakkanad and the production side lives at Cochin - every step logs
+// in at Cochin, whatever SIONIQ_BU says
+const PRODUCTION_BU = 'Cochin';
+
 async function login(loginPage, page) {
-  await loginPage.ensureLoggedIn();
+  await loginPage.ensureLoggedIn({ bu: PRODUCTION_BU });
 }
 
 test.describe('B2B Sample - Outsource - Delivery - Workflow', () => {
