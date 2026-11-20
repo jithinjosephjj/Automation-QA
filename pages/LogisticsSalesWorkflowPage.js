@@ -511,7 +511,7 @@ class LogisticsSalesWorkflowPage extends StoneAssortedWorkflowPage {
    * depending on the source type. Preferences target the tag-wise return
    * of a barcoded purchase; every option list is logged.
    */
-  async purchaseReturn({ itemType = 'Metal', vendor, tagNo, inwardNo, sourceType }) {
+  async purchaseReturn({ itemType = 'Metal', vendor, tagNo, inwardNo, sourceType, metalRate = 15000 }) {
     await this.goto('/prc/view-purchase-return');
     await this.waitForIdle();
     await this.clickVisibleAdd();
@@ -583,6 +583,10 @@ class LogisticsSalesWorkflowPage extends StoneAssortedWorkflowPage {
       throw new Error(`"${key}" never appeared on the purchase return. Toasts: ${JSON.stringify(toasts)}`);
     }
 
+    // the metal strip under Return Items ("Gold | Pure Weight | Rate (₹/gm) | Metal
+    // Amount") opens with Rate 0 and Submit then fires no save (19-11-2026, user:
+    // "provide rate and click on submit") - enter the rate before Submit
+    await this.fillMetalRateIfEmpty(metalRate);
     const body = await this.clickAndCaptureSave(this.page.getByRole('button', { name: 'Submit' }).locator('visible=true').last());
     await this.previewAndClose();
     return (body && body.data && (body.data.receiptNo || body.data.docNo)) || '';

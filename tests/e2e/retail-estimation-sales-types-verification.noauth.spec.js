@@ -40,7 +40,7 @@ const reserve = reserveTag.advanceNo ? reserveTag : makeState('e2e-retail-reserv
 const advance = makeState('e2e-retail-general-advance-state.json').readState();
 
 const DATA = {
-  ema: { customer: process.env.EMA_CUSTOMER || (ema.customer || 'Anu aa11').split(' ')[0], mobile: process.env.EMA_MOBILE || ema.mobile || '1234567890', memberNo: process.env.EMA_MEMBER || ema.memberNo, plan: '2LAKH PLAN', paid: ema.installmentNo || 2, installments: ema.installments || 12, paidIn: (Number(ema.enrollmentPaid) || 0) + (Number(ema.collectionPaid) || 0) },
+  ema: { customer: process.env.EMA_CUSTOMER || (ema.customer || 'Anu aa11').split(' ')[0], mobile: process.env.EMA_MOBILE || ema.mobile || '1234567890', memberNo: process.env.EMA_MEMBER || ema.memberNo, plan: '2LAKH PLAN', paid: ema.installmentNo || 2, installments: ema.installments || 12, paidIn: (Number(ema.enrollmentPaid) || 0) + (Number(ema.collectionPaid) || 0), credited: Number(process.env.EMA_CREDITED) || Number(ema.emaAmount) || (Number(ema.groupAmount) || 0) * (Number(ema.installmentNo) || 2) },
   order: { customer: process.env.ORDER_CUSTOMER || 'Aneesh Maradu', receiptNo: process.env.ORDER_NO || order.orderNo || order.advanceNo, article: 'Tendulkar' },
   reserve: { customer: process.env.RESERVE_CUSTOMER || 'Aneesh Maradu', receiptNo: process.env.RESERVE_NO || reserve.advanceNo },
   advance: { customer: process.env.ADVANCE_CUSTOMER || advance.customerName, mobile: process.env.ADVANCE_MOBILE || advance.customerMobile, receiptNo: process.env.ADVANCE_NO || advance.advanceNo, invoiceDocNo: advance.invoiceDocNo, consumed: !!advance.invoiceDocNo },
@@ -68,12 +68,17 @@ test.describe('Retail Estimation - Sales Type pick-up of the chain transactions'
     expect(controls.emaMemberNo, 'Member Number box revealed by Sales Type EMA').toBe(true);
 
     // 1. the estimation OFFERS the member (Select Member) with what the member has
-    //    paid in so far - the enrollment payment plus the collection
+    //    paid in so far - the installments at face value (see below)
     const { entry } = await estimationSalesType.emaMembersOffered(d.memberNo);
     expect(entry, `member ${d.memberNo} offered in Select Member`).toBeTruthy();
     expect(entry.customerName).toBe(d.customer);
     expect(entry.adpPlanName).toBe(d.plan);
-    if (d.paidIn) expect(Number(entry.accountAvailableClosureAmountTran), 'available closure amount = enrollment payment + collection').toBeCloseTo(d.paidIn, 2);
+    // The available closure amount is the FACE VALUE of the installments paid so
+    // far (2 x 100000 = 200000 for Anu on the 2LAKH PLAN, 18/19-11-2026), not the
+    // cash received: the plan's 2 % enrollment discount is a benefit the member
+    // keeps (paid 98000 + 100000 = 198000, credited 200000). EMA_CREDITED pins it.
+    console.log(`estimation EMA: ${d.memberNo} paid in ${d.paidIn} (cash), credited ${d.credited}, app available closure amount ${entry.accountAvailableClosureAmountTran}`);
+    if (d.credited) expect(Number(entry.accountAvailableClosureAmountTran), 'available closure amount = face value of the installments paid (plan discount is a benefit)').toBeCloseTo(d.credited, 2);
 
     // 2. the member fetch stages the EMA Members row - unless the app refuses it
     //    because the PLAN has no closure types configured (qa 14-11-2026, plan

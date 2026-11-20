@@ -30,7 +30,8 @@ const { T } = require('../utils/timeouts');
  *     (prefilled from the customer), OTP Verification (Send OTP), two
  *     checkboxes (signature captured, certificate & box handed over),
  *     Delivery Remarks; Delivery Summary; "Preview Challan" and
- *     "Deliver & Print Challan".
+ *     "Submit" (named "Deliver & Print Challan" until 18-11-2026; the OTP step
+ *     is now a separate "OTP Verification" button beside it).
  */
 class ItemDeliveryPage extends RetailInvoicePage {
   constructor(page) {
@@ -223,9 +224,9 @@ class ItemDeliveryPage extends RetailInvoicePage {
       { timeout: 120_000 },
     ).catch(() => null);
     const toast = this.watchSaveToast(130_000);
-    const deliverBtn = this.page.getByRole('button', { name: /Deliver & Print Challan/ }).locator('visible=true').last();
+    const deliverBtn = this.page.getByRole('button', { name: /(^|\s)Submit\s*$|Deliver & Print Challan/ }).locator('visible=true').last();
     await deliverBtn.waitFor({ state: 'visible', timeout: T(15_000) });
-    if (!(await deliverBtn.isEnabled().catch(() => false))) throw new Error(`Item Delivery: "Deliver & Print Challan" is disabled - fields ${JSON.stringify(await this.visibleFields()).slice(0, 800)}`);
+    if (!(await deliverBtn.isEnabled().catch(() => false))) throw new Error(`Item Delivery: "Submit" (ex "Deliver & Print Challan") is disabled - fields ${JSON.stringify(await this.visibleFields()).slice(0, 800)}`);
     await deliverBtn.click({ timeout: T(15_000) });
     // an "Are you sure?" style confirmation, when the app asks one
     const confirm = this.page.locator('.swal2-popup, .modal.show, ngb-modal-window, [role="dialog"]').filter({ hasText: /Are you sure|Confirm|proceed|deliver/i }).getByRole('button', { name: /^Yes$|Ok|Confirm|Deliver/i }).last();
@@ -234,7 +235,7 @@ class ItemDeliveryPage extends RetailInvoicePage {
     if (!r) {
       const diag = await this.invalidControls();
       const late = await this.toasts();
-      throw new Error(`Item Delivery "Deliver & Print Challan" fired no save request - invalid: ${JSON.stringify(diag)}; alerts: ${JSON.stringify(late)}; fields: ${JSON.stringify(await this.visibleFields()).slice(0, 800)}`);
+      throw new Error(`Item Delivery "Submit" (ex "Deliver & Print Challan") fired no save request - invalid: ${JSON.stringify(diag)}; alerts: ${JSON.stringify(late)}; fields: ${JSON.stringify(await this.visibleFields()).slice(0, 800)}`);
     }
     const body = await r.json().catch(() => null);
     console.log('item delivery save:', r.status(), r.url().split('/').slice(-2).join('/'), JSON.stringify(body).slice(0, 300));

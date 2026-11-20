@@ -33,7 +33,7 @@ const state = makeState('e2e-retail-item-delivery-state.json');
  *              ("Releasing"), Delivery Mode Counter Handover, Received By Self,
  *              both handover checkboxes (Signature captured is mandatory), OTP
  *              Verification (Send OTP -> six-digit popup; any six digits verify on
- *              qa, DELIVERY_OTP env) and "Deliver & Print Challan" -> KK## delivery
+ *              qa, DELIVERY_OTP env) and "Submit" (ex "Deliver & Print Challan", renamed 18-11-2026) -> KK## delivery
  *              (CreateSalesCreditItemDelivery); the delivery is then listed
  *              (Delivery Status Delivered). Without the OTP the Deliver click
  *              silently does nothing.
@@ -222,6 +222,12 @@ test.describe('Retail Invoice -> Item Delivery - Metal Inward - Lot - Barcode - 
 
     const row = await itemDelivery.verifyDeliveryListed(invoiceDocNo, { deliveryNo });
     expect(row, `delivery of invoice ${invoiceDocNo} listed on Item Delivery`).toBeTruthy();
-    expect(row).toMatch(/Delivered/i);
+    // 17-11-2026 the row read "Delivered"; since 19-11-2026 qa routes item deliveries
+    // through an approval first: the row reads "Pending For Approval ... Created"
+    // until an approver acts. Either is the saved delivery - record which.
+    expect(row).toMatch(/Delivered|Pending For Approval/i);
+    const status = /Pending For Approval/i.test(row) ? 'Pending For Approval' : 'Delivered';
+    if (status !== 'Delivered') test.info().annotations.push({ type: 'approval', description: `item delivery ${deliveryNo} is ${status} (approval rule on qa)` });
+    console.log(`Item delivery ${deliveryNo} listed as ${status}`);
   });
 });

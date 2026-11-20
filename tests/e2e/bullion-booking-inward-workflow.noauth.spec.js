@@ -112,11 +112,14 @@ test.describe('Bullion Booking - Bullion Inward - Workflow', () => {
       grossWeight: DATA.inward.grossWeight,
     });
 
-    // charge order certified 03-09-2026: item charge -> Add Items -> bill charge
-    await bullionInward.addAdditionalCharge({ buttonIndex: 0, ...DATA.charges.item });
+    // charge order certified 03-09-2026: item charge -> Add Items -> bill charge.
+    // The charges are NOT mandatory (user, 20-11-2026): RAJA has none configured at
+    // Kakkanad, so open the dialog, add the charge when it is offered, else just Close.
+    const itemCharge = await bullionInward.addAdditionalChargeIfOffered({ buttonIndex: 0, ...DATA.charges.item });
     await bullionInward.addItemsAndVerify(`Gross Weight : ${DATA.inward.grossWeight}.000`);
     await expect(bullionInward.gridRows.first()).toContainText('Tendulkar');
-    await bullionInward.addAdditionalCharge({ buttonIndex: 1, ...DATA.charges.bill });
+    const billCharge = await bullionInward.addAdditionalChargeIfOffered({ buttonIndex: 1, ...DATA.charges.bill });
+    console.log(`Bullion inward additional charges: item ${itemCharge}, bill ${billCharge}${itemCharge + billCharge ? '' : ' (none offered for this vendor - dialogs opened and closed)'}`);
 
     const response = await bullionInward.submit();
     expect(response, 'inward save response').toBeTruthy();

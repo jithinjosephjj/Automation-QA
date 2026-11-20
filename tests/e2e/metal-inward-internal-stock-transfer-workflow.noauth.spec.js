@@ -25,7 +25,7 @@ const state = makeState('e2e-internal-transfer-state.json');
  * MUST run headed - see README (Device Radar gate + Local Network Access).
  */
 
-const BU = 'Kakkanad'; // whole chain at the head office since 22-10-2026
+const BU = 'Cochin'; // back at Cochin since 19-11-2026 (user): the locker employees Asmi / Dwani exist only there (Kakkanad lockers list Kirarn, Noah, SioniqKkd1)
 
 const DATA = {
   inward: {

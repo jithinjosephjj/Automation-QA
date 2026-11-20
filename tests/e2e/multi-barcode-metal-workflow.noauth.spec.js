@@ -117,8 +117,8 @@ test.describe('Multi Barcode - Metal Inward (100 pcs) - Lot - 10 tags - Workflow
     expect(printed.shown, 'the Barcode Print dialog opened after the save').toBe(true);
     expect(printed.destination, 'a print Destination was picked').toBeTruthy();
     expect(Number(printed.copies), 'Copies').toBe(b.print.copies);
-    // the app confirms the print with "Done 10 barcode print jobs created." (14-11-2026)
-    expect((printed.toasts || []).join(' | '), 'print confirmation toast').toMatch(new RegExp(`${b.print.copies} barcode print jobs? created`, 'i'));
+    // the app confirms the print with "Done 10 barcode print jobs created." - ONE job per tag, whatever Copies says (14-11-2026 with 10 copies, 19-11-2026 with 1 copy)
+    expect((printed.toasts || []).join(' | '), 'print confirmation toast').toMatch(new RegExp(`${tags.length} barcode print jobs? created`, 'i'));
     console.log(`Barcode print: template "${printed.template}", destination "${printed.destination}", copies ${printed.copies}, print answered ${printed.printStatus ?? 'no request'}`);
     state.writeState({ tags, tagNo: tags[0], print: { template: printed.template, destination: printed.destination, copies: printed.copies, status: printed.printStatus } });
   });
