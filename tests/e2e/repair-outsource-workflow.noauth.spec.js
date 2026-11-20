@@ -42,7 +42,7 @@ const DATA = {
     },
   },
   issue: { vendor: 'Sulthana Jewells', submissionMethod: 'In Person', givenBy: 'JJ', contactNumber: '5545654587' },
-  receipt: { subTransactionType: 'Invoice' },
+  receipt: { subTransactionType: 'Invoice', lossWeight: 1, repairCharges: 100 }, // Loss Weight / Repair Charges: the outsource item form opens them empty and Add needs them (20-11-2026)
 };
 
 async function login(loginPage, page) {
@@ -100,6 +100,8 @@ test.describe('B2B Repair - Outsource - Delivery - Workflow', () => {
       repairNo,
       vendor: DATA.issue.vendor,
       subTransactionType: DATA.receipt.subTransactionType,
+      lossWeight: DATA.receipt.lossWeight,
+      repairCharges: DATA.receipt.repairCharges,
     });
     state.writeState({ receiptNo });
     console.log(`Repair received back (doc: ${receiptNo || 'keyed by repair no'})`);

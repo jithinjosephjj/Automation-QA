@@ -203,7 +203,7 @@ class RepairWorkflowPage extends StockInwardBasePage {
     return this.repairReceipt({ ...d, mode: 'Inhouse' });
   }
 
-  async repairReceipt({ repairNo, mode = 'Outsource', vendor, productionUnit = 'Cochin', subTransactionType = 'Invoice' }) {
+  async repairReceipt({ repairNo, mode = 'Outsource', vendor, productionUnit = 'Cochin', subTransactionType = 'Invoice', lossWeight = 1, repairCharges = 100 }) {
     await this.openTab('/prc/app-repair-setup', 'Repair');
     await this.clickVisibleAdd();
 
@@ -255,11 +255,38 @@ class RepairWorkflowPage extends StockInwardBasePage {
       console.log('repair receipt: grid row selected');
     }
 
+    // OUTSOURCE item form (20-11-2026): with no repair wastage template for the
+    // vendor (GetRepairWastageParams all null) Making Type / Charges stay disabled
+    // and "Loss Weight (gm)" + "Repair Charges (₹)" open EMPTY; Add then commits
+    // nothing - summary pieces stay 0, the form keeps its values, no toast, no
+    // ng-invalid - and Submit fires no save. Enter both when offered and empty.
+    const fillIfEmpty = async (label, value) => {
+      if (value === undefined || value === null) return false;
+      const input = this.page.locator(`xpath=//label[normalize-space(text())="${label}"]/following::input[not(@type="checkbox")][1]`).locator('visible=true').first();
+      if (!(await input.isVisible({ timeout: 1_500 }).catch(() => false))) return false;
+      if (await input.isDisabled().catch(() => true)) return false;
+      if ((await input.inputValue().catch(() => '')).trim()) return false;
+      await input.fill(String(value));
+      await input.blur();
+      console.log(`repair receipt: ${label} was empty - entered ${value}`);
+      return true;
+    };
+    await fillIfEmpty('Loss Weight (gm)', lossWeight);
+    await fillIfEmpty('Repair Charges (₹)', repairCharges);
+    await this.settle(1_000);
+
     const addBtn = this.page.getByRole('button', { name: /Add$/ }).locator('visible=true').last();
     if (await addBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
+      const before = await this.summaryPieces();
       await addBtn.click();
       await this.settle(2_000);
-      console.log('repair receipt: item committed via Add');
+      const after = await this.summaryPieces();
+      if (before !== null && after !== null && after <= before) {
+        const invalid = await this.invalidControls().catch(() => null);
+        const toasts = await this.page.locator('.toast, .toast-message, [role="alert"]').locator('visible=true').allTextContents().catch(() => []);
+        throw new Error(`repair receipt: Add committed nothing - No. of Pieces stayed ${before}; invalid ${JSON.stringify(invalid)}; alerts ${JSON.stringify(toasts)}`);
+      }
+      console.log(`repair receipt: item committed via Add (pieces ${before} -> ${after})`);
     }
 
     const body = await this.clickAndCaptureSave(this.page.getByRole('button', { name: 'Submit' }));

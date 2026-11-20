@@ -51,14 +51,42 @@ class ProductionWorkflowPage extends StockInwardBasePage {
    */
   async attachImage(filePath) {
     const fileInput = this.page.locator('input[type="file"]').first();
-    await fileInput.setInputFiles(filePath);
+    // Forms that upload on choose push the file to FileStorage/UploadFileToStorage
+    // right away (Concept Upload, CAD Upload); qa answers 504 after 30 s now and
+    // then (20-11-2026, five times), the image never becomes a card and "Add
+    // Image" has nothing to add. Watch for that request to START within a few
+    // seconds, wait for its answer however long it takes, choose the file again
+    // once on a failure, and fail on the real cause. Forms that upload only on
+    // Submit start no request here and continue as before.
+    const chooseAndUpload = async () => {
+      let started = null;
+      const onReq = (req) => { if (/UploadFileToStorage/i.test(req.url())) started = req; };
+      this.page.on('request', onReq);
+      try {
+        await fileInput.setInputFiles([]).catch(() => {});
+        await fileInput.setInputFiles(filePath);
+        const deadline = Date.now() + 4_000;
+        while (!started && Date.now() < deadline) await this.page.waitForTimeout(100);
+      } finally { this.page.off('request', onReq); }
+      if (!started) return null; // no upload on choose - this form uploads on Submit
+      const r = await started.response().catch(() => null);
+      console.log(`attachImage: file upload to storage answered ${r ? r.status() : 'no response'}`);
+      return r || { status: () => 0 };
+    };
+    let upload = await chooseAndUpload();
+    if (upload && upload.status() >= 400 || (upload && upload.status() === 0)) {
+      console.log('attachImage: choosing the file again after the failed upload');
+      upload = await chooseAndUpload();
+      if (upload && (upload.status() >= 400 || upload.status() === 0)) throw new Error(`attachImage: file upload to storage failed twice (HTTP ${upload.status() || 'no response'}) - qa FileStorage/UploadFileToStorage`);
+    }
     await this.settle(1_500);
 
     // commit the image to the form's image list when the button is present
-    const addImage = this.page.getByRole('button', { name: 'Add Image' });
-    if (await addImage.isVisible().catch(() => false)) {
+    const addImage = this.page.getByRole('button', { name: /Add Image/i }).locator('visible=true').first();
+    if (await addImage.isVisible({ timeout: 10_000 }).catch(() => false)) {
       await addImage.click();
       await this.settle(1_500);
+      console.log('attachImage: Add Image clicked');
     }
 
     const preview = this.page.locator('.image-card, img[src^="blob:"], img[src^="data:"]').last();
@@ -69,8 +97,22 @@ class ProductionWorkflowPage extends StockInwardBasePage {
 
   /** Submit and harvest the generated document no from the Print dialog. */
   async submitAndReadDocNo() {
+    // A 504 on the save (CreateProductionConcept: 18-11, twice on 20-11) used to
+    // surface as a 120 s wait for the Voucher dialog. Race the dialog against the
+    // save response and fail at once, naming the endpoint and status.
+    const saveResp = this.page.waitForResponse(
+      (r) => r.request().method() === 'POST' && /\/(Create|Save)[A-Za-z]*$/i.test(new URL(r.url()).pathname) && !/UploadFileToStorage/i.test(r.url()),
+      { timeout: 120_000 },
+    ).catch(() => null);
     await this.page.getByRole('button', { name: 'Submit' }).click();
-    await this.printDialog.waitFor({ state: 'visible', timeout: 120_000 });
+    const outcome = await Promise.race([
+      this.printDialog.waitFor({ state: 'visible', timeout: 120_000 }).then(() => 'dialog'),
+      saveResp.then(async (r) => ((r && r.status() >= 400) ? { r, body: await r.json().catch(() => null) } : new Promise(() => {}))),
+    ]);
+    if (outcome !== 'dialog') {
+      const { r, body } = outcome;
+      throw new Error(`save rejected (HTTP ${r.status()}) at ${r.url().split('/').slice(-2).join('/')}: ${body ? body.error || body.message || '' : 'gateway timeout'}`);
+    }
     const docNo = await this.voucherNumber();
     await this.closeVisibleDialog();
     await this.printDialog.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {});
@@ -101,9 +143,31 @@ class ProductionWorkflowPage extends StockInwardBasePage {
     await this.pick('conceptno', d.conceptNo, { search: true });
     await this.page.locator('textarea').first().fill(d.description);
     await this.attachImage(DEMO_FILES.image2);
+    // The upload is SAVED only when ProductionConceptUpload/Create... answers
+    // 2xx. 20-11-2026 (rerun): FileStorage/UploadFileToStorage answered 504
+    // after 30 s, no Create request ever fired, and this step still "passed" -
+    // the concept then never reached the Approval page (TC-CADM-03). Wait for
+    // the save and fail here, on the real cause, when it does not come.
+    const uploads = [];
+    const onResp = (r) => { if (/UploadFileToStorage/i.test(r.url())) uploads.push(r.status()); };
+    this.page.on('response', onResp);
+    const resp = this.page.waitForResponse(
+      (r) => r.request().method() === 'POST' && /ProductionConceptUpload\/(Create|Save)/i.test(r.url()),
+      { timeout: 120_000 },
+    ).catch(() => null);
     await this.page.getByRole('button', { name: 'Submit' }).click();
+    const r = await resp;
+    this.page.off('response', onResp);
+    if (!r) {
+      const toasts = await this.page.locator('.toast, .toast-message, [role="alert"]').locator('visible=true').allTextContents().catch(() => []);
+      throw new Error(`concept upload: Submit fired no ProductionConceptUpload save (file uploads answered ${JSON.stringify(uploads)}; alerts ${JSON.stringify(toasts.map((t) => t.trim()).filter(Boolean))})`);
+    }
+    const body = await r.json().catch(() => null);
+    console.log('concept upload save:', r.status(), JSON.stringify(body).slice(0, 200));
+    if (r.status() >= 400 || (body && body.errorCode)) throw new Error(`concept upload rejected (HTTP ${r.status()}): ${body ? body.error || body.message || '' : ''}`);
     await this.waitForIdle();
     await this.settle(3_000);
+    return body;
   }
 
   // ---------- 1c. Concept Approval ----------
@@ -497,12 +561,17 @@ class ProductionWorkflowPage extends StockInwardBasePage {
   }
 
   /** Narrow a pending grid via its own Search box (rows can sit on page 2+).
-   *  Searches the FIRST key only - grid search is a single text match.
+   *  Searches ONE key - the production no (J###) when given, else the first.
    *  ONLY the grid's box qualifies - the GLOBAL top-nav search also carries a
    *  "Search" placeholder and matched first (17-09-2026: P190 typed into the
    *  nav bar), so anything inside the header/topbar/navbar is excluded. */
   async narrowGrid(rowText) {
-    const key = Array.isArray(rowText) ? rowText.find(Boolean) : rowText;
+    // Search by the PRODUCTION number (J-series) when the keys carry one: the
+    // Process Movement Transfer / Accept, Worker Issue and Worker Receipt grids
+    // index that number, not the job work / repair / concept number ("JJ105 matched
+    // nothing", 20-11-2026, user). Otherwise the first key as before.
+    const keys = (Array.isArray(rowText) ? rowText : [rowText]).filter(Boolean).map(String);
+    const key = keys.find((k) => /^J\d+/i.test(k)) || keys[0];
     if (!key) return;
     const search = this.page.locator(
       'xpath=//input[contains(translate(@placeholder, "SEARCH", "search"), "search")'

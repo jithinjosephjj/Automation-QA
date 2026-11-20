@@ -35,7 +35,7 @@ const DATA = {
     purity: '91.60',
     grossWeight: 350,
   },
-  issue: { mode: 'Outsource', vendor: VENDOR, itemType: 'Metal' },
+  issue: { mode: 'Outsource', vendor: VENDOR, itemType: 'Metal', vendorMakingType: 'Regular' }, // the stock order is Making Type REGULAR - since Nov 2026 the Issue grid lists only orders of the picked Vendor Making Type ("Job work" hid CC109 / CC119, 18/20-11-2026)
   lot: { employee: 'Ubaid', location: 'Kakkanad', businessUnit: 'Kakkanad' },
   barcode: {
     user: { user: 'suja', pwd: '123', bu: 'Kakkanad' }, // recording switches users here
@@ -106,6 +106,7 @@ test.describe('Order - Outsource - Lot - Barcode - Workflow', () => {
       orderNo,
       vendor: DATA.issue.vendor,
       itemType: DATA.issue.itemType,
+      vendorMakingType: DATA.issue.vendorMakingType,
     });
     expect(jobWorkNo, 'generated job work number (PP## series)').toBeTruthy();
     state.writeState({ jobWorkNo });
