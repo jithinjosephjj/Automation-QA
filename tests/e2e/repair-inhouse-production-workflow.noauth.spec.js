@@ -56,6 +56,15 @@ async function login(loginPage, page) {
   await loginPage.ensureLoggedIn({ bu: PRODUCTION_BU });
 }
 
+/**
+ * Every grid step needs the chain's OWN job: with no key the page objects fall
+ * back to the first pending row and work a stranger's job (20-11-2026, after a
+ * 504 at step 1 the Casting steps finalized J435.1). Fail fast instead.
+ */
+function requireJob() {
+  expect(rowKey().length, 'run the chain from TC-B2B-RPI-01 (no job work / production no in e2e-b2b-repair-inhouse-state.json)').toBeGreaterThan(0);
+}
+
 function rowKey() {
   // the production grids (accept / transfer / worker issue) key the repair job
   // by its PRODUCTION number (J###) rather than the repair number, so the
@@ -107,6 +116,7 @@ test.describe('B2B Repair - Inhouse - Production - Workflow', () => {
 
   test('TC-B2B-RPI-03 assign the repair job to Design And CAD / CAD Modeling', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     expect(rowKey().length, 'run TC-B2B-RPI-01 first').toBeTruthy();
     await login(loginPage, page);
     // the Repair assignment form has NO Item Type select (filters are
@@ -125,6 +135,7 @@ test.describe('B2B Repair - Inhouse - Production - Workflow', () => {
 
   test('TC-B2B-RPI-04 process movement accept (Design And CAD)', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     await login(loginPage, page);
     await production.processMovementAccept({
       process: DATA.round1.process,
@@ -138,6 +149,7 @@ test.describe('B2B Repair - Inhouse - Production - Workflow', () => {
 
   test('TC-B2B-RPI-05 worker issue and receipt (CAD Modeling, Prabhat)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     const header = { ...DATA.round1, productionSource: 'Repair', itemType: 'Metal', rowText: rowKey() };
     await production.workerIssue(header);
@@ -147,6 +159,7 @@ test.describe('B2B Repair - Inhouse - Production - Workflow', () => {
 
   test('TC-B2B-RPI-06 transfer to Casting, accept, worker issue and receipt with Repair Finalize (Sioniquser16)', async ({ loginPage, production, page }) => {
     test.setTimeout(900_000);
+    requireJob();
     await login(loginPage, page);
     await production.processMovementTransfer({
       fromProcess: DATA.round1.process,

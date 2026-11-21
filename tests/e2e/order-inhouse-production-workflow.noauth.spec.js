@@ -56,6 +56,15 @@ async function login(loginPage, page) {
   await loginPage.ensureLoggedIn({ bu: PRODUCTION_BU });
 }
 
+/**
+ * Every grid step needs the chain's OWN job: with no key the page objects fall
+ * back to the first pending row and work a stranger's job (20-11-2026, after a
+ * 504 at step 1 the Casting steps finalized J435.1). Fail fast instead.
+ */
+function requireJob() {
+  expect(rowKey().length, 'run the chain from TC-PRD-OB-01 (no job work / production no in e2e-orderbooking-state.json)').toBeGreaterThan(0);
+}
+
 function rowKey() {
   // BOTH keys: grids key rows by the job work no (P-series) OR the production
   // no (J-series: Job Finalize "Job No.", Worker Issue "Production No",
@@ -130,6 +139,7 @@ test.describe('Order - Inhouse - Production - Workflow', () => {
 
   test('TC-PRD-OB-03 assign the job to Design And CAD / CAD Modeling', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     const { jobWorkNo } = state.readState();
     expect(jobWorkNo, 'run TC-PRD-OB-02 first').toBeTruthy();
     await login(loginPage, page);
@@ -149,6 +159,7 @@ test.describe('Order - Inhouse - Production - Workflow', () => {
 
   test('TC-PRD-OB-04 process movement accept (Design And CAD)', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     await login(loginPage, page);
     await production.processMovementAccept({ process: DATA.round1.process, subProcess: DATA.round1.subProcess, rowText: rowKey() });
     console.log('Process movement accepted at Design And CAD');
@@ -156,6 +167,7 @@ test.describe('Order - Inhouse - Production - Workflow', () => {
 
   test('TC-PRD-OB-05 worker issue and receipt (CAD Modeling, Prabhat)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     const header = { ...DATA.round1, rowText: rowKey() };
     await production.workerIssue(header);
@@ -165,6 +177,7 @@ test.describe('Order - Inhouse - Production - Workflow', () => {
 
   test('TC-PRD-OB-06 transfer to Casting Process and accept', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     await production.processMovementTransfer({
       fromProcess: DATA.round1.process,
@@ -179,6 +192,7 @@ test.describe('Order - Inhouse - Production - Workflow', () => {
 
   test('TC-PRD-OB-07 worker issue and receipt with item (Casting, Sioniquser16)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     const header = { ...DATA.round2, rowText: rowKey() };
     await production.workerIssue(header);
@@ -189,6 +203,7 @@ test.describe('Order - Inhouse - Production - Workflow', () => {
 
   test('TC-PRD-OB-08 finalize job and generate barcode', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     await login(loginPage, page);
     const result = await production.finalizeAndGenerateBarcode({ rowText: rowKey() });
     expect(result, 'barcode generation response').toBeTruthy();

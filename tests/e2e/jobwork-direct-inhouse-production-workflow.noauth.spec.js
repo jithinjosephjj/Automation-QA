@@ -52,6 +52,15 @@ async function login(loginPage, page) {
   await loginPage.ensureLoggedIn({ bu: PRODUCTION_BU });
 }
 
+/**
+ * Every grid step needs the chain's OWN job: with no key the page objects fall
+ * back to the first pending row and work a stranger's job (20-11-2026, after a
+ * 504 at step 1 the Casting steps finalized J435.1). Fail fast instead.
+ */
+function requireJob() {
+  expect(rowKey().length, 'run the chain from TC-JW-DIR-01 (no job work / production no in e2e-jobwork-direct-state.json)').toBeGreaterThan(0);
+}
+
 function rowKey() {
   // BOTH keys: grids key rows by the job work no (P-series) OR the production
   // no (J-series: Job Finalize "Job No.", Worker Issue "Production No",
@@ -78,6 +87,7 @@ test.describe('Job Work Direct - Inhouse - Production - Workflow', () => {
 
   test('TC-JW-DIR-02 assign the job work to Casting Process / Casting Inspection', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     expect(rowKey(), 'run TC-JW-DIR-01 first').toBeTruthy();
     await login(loginPage, page);
     // the assignment allots the PRODUCTION number (J-series) the later grids
@@ -96,6 +106,7 @@ test.describe('Job Work Direct - Inhouse - Production - Workflow', () => {
 
   test('TC-JW-DIR-03 process movement accept (Casting)', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     await login(loginPage, page);
     const result = await production.processMovementAccept({
       process: DATA.round.process,
@@ -109,6 +120,7 @@ test.describe('Job Work Direct - Inhouse - Production - Workflow', () => {
 
   test('TC-JW-DIR-04 worker issue (Casting, Sioniquser16)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     const result = await production.workerIssue({
       ...DATA.round,
@@ -122,6 +134,7 @@ test.describe('Job Work Direct - Inhouse - Production - Workflow', () => {
 
   test('TC-JW-DIR-05 worker receipt - settlement (Move to Job Finalize)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     const result = await production.workerReceipt({
       ...DATA.round,
@@ -143,6 +156,7 @@ test.describe('Job Work Direct - Inhouse - Production - Workflow', () => {
 
   test('TC-JW-DIR-06 finalize job and generate barcode', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     expect(rowKey(), 'run TC-JW-DIR-01 first').toBeTruthy();
     await login(loginPage, page);
     const result = await production.finalizeAndGenerateBarcode({ rowText: rowKey() });

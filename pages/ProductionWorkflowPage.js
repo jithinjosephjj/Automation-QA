@@ -132,7 +132,26 @@ class ProductionWorkflowPage extends StockInwardBasePage {
     await this.page.locator('#length').fill(String(d.length));
     await this.page.locator('#height').fill(String(d.height));
     await this.attachImage(DEMO_FILES.image1);
-    return this.submitAndReadDocNo(); // concept no, e.g. AA41
+    try {
+      return await this.submitAndReadDocNo(); // concept no, e.g. AA41
+    } catch (e) {
+      if (!/HTTP 504/.test(String(e))) throw e;
+      // The gateway times out after 30 s but the backend keeps saving (A141 on
+      // 20-11-2026 came from a 504; same as CreateUser on 11-11): find OUR concept
+      // at the top of the list - same description + worker, created minutes ago.
+      console.log(`createConcept: ${String(e).split(/\r?\n/)[0]} - looking the concept up in the list`);
+      const listed = this.page.waitForResponse((r) => /GetAllProductionConceptWithPagination/i.test(r.url()), { timeout: 60_000 }).catch(() => null);
+      await this.openRoute('/prd/view-concept');
+      const r = await listed;
+      const body = r ? await r.json().catch(() => null) : null;
+      const top = ((body && body.data) || [])[0];
+      const text = top ? String(top.remarks || top.description || '') : '';
+      const ageMin = top && top.createdDate ? Math.abs(Date.now() - new Date(top.createdDate).getTime()) / 60_000 : Infinity;
+      const ours = top && text === String(d.description) && (!d.assignTo || !top.vendorName || top.vendorName === d.assignTo) && ageMin < 20;
+      if (!ours) throw new Error(`createConcept: the save answered 504 and the newest listed concept is not ours (${top ? `${top.receiptNo} ${top.createdDate} "${text}" ${top.vendorName || ''}` : 'no rows'})`);
+      console.log(`createConcept: recovered ${top.receiptNo} from the list (created ${top.createdDate}, ${ageMin.toFixed(1)} min ago) after the 504`);
+      return top.receiptNo;
+    }
   }
 
   // ---------- 1b. Concept Uploads ----------
@@ -715,61 +734,96 @@ class ProductionWorkflowPage extends StockInwardBasePage {
     return (await label.count().catch(() => 0)) > 0;
   }
 
-  async waitForPendingGrid(rowText, label = 'pending grid', deadlineMs = 120_000) {
+  async waitForPendingGrid(rowText, label = 'pending grid', deadlineMs = 120_000, { retrigger, gridStatus: outer, resetGridStatus } = {}) {
+    // The grid is filled by a slow POST ...WithPagination behind the spinner. On
+    // qa that call answers 504 after 30 s now and then (JFT-04 18-11 + 21-11,
+    // JW-DIR-03 18-11 + 20-11) and the same call answers 200 a minute later -
+    // so when the caller gives a `retrigger` (re-open + re-fill the filters),
+    // a 5xx answer re-requests the grid up to twice before "timeout".
     const start = Date.now();
-    await this.waitForSpinner();
+    let deadline = start + deadlineMs;
+    let gridStatus = null;
+    const onResp = (r) => {
+      if (!/Pagination/i.test(r.url())) return;
+      gridStatus = r.status();
+      console.log(`waitForPendingGrid (${label}): grid data call ${r.url().split('/').pop().split('?')[0]} answered HTTP ${gridStatus}`);
+    };
+    this.page.on('response', onResp);
+    let retries = 0;
     let outcome = 'timeout';
-    while (Date.now() - start < deadlineMs) {
-      if (await this.rowExists(rowText, 1_500)) { outcome = 'our row'; break; }
-      const anyRow = await this.page.getByRole('row').filter({ has: this.page.getByRole('checkbox') }).last()
-        .isVisible().catch(() => false);
-      if (anyRow) { outcome = 'rows'; break; }
-      const empty = await this.page.locator('tbody tr').locator('visible=true').filter({ hasText: /No Data found|No records/i }).first()
-        .isVisible().catch(() => false);
-      if (empty) { outcome = 'empty'; break; }
+    try {
       await this.waitForSpinner();
-      await this.settle(1_000);
-    }
+      while (Date.now() < deadline) {
+        if (await this.rowExists(rowText, 1_500)) { outcome = 'our row'; break; }
+        const anyRow = await this.page.getByRole('row').filter({ has: this.page.getByRole('checkbox') }).last()
+          .isVisible().catch(() => false);
+        if (anyRow) { outcome = 'rows'; break; }
+        const empty = await this.page.locator('tbody tr').locator('visible=true').filter({ hasText: /No Data found|No records/i }).first()
+          .isVisible().catch(() => false);
+        if (empty) { outcome = 'empty'; break; }
+        const seen = (outer ? outer() : null) ?? gridStatus;
+        if (seen >= 500 && retrigger && retries < 2) {
+          retries++;
+          console.log(`waitForPendingGrid (${label}): the grid data call answered HTTP ${seen} - re-requesting (retry ${retries}/2)`);
+          gridStatus = null;
+          if (resetGridStatus) resetGridStatus();
+          await retrigger();
+          deadline = Date.now() + deadlineMs;
+          await this.waitForSpinner();
+          continue;
+        }
+        await this.waitForSpinner();
+        await this.settle(1_000);
+      }
+    } finally { this.page.off('response', onResp); }
     const secs = ((Date.now() - start) / 1000).toFixed(1);
-    console.log(`waitForPendingGrid (${label}): ${outcome} after ${secs} s`);
-    if (outcome === 'timeout') console.log(`waitForPendingGrid (${label}): WARNING - the grid never rendered within ${deadlineMs / 1000} s`);
+    console.log(`waitForPendingGrid (${label}): ${outcome} after ${secs} s${((outer ? outer() : null) ?? gridStatus) ? ` (last grid call HTTP ${(outer ? outer() : null) ?? gridStatus})` : ''}`);
+    if (outcome === 'timeout') console.log(`waitForPendingGrid (${label}): WARNING - the grid never rendered within ${deadlineMs / 1000} s${((outer ? outer() : null) ?? gridStatus) >= 500 ? ' - its data call answered ' + ((outer ? outer() : null) ?? gridStatus) : ''}`);
     return outcome;
   }
 
   async processMovementAccept(d) {
-    await this.openRoute('/prd/app-process-movement-setup');
-    await this.waitForSpinner();
-    await this.page.getByRole('tab', { name: 'Accept' }).click({ timeout: 60_000 }).catch(() => {});
-    await this.clickAdd();
-    await this.pick('process', d.process, { search: true });
-    // The Production Source list only loads once the Sub Process is set
-    // (17-11-2026 at Cochin: "Design And CAD" offers CAD Approval / CAD
-    // Modeling and the source list stays "No items found" until one is
-    // picked; "Casting Process" has a single sub process the form fills by
-    // itself). Pick the chain's sub process, else the first one offered.
-    if (d.subProcess) {
-      await this.pick('subProcess', d.subProcess, { search: true })
-        .catch((e) => console.log(`processMovementAccept: sub process "${d.subProcess}" pick failed (${String(e).split('\n')[0]})`));
-    } else {
-      await this.pickFirstSubProcessIfEmpty();
-    }
-    await this.pick('sourceType', d.sourceType || 'Job Work', { exact: true });
-    // the Sample source adds an Item Type filter - the grid loads ONLY after
-    // it is picked, so a silently-failed pick here means an empty grid and a
-    // FALSE "already accepted" skip. Log loudly when it fails.
-    if (d.itemType && (await this.hasItemTypeSelect())) {
-      await this.pick('itemType', d.itemType, { exact: true }).catch((e1) =>
-        this.pickByLabel('Item Type', d.itemType, { exact: true }).catch(() =>
-          console.log(`processMovementAccept: WARNING - Item Type pick failed, grid may stay empty (${String(e1).split('\n')[0]})`)));
-    } else if (d.itemType) {
-      console.log(`processMovementAccept: the ${d.sourceType || 'Job Work'} accept form has no Item Type select - not picking "${d.itemType}"`);
-    }
-    // The pending grid loads AFTER the filters via a slow XHR behind the
-    // ngx-spinner. NEVER decide "nothing pending" while the loader is still
-    // up (QA lead 15-09-2026: a mid-load check false-skipped the sample
-    // accept and the workflow continued unaccepted) - wait the loader out,
-    // then give the grid a bounded window to render its rows.
-    await this.waitForPendingGrid(d.rowText, `accept ${d.process}`);
+    const fill = async () => {
+      await this.openRoute('/prd/app-process-movement-setup');
+      await this.waitForSpinner();
+      await this.page.getByRole('tab', { name: 'Accept' }).click({ timeout: 60_000 }).catch(() => {});
+      await this.clickAdd();
+      await this.pick('process', d.process, { search: true });
+      // The Production Source list only loads once the Sub Process is set
+      // (17-11-2026 at Cochin: "Design And CAD" offers CAD Approval / CAD
+      // Modeling and the source list stays "No items found" until one is
+      // picked; "Casting Process" has a single sub process the form fills by
+      // itself). Pick the chain's sub process, else the first one offered.
+      if (d.subProcess) {
+        await this.pick('subProcess', d.subProcess, { search: true })
+          .catch((e) => console.log(`processMovementAccept: sub process "${d.subProcess}" pick failed (${String(e).split('\n')[0]})`));
+      } else {
+        await this.pickFirstSubProcessIfEmpty();
+      }
+      await this.pick('sourceType', d.sourceType || 'Job Work', { exact: true });
+      // the Sample source adds an Item Type filter - the grid loads ONLY after
+      // it is picked, so a silently-failed pick here means an empty grid and a
+      // FALSE "already accepted" skip. Log loudly when it fails.
+      if (d.itemType && (await this.hasItemTypeSelect())) {
+        await this.pick('itemType', d.itemType, { exact: true }).catch((e1) =>
+          this.pickByLabel('Item Type', d.itemType, { exact: true }).catch(() =>
+            console.log(`processMovementAccept: WARNING - Item Type pick failed, grid may stay empty (${String(e1).split('\n')[0]})`)));
+      } else if (d.itemType) {
+        console.log(`processMovementAccept: the ${d.sourceType || 'Job Work'} accept form has no Item Type select - not picking "${d.itemType}"`);
+      }
+      // The pending grid loads AFTER the filters via a slow XHR behind the
+      // ngx-spinner. NEVER decide "nothing pending" while the loader is still
+      // up (QA lead 15-09-2026: a mid-load check false-skipped the sample
+      // accept and the workflow continued unaccepted) - wait the loader out,
+      // then give the grid a bounded window to render its rows.
+    };
+    let gridStatus = null;
+    const onGrid = (r) => { if (/Pagination/i.test(r.url())) { gridStatus = r.status(); console.log(`processMovementAccept: grid data call ${r.url().split('/').pop().split('?')[0]} answered HTTP ${gridStatus}`); } };
+    this.page.on('response', onGrid);
+    try {
+      await fill();
+      await this.waitForPendingGrid(d.rowText, `accept ${d.process}`, 120_000, { retrigger: fill, gridStatus: () => gridStatus, resetGridStatus: () => { gridStatus = null; } });
+    } finally { this.page.off('response', onGrid); }
     // grids key rows by doc numbers we may not hold - first pending row is
     // ours (grid pre-filtered by process + source)
     if (!(await this.selectRowOrFirst(d.rowText))) {
@@ -794,30 +848,38 @@ class ProductionWorkflowPage extends StockInwardBasePage {
   }
 
   async processMovementTransfer(d) {
-    await this.openRoute('/prd/app-process-movement-setup');
-    await this.waitForSpinner();
-    await this.page.getByRole('tab', { name: 'Transfer' }).click({ timeout: 60_000 });
-    await this.clickAdd();
+    const fill = async () => {
+      await this.openRoute('/prd/app-process-movement-setup');
+      await this.waitForSpinner();
+      await this.page.getByRole('tab', { name: 'Transfer' }).click({ timeout: 60_000 });
+      await this.clickAdd();
 
-    // Transfer-tab fields carry their own controlnames - address by label:
-    // From Process / From Sub Process / Production Source /
-    // Production No With Sub No, then the To Process panel on the right.
-    await this.pickByLabel('From Process', d.fromProcess);
-    if (d.fromSubProcess) await this.pickByLabel('From Sub Process', d.fromSubProcess).catch(() => {});
-    await this.pickByLabel('Production Source', d.productionSource || 'Job Work', { exact: true });
-    if (d.itemType && (await this.hasItemTypeSelect())) {
-      await this.pickByLabel('Item Type', d.itemType, { exact: true }).catch(() =>
-        this.pick('itemType', d.itemType, { exact: true }).catch(() => {}));
-    } else if (d.itemType) {
-      console.log(`processMovementTransfer: the form has no Item Type select - not picking "${d.itemType}"`);
-    }
-    // "Production No With Sub No" filters by the PRODUCTION number
-    // (D42026/...), which we may not hold - use it only when we have it,
-    // never with the job work number (wrong value = grid filtered to nothing).
-    if (d.productionNo) {
-      await this.pickByLabel('Production No With Sub No', d.productionNo, { search: true, closePanel: true }).catch(() => {});
-    }
-    await this.waitForPendingGrid(d.rowText, `transfer from ${d.fromProcess}`);
+      // Transfer-tab fields carry their own controlnames - address by label:
+      // From Process / From Sub Process / Production Source /
+      // Production No With Sub No, then the To Process panel on the right.
+      await this.pickByLabel('From Process', d.fromProcess);
+      if (d.fromSubProcess) await this.pickByLabel('From Sub Process', d.fromSubProcess).catch(() => {});
+      await this.pickByLabel('Production Source', d.productionSource || 'Job Work', { exact: true });
+      if (d.itemType && (await this.hasItemTypeSelect())) {
+        await this.pickByLabel('Item Type', d.itemType, { exact: true }).catch(() =>
+          this.pick('itemType', d.itemType, { exact: true }).catch(() => {}));
+      } else if (d.itemType) {
+        console.log(`processMovementTransfer: the form has no Item Type select - not picking "${d.itemType}"`);
+      }
+      // "Production No With Sub No" filters by the PRODUCTION number
+      // (D42026/...), which we may not hold - use it only when we have it,
+      // never with the job work number (wrong value = grid filtered to nothing).
+      if (d.productionNo) {
+        await this.pickByLabel('Production No With Sub No', d.productionNo, { search: true, closePanel: true }).catch(() => {});
+      }
+    };
+    let gridStatus = null;
+    const onGrid = (r) => { if (/Pagination/i.test(r.url())) { gridStatus = r.status(); console.log(`processMovementTransfer: grid data call ${r.url().split('/').pop().split('?')[0]} answered HTTP ${gridStatus}`); } };
+    this.page.on('response', onGrid);
+    try {
+      await fill();
+      await this.waitForPendingGrid(d.rowText, `transfer from ${d.fromProcess}`, 120_000, { retrigger: fill, gridStatus: () => gridStatus, resetGridStatus: () => { gridStatus = null; } });
+    } finally { this.page.off('response', onGrid); }
 
     if (!(await this.selectRowOrFirst(d.rowText))) {
       console.log(`processMovementTransfer: nothing pending at ${d.fromProcess} - already transferred, skipping`);

@@ -64,6 +64,15 @@ async function login(loginPage, page) {
 }
 
 /** The grid-row key: job work no when we have it, else the concept no. */
+/**
+ * Every grid step needs the chain's OWN job: with no key the page objects fall
+ * back to the first pending row and work a stranger's job (20-11-2026, after a
+ * 504 at step 1 the Casting steps finalized J435.1). Fail fast instead.
+ */
+function requireJob() {
+  expect(rowKey().length, 'run the chain from TC-PRD-E2E-01 (no job work / production no in e2e-production-state.json)').toBeGreaterThan(0);
+}
+
 function rowKey() {
   // BOTH keys: grids key rows by the job work no (P-series) OR the production
   // no (J-series: Job Finalize "Job No.", Worker Issue "Production No",
@@ -129,6 +138,7 @@ test.describe('Production - Concept - Workflow', () => {
 
   test('TC-PRD-E2E-04 process movement accept (Design And CAD)', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     await login(loginPage, page);
     await production.processMovementAccept({
       process: DATA.round1.process,
@@ -140,6 +150,7 @@ test.describe('Production - Concept - Workflow', () => {
 
   test('TC-PRD-E2E-05 worker issue and receipt (CAD Modeling, Prabhat)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     const header = {
       process: DATA.round1.process,
@@ -155,6 +166,7 @@ test.describe('Production - Concept - Workflow', () => {
 
   test('TC-PRD-E2E-06 transfer to Casting Process and accept', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     await production.processMovementTransfer({
       fromProcess: DATA.round1.process,
@@ -174,6 +186,7 @@ test.describe('Production - Concept - Workflow', () => {
 
   test('TC-PRD-E2E-07 worker issue and receipt with item (Casting, Sioniquser16)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     await login(loginPage, page);
     const header = {
       process: DATA.round2.process,
@@ -194,6 +207,7 @@ test.describe('Production - Concept - Workflow', () => {
 
   test('TC-PRD-E2E-08 finalize job and generate barcode', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     await login(loginPage, page);
     const result = await production.finalizeAndGenerateBarcode({ rowText: rowKey() });
     expect(result, 'barcode generation response').toBeTruthy();

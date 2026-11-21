@@ -86,6 +86,15 @@ async function login(loginPage, page, creds = KAKKANAD) {
   await loginPage.ensureLoggedIn(creds);
 }
 
+/**
+ * Every grid step needs the chain's OWN job: with no key the page objects fall
+ * back to the first pending row and work a stranger's job (20-11-2026, after a
+ * 504 at step 1 the Casting steps finalized J435.1). Fail fast instead.
+ */
+function requireJob() {
+  expect(rowKey().length, 'run the chain from TC-B2B-JFT-01 (no job work / production no in e2e-b2b-order-tag-transfer-state.json)').toBeGreaterThan(0);
+}
+
 function rowKey() {
   // grids key rows by the job work no (P-series) OR the production no
   // (J-series, the accept-after-transfer trap of 16-09-2026) - match either
@@ -176,6 +185,7 @@ test.describe('B2B Order - Job Finalize Tag - Counter - Transfer Kakkanad to Coc
 
   test('TC-B2B-JFT-03 Cochin: assign the job to Casting Process / Casting Inspection', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     const { jobWorkNo } = state.readState();
     expect(jobWorkNo, 'run TC-B2B-JFT-02 first').toBeTruthy();
     await login(loginPage, page, COCHIN);
@@ -193,6 +203,7 @@ test.describe('B2B Order - Job Finalize Tag - Counter - Transfer Kakkanad to Coc
 
   test('TC-B2B-JFT-04 Cochin: process movement accept (Casting)', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     expect(rowKey().length, 'run TC-B2B-JFT-02 first').toBeGreaterThan(0);
     await login(loginPage, page, COCHIN);
     const accepted = await production.processMovementAccept({ process: DATA.round.process, rowText: rowKey() });
@@ -202,6 +213,7 @@ test.describe('B2B Order - Job Finalize Tag - Counter - Transfer Kakkanad to Coc
 
   test('TC-B2B-JFT-05 Cochin: worker issue (Casting, Sioniquser16)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
+    requireJob();
     expect(rowKey().length, 'run TC-B2B-JFT-02 first').toBeGreaterThan(0);
     await login(loginPage, page, COCHIN);
     const issued = await production.workerIssue({ ...DATA.round, rowText: rowKey() });
@@ -211,6 +223,7 @@ test.describe('B2B Order - Job Finalize Tag - Counter - Transfer Kakkanad to Coc
 
   test('TC-B2B-JFT-06 Cochin: worker receipt with item (move to Job Finalize)', async ({ loginPage, production, page }) => {
     test.setTimeout(900_000);
+    requireJob();
     const { jobWorkNo } = state.readState();
     expect(jobWorkNo, 'run TC-B2B-JFT-02 first').toBeTruthy();
     await login(loginPage, page, COCHIN);
@@ -227,6 +240,7 @@ test.describe('B2B Order - Job Finalize Tag - Counter - Transfer Kakkanad to Coc
 
   test('TC-B2B-JFT-07 Cochin: finalize job and generate barcode', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     expect(rowKey().length, 'run TC-B2B-JFT-02 first').toBeGreaterThan(0);
     await login(loginPage, page, COCHIN);
     const result = await production.finalizeAndGenerateBarcode({ rowText: rowKey() });
@@ -238,6 +252,7 @@ test.describe('B2B Order - Job Finalize Tag - Counter - Transfer Kakkanad to Coc
 
   test('TC-B2B-JFT-08 Cochin: read the tag from Generated Tags', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    requireJob();
     const { jobWorkNo } = state.readState();
     expect(jobWorkNo, 'run TC-B2B-JFT-02 first').toBeTruthy();
     await login(loginPage, page, COCHIN);

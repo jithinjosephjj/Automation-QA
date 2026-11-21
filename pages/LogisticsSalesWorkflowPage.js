@@ -328,7 +328,9 @@ class LogisticsSalesWorkflowPage extends StoneAssortedWorkflowPage {
       await this.pickVirtualOption('lotNos', lotNo); // virtual-scrolled, search filters nothing
       await this.page.getByRole('button', { name: /Fetch Items/i }).locator('visible=true').last().click();
     } else {
-      const scan = this.page.getByPlaceholder('Scan / type then press Enter');
+      // the scan box was captioned "Scan / type then press Enter"; since 21-11-2026
+      // it reads "Scan or enter Tag Number" (Counter Allocation at Cochin, JFT-09)
+      const scan = this.page.getByPlaceholder(/Scan \/ type then press Enter|Scan or enter/i);
       await scan.fill(rfidNo || tagNo);
       await scan.press('Enter');
     }
