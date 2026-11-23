@@ -35,7 +35,7 @@ const DATA = {
     purity: '91.60',
     grossWeight: 350,
   },
-  issue: { mode: 'Outsource', vendor: VENDOR, itemType: 'Metal', vendorMakingType: 'Regular' }, // the stock order is Making Type REGULAR - since Nov 2026 the Issue grid lists only orders of the picked Vendor Making Type ("Job work" hid CC109 / CC119, 18/20-11-2026)
+  issue: { mode: 'Outsource', vendor: VENDOR, itemType: 'Metal', vendorMakingType: 'Job work' }, // Job work (user 21-11-2026): the Regular pick issued P511 but the jobwork-return inward lists Job Work job works only; with Job work the Issue grid must offer the stock order
   lot: { employee: 'Ubaid', location: 'Kakkanad', businessUnit: 'Kakkanad' },
   barcode: {
     user: { user: 'suja', pwd: '123', bu: 'Kakkanad' }, // recording switches users here

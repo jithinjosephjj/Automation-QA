@@ -80,7 +80,10 @@ function rowKey() {
 }
 
 function jobWorkKey() {
-  return state.readState().jobWorkNo;
+  // job work no (P-series) + its production no (J-series, from the assignment):
+  // the accept / worker grids and the settlement's Production No key on the J-number
+  const s = state.readState();
+  return [s.jobWorkNo, s.jobProductionNo].filter(Boolean);
 }
 
 test.describe('B2B Sample - Inhouse - Production - Workflow', () => {
@@ -155,7 +158,7 @@ test.describe('B2B Sample - Inhouse - Production - Workflow', () => {
       itemType: 'Metal',
     });
     expect(jobWorkNo, 'generated job work number').toBeTruthy();
-    state.writeState({ jobWorkNo });
+    state.writeState({ jobWorkNo, jobProductionNo: null });
     console.log(`Inhouse job work created against order ${orderNo}: ${jobWorkNo}`);
     expect(production.printPreviewError, 'print template preview').toBeFalsy();
   });
@@ -180,22 +183,7 @@ test.describe('B2B Sample - Inhouse - Production - Workflow', () => {
     expect(sampleWorkflow.printPreviewError, 'print template preview').toBeFalsy();
   });
 
-  test('TC-B2B-SMP-04 assign the JOB WORK to Casting Process / Casting Inspection', async ({ loginPage, production, page }) => {
-    test.setTimeout(420_000);
-    expect(jobWorkKey(), 'run TC-B2B-SMP-02 first').toBeTruthy();
-    await login(loginPage, page);
-    await production.assignJob({
-      sourceType: 'Job Work',
-      generationType: 'Order',
-      itemType: 'Metal',
-      process: DATA.round.process,
-      subProcess: DATA.round.subProcess,
-      rowText: jobWorkKey(),
-    });
-    console.log(`Job work assigned to ${DATA.round.process} / ${DATA.round.subProcess}`);
-  });
-
-  test('TC-B2B-SMP-05 assign the SAMPLE to Casting Process / Casting Inspection', async ({ loginPage, production, page }) => {
+  test('TC-B2B-SMP-04 assign the SAMPLE to Casting Process / Casting Inspection', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
     expect(rowKey(), 'run TC-B2B-SMP-01 first').toBeTruthy();
     await login(loginPage, page);
@@ -210,45 +198,79 @@ test.describe('B2B Sample - Inhouse - Production - Workflow', () => {
     console.log(`Sample assigned to ${DATA.round.process} / ${DATA.round.subProcess}`);
   });
 
-  test('TC-B2B-SMP-06 process movement accept - JOB WORK (Casting)', async ({ loginPage, production, page }) => {
+  test('TC-B2B-SMP-05 assign the JOB WORK to Casting Process / Casting Inspection', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
+    expect(state.readState().jobWorkNo, 'run TC-B2B-SMP-02 first').toBeTruthy();
     await login(loginPage, page);
-    await production.processMovementAccept({
-      process: DATA.round.process,
+    const productionNo = await production.assignJob({
       sourceType: 'Job Work',
+      generationType: 'Order',
       itemType: 'Metal',
+      process: DATA.round.process,
+      subProcess: DATA.round.subProcess,
       rowText: jobWorkKey(),
     });
-    console.log('Process movement accepted (job work) at Casting');
+    if (productionNo) state.writeState({ jobProductionNo: productionNo });
+    console.log(`Job work assigned to ${DATA.round.process} / ${DATA.round.subProcess}${productionNo ? ` - production no ${productionNo}` : ''}`);
   });
 
-  test('TC-B2B-SMP-07 process movement accept - SAMPLE (Casting)', async ({ loginPage, production, page }) => {
+  test('TC-B2B-SMP-06 process movement accept - SAMPLE (Casting)', async ({ loginPage, production, page }) => {
     test.setTimeout(420_000);
     await login(loginPage, page);
-    await production.processMovementAccept({
+    const accepted = await production.processMovementAccept({
       process: DATA.round.process,
       sourceType: 'Sample',
       itemType: 'Metal',
       rowText: rowKey(),
     });
+    expect(accepted, 'sample movement must be genuinely accepted (not skipped)').toBe('accepted');
     console.log('Process movement accepted (sample) at Casting');
   });
 
-  test('TC-B2B-SMP-08 worker issue - JOB WORK (Casting)', async ({ loginPage, production, page }) => {
-    test.setTimeout(600_000);
+  test('TC-B2B-SMP-07 process movement accept - JOB WORK (Casting)', async ({ loginPage, production, page }) => {
+    test.setTimeout(420_000);
     await login(loginPage, page);
-    await production.workerIssue({ ...DATA.round, productionSource: 'Job Work', itemType: 'Metal', rowText: jobWorkKey() });
-    console.log('Worker issue (job work) done at Casting');
+    const accepted = await production.processMovementAccept({
+      process: DATA.round.process,
+      sourceType: 'Job Work',
+      itemType: 'Metal',
+      rowText: jobWorkKey(),
+    });
+    expect(accepted, 'job work movement must be genuinely accepted (not skipped)').toBe('accepted');
+    console.log('Process movement accepted (job work) at Casting');
   });
 
-  test('TC-B2B-SMP-09 worker issue - SAMPLE (Casting)', async ({ loginPage, production, page }) => {
+  test('TC-B2B-SMP-08 worker issue - SAMPLE (Casting)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
     await login(loginPage, page);
-    await production.workerIssue({ ...DATA.round, productionSource: 'Sample', itemType: 'Metal', rowText: rowKey() });
+    const issued = await production.workerIssue({ ...DATA.round, productionSource: 'Sample', itemType: 'Metal', rowText: rowKey() });
+    expect(issued, 'sample worker issue must not silently skip').not.toBe('skipped');
     console.log('Worker issue (sample) done at Casting');
   });
 
-  test('TC-B2B-SMP-10 worker receipt - JOB WORK settlement (Move to Job Finalize)', async ({ loginPage, production, page }) => {
+  test('TC-B2B-SMP-09 worker issue - JOB WORK (Casting)', async ({ loginPage, production, page }) => {
+    test.setTimeout(600_000);
+    await login(loginPage, page);
+    const issued = await production.workerIssue({ ...DATA.round, productionSource: 'Job Work', itemType: 'Metal', rowText: jobWorkKey() });
+    expect(issued, 'job work worker issue must not silently skip').not.toBe('skipped');
+    console.log('Worker issue (job work) done at Casting');
+  });
+
+  test('TC-B2B-SMP-10 worker receipt - SAMPLE (Finalize Sample)', async ({ loginPage, production, page }) => {
+    test.setTimeout(600_000);
+    await login(loginPage, page);
+    const result = await production.workerReceipt({
+      ...DATA.round,
+      productionSource: 'Sample',
+      itemType: 'Metal',
+      rowText: rowKey(),
+      finalizeSample: true,
+    });
+    expect(result, 'sample receivable at Worker Receipt (not skipped)').not.toBe('skipped');
+    console.log('Worker receipt (sample) done + finalized');
+  });
+
+  test('TC-B2B-SMP-11 worker receipt - JOB WORK settlement (Move to Job Finalize)', async ({ loginPage, production, page }) => {
     test.setTimeout(600_000);
     await login(loginPage, page);
     // settlement item-form: Production No auto-selects the offered pending job,
@@ -270,20 +292,6 @@ test.describe('B2B Sample - Inhouse - Production - Workflow', () => {
     });
     expect(result, 'job work receivable at Worker Receipt (not skipped)').not.toBe('skipped');
     console.log('Worker receipt (job work settlement) done + moved to Job Finalize');
-  });
-
-  test('TC-B2B-SMP-11 worker receipt - SAMPLE (Finalize Sample)', async ({ loginPage, production, page }) => {
-    test.setTimeout(600_000);
-    await login(loginPage, page);
-    const result = await production.workerReceipt({
-      ...DATA.round,
-      productionSource: 'Sample',
-      itemType: 'Metal',
-      rowText: rowKey(),
-      finalizeSample: true,
-    });
-    expect(result, 'sample receivable at Worker Receipt (not skipped)').not.toBe('skipped');
-    console.log('Worker receipt (sample) done + finalized');
   });
 
   test('TC-B2B-SMP-12 sample receipt (Repair page, Sample tab, inhouse)', async ({ loginPage, sampleWorkflow, page }) => {
