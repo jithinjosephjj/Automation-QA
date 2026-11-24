@@ -12,9 +12,13 @@ const state = makeState('e2e-retail-estimation-state.json');
  * TRANSFER OUT (order) -> JOB WORK (head office) -> METAL INWARD (No) -> LOT
  * -> BARCODE. Requested 22-10-2026.
  *
+ *   TC-RET-00  Cochin, admin: Admin > Utilities > Day End > Terminal - map THIS laptop's
+ *              terminal to the Cochin cash counter (the Registrations "+" asks
+ *              GetCashCounterMappingStatus and opens nothing while the device is
+ *              mapped to Kakkanad; user 24-11-2026: "modify cochin counter and update")
  *   TC-RET-01  Cochin, admin: Retail Operations > Operations > Estimations > Order
  *              (customer Aneesh Maradu, Business Type Retail, Transaction Type
- *              Job Work, Sales Executive Chandu; Tendulkar 91.60, 60 g, metal only)
+ *              Job Work, Sales Executive Abc; Tendulkar 91.60, 60 g, metal only)
  *   TC-RET-02  Cochin, admin: Registrations > Advance Registration (Advance Type
  *              Order / Registration, Entry Type Estimation, Fetch the estimation)
  *   TC-RET-03  Cochin, admin: Sales & Distribution > Transfer In & Out > Transfers >
@@ -25,35 +29,44 @@ const state = makeState('e2e-retail-estimation-state.json');
  *   TC-RET-07  Kakkanad, admin: Lot Generation (employee Ubaid, Location Kakkanad)
  *   TC-RET-08  Kakkanad, suja:  Barcode Generation for the lot (Chain Counter KKD) - the lot panel says
  *              "Location locked to Cochin" for a branch order, but the lot is offered at Kakkanad
+ *   TC-RET-09  Kakkanad, admin: Terminal - map the laptop back to the Kakkanad cash counter
+ *              (runs even when an earlier step failed - the other retail chains need it)
  *
  * POS pages only open their Add form on a session that went through the
  * login FORM (counter validation) - the POS steps clear the session cache
  * and the live session first. Numbers chain through e2e-retail-estimation-state.json.
  *
- * Since 02-11-2026 the POS steps default to the HEAD OFFICE as well (user:
- * "login with kakkanad"; at Cochin the Registrations "+" no longer opens for
- * admin) and TC-RET-03/04 are skipped; BRANCH=Cochin runs the branch variant
- * described above.
+ * 02-11-2026 the POS steps moved to the head office (at Cochin the Registrations
+ * "+" did not open for admin) and TC-RET-03/04 were skipped. 24-11-2026 (user:
+ * "first location start from cochin then transfer in at kakkanad, dont skip any
+ * steps"): the chain starts at COCHIN again by default and all 8 steps run;
+ * BRANCH=Kakkanad gives the head-office-only variant (transfer steps skipped).
  *
  * MUST run headed - see README (Device Radar gate + Local Network Access).
  */
 
-// 02-11-2026 (user: "login with kakkanad"): the POS steps run at the HEAD OFFICE too -
-// at Cochin the Registrations "+" opened nothing (POS counter validation, TC-RET-02).
-// BRANCH=Cochin restores the branch variant with the order transfer in between; with
-// branch = head office the two transfer steps are skipped and the job work is raised
+// The POS steps (estimation, advance) run at the BRANCH, the order is transferred
+// to the HEAD OFFICE and the job work is raised there (24-11-2026, user). With
+// BRANCH=Kakkanad the two transfer steps are skipped and the job work is raised
 // from the order directly.
 const HEAD_OFFICE = 'Kakkanad';
-const BRANCH = process.env.BRANCH || HEAD_OFFICE;
+const BRANCH = process.env.BRANCH || 'Cochin';
 const TRANSFER = BRANCH !== HEAD_OFFICE;
 const VENDOR = process.env.VENDOR || 'RAJA';
+// this laptop's terminal carries ONE cash counter + BU (Admin > Utilities > Day End >
+// Terminal); the POS cash pages open only at the BU it is mapped to
+const TERMINAL = {
+  cochin: { counter: process.env.TERMINAL_COUNTER_COCHIN || 'Counter kochi', businessUnit: 'Cochin' },
+  kakkanad: { counter: process.env.TERMINAL_COUNTER_KAKKANAD || 'Counter kakkanad', businessUnit: HEAD_OFFICE },
+};
 
 const DATA = {
   estimation: {
     customer: 'Aneesh Maradu',
     businessType: 'Retail',
     transactionType: 'Job Work',
-    salesExecutive: 'Chandu', // Kakkanad's only Sales Executive (24-11-2026; "Abc" was the Cochin one)
+    // the Sales Executive list is per location: Abc at Cochin, Chandu (the only one) at Kakkanad (24-11-2026)
+    salesExecutive: process.env.SALES_EXECUTIVE || (BRANCH === 'Cochin' ? 'Abc' : 'Chandu'),
     item: { referenceType: 'Combination', groupCategory: 'Gold', category: 'Ring', article: 'Tendulkar', purity: '91.60', pieces: 1, grossWeight: 60 },
   },
   advance: { advanceType: 'Order', subType: 'Registration', businessType: 'Retail', entryType: 'Estimation', remarks: 'E2E advance registration' },
@@ -84,9 +97,18 @@ async function freshBranchLogin(loginPage, page) {
 }
 
 test.describe('Retail Estimation - Advance - Transfer Out - Job Work - Lot - Barcode - Workflow', () => {
+  test(`TC-RET-00 ${BRANCH}: map this terminal's cash counter to ${BRANCH}`, async ({ loginPage, terminalPage }) => {
+    test.setTimeout(600_000);
+    test.skip(!TRANSFER, `the chain runs at ${HEAD_OFFICE} - the terminal keeps its ${HEAD_OFFICE} counter`);
+    state.reset();
+    await loginPage.ensureLoggedIn({ bu: BRANCH });
+    const r = await terminalPage.mapCashCounter(TERMINAL.cochin);
+    console.log(`Terminal mapped for ${BRANCH}: ${r.row.slice(0, 160)}`);
+  });
+
   test(`TC-RET-01 ${BRANCH}: order estimation (Job Work, Tendulkar 91.60)`, async ({ loginPage, orderEstimation, page }) => {
     test.setTimeout(600_000);
-    state.reset();
+    if (!TRANSFER) state.reset();
     await freshBranchLogin(loginPage, page);
 
     const body = await orderEstimation.createEstimation({ ...DATA.estimation });
@@ -226,5 +248,14 @@ test.describe('Retail Estimation - Advance - Transfer Out - Job Work - Lot - Bar
     expect(tagNo, 'generated tag number').toBeTruthy();
     state.writeState({ tagNo });
     console.log(`Barcode tag generated: ${tagNo}`);
+  });
+
+  test(`TC-RET-09 ${HEAD_OFFICE}: map this terminal's cash counter back to ${HEAD_OFFICE}`, async ({ loginPage, terminalPage }) => {
+    test.setTimeout(600_000);
+    test.skip(!TRANSFER, `the terminal was never moved off ${HEAD_OFFICE}`);
+    // no state assertion on purpose: the restore must run whatever happened above
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+    const r = await terminalPage.mapCashCounter(TERMINAL.kakkanad);
+    console.log(`Terminal mapped back for ${HEAD_OFFICE}: ${r.row.slice(0, 160)}`);
   });
 });

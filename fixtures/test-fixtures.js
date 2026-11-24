@@ -30,6 +30,7 @@ const { DepartmentProcessPage } = require('../pages/DepartmentProcessPage');
 const { InternalStockTransferPage } = require('../pages/InternalStockTransferPage');
 const { RetailInvoicePage } = require('../pages/RetailInvoicePage');
 const { EmaEnrollmentPage } = require('../pages/EmaEnrollmentPage');
+const { TerminalPage } = require('../pages/TerminalPage');
 const { EstimationSalesTypePage } = require('../pages/EstimationSalesTypePage');
 const { SalesReturnPage } = require('../pages/SalesReturnPage');
 const { ItemDeliveryPage } = require('../pages/ItemDeliveryPage');
@@ -141,6 +142,9 @@ const test = base.test.extend({
 
   counterPage: async ({ page }, use) => {
     await use(new CounterPage(page));
+  },
+  terminalPage: async ({ page }, use) => {
+    await use(new TerminalPage(page));
   },
 
   orderBooking: async ({ page }, use) => {
