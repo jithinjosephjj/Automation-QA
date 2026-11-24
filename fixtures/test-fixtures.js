@@ -34,6 +34,8 @@ const { TerminalPage } = require('../pages/TerminalPage');
 const { EstimationSalesTypePage } = require('../pages/EstimationSalesTypePage');
 const { SalesReturnPage } = require('../pages/SalesReturnPage');
 const { ItemDeliveryPage } = require('../pages/ItemDeliveryPage');
+const { RateFixWorkflowPage } = require('../pages/RateFixWorkflowPage');
+const { UnregisteredPurchasePage } = require('../pages/UnregisteredPurchasePage');
 
 /**
  * Import { test, expect } from here instead of '@playwright/test' and page
@@ -241,6 +243,14 @@ const test = base.test.extend({
 
   itemDelivery: async ({ page }, use) => {
     await use(new ItemDeliveryPage(page));
+  },
+
+  rateFix: async ({ page }, use) => {
+    await use(new RateFixWorkflowPage(page));
+  },
+
+  unregisteredPurchase: async ({ page }, use) => {
+    await use(new UnregisteredPurchasePage(page));
   },
 });
 
