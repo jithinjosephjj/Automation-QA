@@ -1,4 +1,5 @@
 const { StockInwardBasePage } = require('./StockInwardBasePage');
+const { T } = require('../utils/timeouts');
 
 /**
  * Transfers — Sales & Distribution > Transfer In & Out > Transfers.
@@ -27,7 +28,9 @@ class TransfersPage extends StockInwardBasePage {
   }
 
   async openTab(name) {
-    await this.page.getByRole('tab', { name: new RegExp(name, 'i') }).first().click({ timeout: 20_000 });
+    // the list page boots behind two ngx-spinners for 15-20 s (17-10-2026) - 20 s
+    // expired on the Transfer Out tab (TC-RET-03, 24-11-2026); 60 s like the other tab helpers
+    await this.page.getByRole('tab', { name: new RegExp(name, 'i') }).first().click({ timeout: T(60_000) });
     await this.waitForIdle();
     await this.settle(1_000);
   }

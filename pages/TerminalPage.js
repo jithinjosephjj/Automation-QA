@@ -1,5 +1,5 @@
 const os = require('os');
-const { StockInwardBasePage } = require('./StockInwardBasePage');
+const { StockInwardBasePage, escapeRe } = require('./StockInwardBasePage');
 const { T } = require('../utils/timeouts');
 
 /**
@@ -61,17 +61,33 @@ class TerminalPage extends StockInwardBasePage {
    * one is selected; the grid's row shows the value as "Full Access".
    */
   async ensureAccessType(accessType) {
-    const title = this.page.getByText(new RegExp(`^\\s*${accessType}\\s*$`)).locator('visible=true').first();
-    if (!(await title.count())) { console.log(`terminal: no "${accessType}" access type option on the panel - left as is`); return; }
-    // the radio sits in the same card as the option title
-    const radio = title.locator('xpath=ancestor::*[.//input[@type="radio"]][1]//input[@type="radio"]').first();
-    if (await radio.isChecked().catch(() => false)) { console.log(`terminal: Access Type already "${accessType}"`); return; }
-    await title.click({ timeout: T(10_000) }).catch(() => {});
+    // Each option is <input type="radio" name="terminalAccessType" id="access_<guid>">
+    // followed by <label for="access_<guid>"><span>Full Access</span><span>Works from
+    // anywhere.</span></label>. Scope to those labels: the grid behind the panel
+    // shows the SAME words in its Access Type column (a page-wide getByText took
+    // the grid cell first and its "nearest radio" was Blocked - 24-11-2026 23:20).
+    const want = new RegExp(`^\\s*${escapeRe(accessType)}\\s*$`);
+    const label = this.page.locator('label[for^="access_"]').filter({ has: this.page.locator('span').filter({ hasText: want }) }).locator('visible=true').first();
+    if (!(await label.count())) { console.log(`terminal: no "${accessType}" access type option on the panel - left as is`); return; }
+    const id = await label.getAttribute('for');
+    const radio = this.page.locator(`input[type="radio"][id="${id}"]`).first();
+    const selected = async () => {
+      const checkedId = await this.page.locator('input[type="radio"][name="terminalAccessType"]').evaluateAll((els) => (els.find((e) => e.checked) || {}).id || '');
+      if (!checkedId) return '';
+      return ((await this.page.locator(`label[for="${checkedId}"] span`).first().textContent().catch(() => '')) || '').trim();
+    };
+    if (await radio.isChecked().catch(() => false)) { console.log(`terminal: Access Type already "${await selected()}"`); return; }
+    // a transparent <label class="invisible-click" for=id> covers the card and
+    // intercepts pointer events - that overlay IS the click target
+    const overlay = this.page.locator(`label.invisible-click[for="${id}"]`).first();
+    if (await overlay.count()) await overlay.click({ force: true, timeout: T(10_000) }).catch(() => {});
+    else await label.click({ timeout: T(10_000) }).catch(() => {});
     await this.settle(500);
     if (!(await radio.isChecked().catch(() => false))) await radio.check({ force: true, timeout: T(10_000) });
     await this.settle(500);
-    if (!(await radio.isChecked().catch(() => false))) throw new Error(`terminal: Access Type "${accessType}" never took the tick`);
-    console.log(`terminal: Access Type set to "${accessType}"`);
+    const now = await selected();
+    if (!want.test(now)) throw new Error(`terminal: Access Type "${accessType}" never took the tick - selected "${now}"`);
+    console.log(`terminal: Access Type set to "${now}"`);
   }
 
   /**
