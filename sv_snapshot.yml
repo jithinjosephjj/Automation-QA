@@ -1,0 +1,813 @@
+- generic [ref=e129]:
+  - generic [ref=e132]:
+    - generic [ref=e133]:
+      - button "󰍜" [ref=e134] [cursor=pointer]
+      - generic [ref=e138]:
+        - combobox "Search" [ref=e139]
+        - generic [ref=e140]: 
+        - button "Search" [ref=e141] [cursor=pointer]
+    - list [ref=e142]:
+      - listitem [ref=e143]:
+        - link "" [ref=e144] [cursor=pointer]:
+          - /url: /dsb/e-commerce
+      - listitem [ref=e146]:
+        - generic [ref=e147] [cursor=pointer]
+      - listitem [ref=e149]:
+        - link "" [ref=e150] [cursor=pointer]:
+          - /url: /adm/app-approval
+      - listitem [ref=e152]:
+        - generic [ref=e153] [cursor=pointer]
+      - listitem [ref=e155]:
+        - button "" [ref=e156] [cursor=pointer]
+      - listitem [ref=e158]:
+        - button [ref=e159] [cursor=pointer]
+      - listitem [ref=e161]:
+        - generic [ref=e162] [cursor=pointer]: 
+      - listitem [ref=e164]:
+        - generic [ref=e165] [cursor=pointer]: 
+      - listitem [ref=e167]:
+        - button "user-image 30/06/2026 Cochin" [ref=e168] [cursor=pointer]:
+          - img "user-image" [ref=e170]
+          - generic [ref=e171]:
+            - heading "30/06/2026" [level=6] [ref=e172]
+            - generic [ref=e173]: Cochin
+        - text:          
+  - generic [ref=e174]:
+    - link [ref=e175] [cursor=pointer]:
+      - /url: "#"
+      - img "dark logo" [ref=e177]
+    - text:  
+    - list [ref=e179]:
+      - listitem [ref=e180]:
+        - link "󰅂 Intellegence Insights" [ref=e181] [cursor=pointer]:
+          - /url: /app-reports-home
+          - generic [ref=e183]: 󰅂
+          - generic [ref=e184]: Intellegence Insights
+      - listitem [ref=e185]:
+        - link " 󰅂 Admin" [ref=e186] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e187]: 
+          - generic [ref=e188]: 󰅂
+          - generic [ref=e189]: Admin
+        - text: 󰅂 󰅂 󰅂 󰅂 󰅂
+      - listitem [ref=e190]:
+        - link "󰅂 Intelligence Engine" [ref=e191] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e193]: 󰅂
+          - generic [ref=e194]: Intelligence Engine
+        - text: 󰅂 󰅂 󰅂 󰅂
+      - listitem [ref=e195]:
+        - link "󰅂 Procurement" [ref=e196] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e198]: 󰅂
+          - generic [ref=e199]: Procurement
+        - text: 󰅂 󰅂
+      - listitem [ref=e200]:
+        - link "󰅂 Inventory" [expanded] [ref=e201] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e203]: 󰅂
+          - generic [ref=e204]: Inventory
+        - list [ref=e824]:
+          - listitem [ref=e825]:
+            - link "󰅂 Setup" [ref=e826] [cursor=pointer]:
+              - /url: "javascript: void(0)"
+              - generic [ref=e827]: 󰅂
+              - generic [ref=e828]: Setup
+          - listitem [ref=e829]:
+            - link "󰅂 Product Definition" [ref=e830] [cursor=pointer]:
+              - /url: "javascript: void(0)"
+              - generic [ref=e831]: 󰅂
+              - generic [ref=e832]: Product Definition
+          - listitem [ref=e833]:
+            - link "󰅂 Operations" [expanded] [ref=e834] [cursor=pointer]:
+              - /url: "javascript: void(0)"
+              - generic [ref=e835]: 󰅂
+              - generic [ref=e836]: Operations
+            - list [ref=e838]:
+              - listitem [ref=e839]:
+                - link "Receipt" [ref=e840] [cursor=pointer]:
+                  - /url: /inv/app-receipt-list
+              - listitem [ref=e842]:
+                - link "Stock Verification" [ref=e843] [cursor=pointer]:
+                  - /url: /inv/add-stock-verification
+              - listitem [ref=e845]:
+                - link "BarcodeReprint" [ref=e846] [cursor=pointer]:
+                  - /url: /inv/add-barcode-reprint
+              - listitem [ref=e848]:
+                - link "Lot Generation" [ref=e849] [cursor=pointer]:
+                  - /url: /inv/view-lot-generation
+              - listitem [ref=e851]:
+                - link "Barcode" [ref=e852] [cursor=pointer]:
+                  - /url: /inv/view-barcode-generation
+              - listitem [ref=e854]:
+                - link "Issue" [ref=e855] [cursor=pointer]:
+                  - /url: /inv/app-issue-list
+      - listitem [ref=e205]:
+        - link " 󰅂 Production" [ref=e206] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e207]: 
+          - generic [ref=e208]: 󰅂
+          - generic [ref=e209]: Production
+        - text: 󰅂 󰅂 󰅂
+      - listitem [ref=e210]:
+        - link " 󰅂 Sales & Distribution" [ref=e211] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e212]: 
+          - generic [ref=e213]: 󰅂
+          - generic [ref=e214]: Sales & Distribution
+        - text: 󰅂 󰅂 󰅂
+      - listitem [ref=e215]:
+        - link "󰅂 Retail Operations" [ref=e216] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e218]: 󰅂
+          - generic [ref=e219]: Retail Operations
+        - text: 󰅂 󰅂
+      - listitem [ref=e220]:
+        - link " 󰅂 Finance" [ref=e221] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e222]: 
+          - generic [ref=e223]: 󰅂
+          - generic [ref=e224]: Finance
+        - text: 󰅂 󰅂
+      - listitem [ref=e225]:
+        - link "󰅂 OMS Suite" [ref=e226] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e228]: 󰅂
+          - generic [ref=e229]: OMS Suite
+        - text: 󰅂 󰅂
+      - listitem [ref=e230]:
+        - link "󰅂 Layaway / EMA Plans" [ref=e231] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e233]: 󰅂
+          - generic [ref=e234]: Layaway / EMA Plans
+        - text: 󰅂 󰅂
+      - listitem [ref=e235]:
+        - link "󰅂 HRMS" [ref=e236] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e238]: 󰅂
+          - generic [ref=e239]: HRMS
+        - text: 󰅂
+      - listitem [ref=e240]:
+        - link "󰅂 CRM" [ref=e241] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e243]: 󰅂
+          - generic [ref=e244]: CRM
+        - text: 󰅂 󰅂
+      - listitem [ref=e245]:
+        - link "󰅂 Reports" [ref=e246] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e247]: 󰅂
+          - generic [ref=e248]: Reports
+        - text: 󰅂
+    - generic [ref=e249]:
+      - generic [ref=e250]: SQ
+      - generic [ref=e251]:
+        - generic [ref=e252]: Sioniq QA
+        - generic [ref=e253]:
+          - generic [ref=e254]: Powered by
+          - img "SIONIQ" [ref=e255]
+          - generic [ref=e256]: © 2026
+  - generic [ref=e866]:
+    - generic [ref=e867]:
+      - list [ref=e869]:
+        - listitem [ref=e870]:
+          - generic [ref=e871] [cursor=pointer]: Setup
+        - listitem [ref=e874]:
+          - generic [ref=e875] [cursor=pointer]: Product Definition
+        - listitem [ref=e878]:
+          - generic [ref=e879] [cursor=pointer]: Operations
+      - generic [ref=e883]:
+        - list [ref=e886]:
+          - listitem [ref=e887]: Inventory
+          - listitem [ref=e888]:
+            - text: 󰅂
+            - generic [ref=e889]: Operations
+          - listitem [ref=e890]: 󰅂 Stock Verification
+        - generic: 󰅂
+    - generic [ref=e892]:
+      - generic [ref=e893]:
+        - button "" [disabled]
+        - button "" [disabled]
+        - button "" [ref=e895] [cursor=pointer]
+      - list [ref=e897]:
+        - listitem [ref=e898]:
+          - generic [ref=e899] [cursor=pointer]: Receipt
+        - listitem [ref=e901]:
+          - generic [ref=e902] [cursor=pointer]: Stock Verification
+        - listitem [ref=e904]:
+          - generic [ref=e905] [cursor=pointer]: BarcodeReprint
+        - listitem [ref=e907]:
+          - generic [ref=e908] [cursor=pointer]: Lot Generation
+        - listitem [ref=e910]:
+          - generic [ref=e911] [cursor=pointer]: Barcode
+        - listitem [ref=e913]:
+          - generic [ref=e914] [cursor=pointer]: Issue
+  - generic [ref=e917]:
+    - generic [ref=e921]:
+      - heading "Stock Verification" [level=4] [ref=e922]
+      - paragraph [ref=e923]: Inventory · Transaction · Stock Verification
+    - generic [ref=e924]:
+      - generic [ref=e925]:
+        - generic [ref=e926]:
+          - generic [ref=e927]: 
+          - heading "Business Unit" [level=5] [ref=e929]
+          - separator [ref=e930]
+        - generic [ref=e934]:
+          - generic [ref=e935]:
+            - generic [ref=e936]: Business Unit
+            - textbox [ref=e937]: Cochin (COK)
+          - generic [ref=e938]:
+            - generic [ref=e939]: Business Unit Type
+            - textbox [ref=e940]: Branch
+      - generic [ref=e941]:
+        - generic [ref=e942]:
+          - generic [ref=e943]:
+            - generic [ref=e944]: 
+            - heading "Verification Scope" [level=5] [ref=e946]
+            - separator [ref=e947]
+          - generic [ref=e949]:
+            - generic [ref=e950]:
+              - generic [ref=e951]: Type
+              - generic [ref=e956]:
+                - generic [ref=e957]:
+                  - generic [ref=e958]:
+                    - generic [ref=e959]: Tag Wise
+                    - combobox [ref=e963]
+                  - generic [ref=e964] [cursor=pointer]
+                - status [ref=e965]
+            - generic [ref=e966]:
+              - generic [ref=e967]: Item Type
+              - generic [ref=e972]:
+                - generic [ref=e973]:
+                  - generic [ref=e974]:
+                    - generic [ref=e975]: Metal
+                    - combobox [ref=e979]
+                  - generic [ref=e980] [cursor=pointer]
+                - status [ref=e981]
+            - generic [ref=e982]:
+              - generic [ref=e983]: Scan Type
+              - generic [ref=e988]:
+                - generic [ref=e989]:
+                  - generic [ref=e990]:
+                    - generic [ref=e991]: Please Select
+                    - combobox [ref=e993]
+                  - generic [ref=e994] [cursor=pointer]
+                - status [ref=e995]
+            - generic [ref=e1158]:
+              - generic [ref=e1159]: Floor
+              - generic [ref=e1164]:
+                - generic [ref=e1165]:
+                  - generic [ref=e1166]:
+                    - generic [ref=e1167]: Please Select
+                    - combobox [ref=e1169]
+                  - generic [ref=e1170] [cursor=pointer]
+                - status [ref=e1171]
+            - generic [ref=e1172]:
+              - generic [ref=e1173]: Counter
+              - generic [ref=e1178]:
+                - generic [ref=e1179]:
+                  - generic [ref=e1180]:
+                    - generic [ref=e1181]: Please Select
+                    - combobox [ref=e1183]
+                  - generic [ref=e1184] [cursor=pointer]
+                - status [ref=e1185]
+        - generic [ref=e996]:
+          - generic [ref=e997]:
+            - generic [ref=e998]: 
+            - heading "Hierarchy Filters" [level=5] [ref=e1000]
+            - separator [ref=e1001]
+            - button "" [ref=e1002] [cursor=pointer]
+          - generic [ref=e1006]:
+            - generic [ref=e1007]: Purity
+            - generic [ref=e1012]:
+              - generic [ref=e1013]:
+                - generic [ref=e1014]:
+                  - generic [ref=e1015]: Please Select
+                  - combobox [ref=e1017]
+                - generic [ref=e1018] [cursor=pointer]
+              - status [ref=e1019]
+      - generic [ref=e1020]:
+        - generic [ref=e1021]:
+          - generic [ref=e1022]: 
+          - heading "Tag Scan" [level=5] [ref=e1024]
+          - separator [ref=e1025]
+        - generic [ref=e1027]:
+          - generic [ref=e1028]:
+            - generic [ref=e1029]: Tag Number
+            - generic [ref=e1030]:
+              - textbox "Scan or type a tag number…" [active] [ref=e1031]
+              - button " Scan" [ref=e1186] [cursor=pointer]:
+                - generic [ref=e1187]: 
+                - text: Scan
+          - button " Clear" [ref=e1032] [cursor=pointer]:
+            - generic [ref=e1033]: 
+            - text: Clear
+          - button " Reset List" [disabled]:
+            - generic: 
+            - text: Reset List
+      - generic [ref=e1034]:
+        - generic [ref=e1036]:
+          - generic [ref=e1037]: Expected in scope
+          - generic [ref=e1038]:
+            - generic [ref=e1039]: "371"
+            - generic [ref=e1040]: pcs
+        - generic [ref=e1042]:
+          - generic [ref=e1043]: Matched
+          - generic [ref=e1044]:
+            - generic [ref=e1045]: "0"
+            - generic [ref=e1046]: pcs
+        - generic [ref=e1048]:
+          - generic [ref=e1049]: Pending (short if not found)
+          - generic [ref=e1050]:
+            - generic [ref=e1051]: "371"
+            - generic [ref=e1052]: pcs
+        - generic [ref=e1054]:
+          - generic [ref=e1055]: Exceptions
+          - generic [ref=e1056]:
+            - generic [ref=e1057]: "0"
+            - generic [ref=e1058]: pcs
+          - text: Scanned but not matched
+      - generic [ref=e1059]:
+        - generic [ref=e1061]:
+          - generic [ref=e1062]:
+            - heading "Matched Tags" [level=5] [ref=e1063]
+            - generic [ref=e1064]: 0 pcs
+            - separator [ref=e1065]
+          - table [ref=e1069]:
+            - rowgroup [ref=e1070]:
+              - row [ref=e1071]:
+                - columnheader "Select All" [ref=e1072]:
+                  - checkbox "Select All" [disabled]
+                - columnheader "#" [ref=e1073]
+                - columnheader "Tag" [ref=e1074]
+                - columnheader "Item" [ref=e1075]
+                - columnheader "Pcs" [ref=e1076]
+                - columnheader "Gr Wt" [ref=e1077]
+                - columnheader "Nt Wt" [ref=e1078]
+                - columnheader "Counter" [ref=e1079]
+            - rowgroup [ref=e1080]:
+              - row [ref=e1081]:
+                - cell "No matched tags yet" [ref=e1082]
+            - rowgroup
+        - generic [ref=e1084]:
+          - generic [ref=e1085]:
+            - heading "Pending Tags" [level=5] [ref=e1086]
+            - generic [ref=e1087]: 371 pcs
+            - separator [ref=e1088]
+            - generic [ref=e1188]:
+              - button "" [disabled]
+              - generic [ref=e1189]: 1 / 8 pages
+              - button "" [ref=e1190] [cursor=pointer]
+          - table [ref=e1092]:
+            - rowgroup [ref=e1093]:
+              - row [ref=e1094]:
+                - columnheader "#" [ref=e1095]
+                - columnheader "Tag" [ref=e1096]
+                - columnheader "Item" [ref=e1097]
+                - columnheader "Pcs" [ref=e1098]
+                - columnheader "Gr Wt" [ref=e1099]
+                - columnheader "Nt Wt" [ref=e1100]
+                - columnheader "Counter" [ref=e1101]
+            - rowgroup [ref=e1102]:
+              - row [ref=e1191] [cursor=pointer]:
+                - cell "1" [ref=e1192]
+                - cell "2026-06-1600001" [ref=e1193]
+                - cell "Copper,Long Chain-Future Copper" [ref=e1194]
+                - cell "1" [ref=e1195]
+                - cell "5.000" [ref=e1196]
+                - cell "5.000" [ref=e1197]
+                - cell "-" [ref=e1198]
+              - row [ref=e1199] [cursor=pointer]:
+                - cell "2" [ref=e1200]
+                - cell "2026-06-1600002" [ref=e1201]
+                - cell "Copper,Long Chain" [ref=e1202]
+                - cell "1" [ref=e1203]
+                - cell "10.000" [ref=e1204]
+                - cell "10.000" [ref=e1205]
+                - cell "-" [ref=e1206]
+              - row [ref=e1207] [cursor=pointer]:
+                - cell "3" [ref=e1208]
+                - cell "2026-06-1600003" [ref=e1209]
+                - cell "Gold,Category1" [ref=e1210]
+                - cell "1" [ref=e1211]
+                - cell "10.000" [ref=e1212]
+                - cell "5.000" [ref=e1213]
+                - cell "-" [ref=e1214]
+              - row [ref=e1215] [cursor=pointer]:
+                - cell "4" [ref=e1216]
+                - cell "2026-06-1600005" [ref=e1217]
+                - cell "Gold,Bridal1" [ref=e1218]
+                - cell "1" [ref=e1219]
+                - cell "56.000" [ref=e1220]
+                - cell "56.000" [ref=e1221]
+                - cell "-" [ref=e1222]
+              - row [ref=e1223] [cursor=pointer]:
+                - cell "5" [ref=e1224]
+                - cell "2026-06-1600006" [ref=e1225]
+                - cell "Gold,Bridal1" [ref=e1226]
+                - cell "1" [ref=e1227]
+                - cell "88.000" [ref=e1228]
+                - cell "88.000" [ref=e1229]
+                - cell "-" [ref=e1230]
+              - row [ref=e1231] [cursor=pointer]:
+                - cell "6" [ref=e1232]
+                - cell "2026-06-1600008" [ref=e1233]
+                - cell "Gold,Bridal1" [ref=e1234]
+                - cell "1" [ref=e1235]
+                - cell "400.000" [ref=e1236]
+                - cell "400.000" [ref=e1237]
+                - cell "-" [ref=e1238]
+              - row [ref=e1239] [cursor=pointer]:
+                - cell "7" [ref=e1240]
+                - cell "2026-06-1600010" [ref=e1241]
+                - cell "Gold,Bridal1" [ref=e1242]
+                - cell "1" [ref=e1243]
+                - cell "150.000" [ref=e1244]
+                - cell "150.000" [ref=e1245]
+                - cell "-" [ref=e1246]
+              - row [ref=e1247] [cursor=pointer]:
+                - cell "8" [ref=e1248]
+                - cell "2026-06-1600011" [ref=e1249]
+                - cell "Gold,Bridal1" [ref=e1250]
+                - cell "1" [ref=e1251]
+                - cell "122.000" [ref=e1252]
+                - cell "122.000" [ref=e1253]
+                - cell "-" [ref=e1254]
+              - row [ref=e1255] [cursor=pointer]:
+                - cell "9" [ref=e1256]
+                - cell "2026-06-1600012" [ref=e1257]
+                - cell "Gold,Category1" [ref=e1258]
+                - cell "1" [ref=e1259]
+                - cell "300.000" [ref=e1260]
+                - cell "300.000" [ref=e1261]
+                - cell "-" [ref=e1262]
+              - row [ref=e1263] [cursor=pointer]:
+                - cell "10" [ref=e1264]
+                - cell "2026-06-1600013" [ref=e1265]
+                - cell "Gold,Bridal1" [ref=e1266]
+                - cell "1" [ref=e1267]
+                - cell "333.000" [ref=e1268]
+                - cell "333.000" [ref=e1269]
+                - cell "-" [ref=e1270]
+              - row [ref=e1271] [cursor=pointer]:
+                - cell "11" [ref=e1272]
+                - cell "2026-06-1600015" [ref=e1273]
+                - cell "Gold,Bridal1" [ref=e1274]
+                - cell "1" [ref=e1275]
+                - cell "105.000" [ref=e1276]
+                - cell "105.000" [ref=e1277]
+                - cell "-" [ref=e1278]
+              - row [ref=e1279] [cursor=pointer]:
+                - cell "12" [ref=e1280]
+                - cell "2026-06-1600016" [ref=e1281]
+                - cell "Gold,Bridal1" [ref=e1282]
+                - cell "1" [ref=e1283]
+                - cell "16.500" [ref=e1284]
+                - cell "16.500" [ref=e1285]
+                - cell "-" [ref=e1286]
+              - row [ref=e1287] [cursor=pointer]:
+                - cell "13" [ref=e1288]
+                - cell "2026-06-1600017" [ref=e1289]
+                - cell "Gold,Bridal1" [ref=e1290]
+                - cell "1" [ref=e1291]
+                - cell "16.500" [ref=e1292]
+                - cell "16.500" [ref=e1293]
+                - cell "-" [ref=e1294]
+              - row [ref=e1295] [cursor=pointer]:
+                - cell "14" [ref=e1296]
+                - cell "2026-06-1600018" [ref=e1297]
+                - cell "Gold,Bridal1" [ref=e1298]
+                - cell "1" [ref=e1299]
+                - cell "200.000" [ref=e1300]
+                - cell "200.000" [ref=e1301]
+                - cell "-" [ref=e1302]
+              - row [ref=e1303] [cursor=pointer]:
+                - cell "15" [ref=e1304]
+                - cell "2026-06-1600019" [ref=e1305]
+                - cell "Gold,Bridal1" [ref=e1306]
+                - cell "1" [ref=e1307]
+                - cell "22.000" [ref=e1308]
+                - cell "22.000" [ref=e1309]
+                - cell "-" [ref=e1310]
+              - row [ref=e1311] [cursor=pointer]:
+                - cell "16" [ref=e1312]
+                - cell "2026-06-1600019" [ref=e1313]
+                - cell "Gold,Bridal1" [ref=e1314]
+                - cell "1" [ref=e1315]
+                - cell "22.000" [ref=e1316]
+                - cell "22.000" [ref=e1317]
+                - cell "-" [ref=e1318]
+              - row [ref=e1319] [cursor=pointer]:
+                - cell "17" [ref=e1320]
+                - cell "2026-06-1600020" [ref=e1321]
+                - cell "Gold,Bridal1" [ref=e1322]
+                - cell "1" [ref=e1323]
+                - cell "400.000" [ref=e1324]
+                - cell "400.000" [ref=e1325]
+                - cell "-" [ref=e1326]
+              - row [ref=e1327] [cursor=pointer]:
+                - cell "18" [ref=e1328]
+                - cell "2026-06-1600023" [ref=e1329]
+                - cell "Gold,Bridal1" [ref=e1330]
+                - cell "1" [ref=e1331]
+                - cell "90.000" [ref=e1332]
+                - cell "90.000" [ref=e1333]
+                - cell "-" [ref=e1334]
+              - row [ref=e1335] [cursor=pointer]:
+                - cell "19" [ref=e1336]
+                - cell "2026-06-1600024" [ref=e1337]
+                - cell "Gold,Bridal1" [ref=e1338]
+                - cell "1" [ref=e1339]
+                - cell "10.000" [ref=e1340]
+                - cell "10.000" [ref=e1341]
+                - cell "-" [ref=e1342]
+              - row [ref=e1343] [cursor=pointer]:
+                - cell "20" [ref=e1344]
+                - cell "2026-06-1600025" [ref=e1345]
+                - cell "Gold,Category1" [ref=e1346]
+                - cell "1" [ref=e1347]
+                - cell "122.000" [ref=e1348]
+                - cell "122.000" [ref=e1349]
+                - cell "-" [ref=e1350]
+              - row [ref=e1351] [cursor=pointer]:
+                - cell "21" [ref=e1352]
+                - cell "2026-06-1600029" [ref=e1353]
+                - cell "Gold,Bridal1" [ref=e1354]
+                - cell "1" [ref=e1355]
+                - cell "5.000" [ref=e1356]
+                - cell "5.000" [ref=e1357]
+                - cell "-" [ref=e1358]
+              - row [ref=e1359] [cursor=pointer]:
+                - cell "22" [ref=e1360]
+                - cell "2026-06-1600031" [ref=e1361]
+                - cell "Gold,Bridal1" [ref=e1362]
+                - cell "1" [ref=e1363]
+                - cell "201.000" [ref=e1364]
+                - cell "201.000" [ref=e1365]
+                - cell "Conter Ab" [ref=e1366]
+              - row [ref=e1367] [cursor=pointer]:
+                - cell "23" [ref=e1368]
+                - cell "2026-06-1600034" [ref=e1369]
+                - cell "Gold,Bridal1" [ref=e1370]
+                - cell "1" [ref=e1371]
+                - cell "140.000" [ref=e1372]
+                - cell "140.000" [ref=e1373]
+                - cell "-" [ref=e1374]
+              - row [ref=e1375] [cursor=pointer]:
+                - cell "24" [ref=e1376]
+                - cell "2026-06-1600035" [ref=e1377]
+                - cell "Gold,Bridal1" [ref=e1378]
+                - cell "1" [ref=e1379]
+                - cell "10.000" [ref=e1380]
+                - cell "10.000" [ref=e1381]
+                - cell "Conter Ab" [ref=e1382]
+              - row [ref=e1383] [cursor=pointer]:
+                - cell "25" [ref=e1384]
+                - cell "2026-06-1600036" [ref=e1385]
+                - cell "Gold,Bridal1" [ref=e1386]
+                - cell "1" [ref=e1387]
+                - cell "10.000" [ref=e1388]
+                - cell "10.000" [ref=e1389]
+                - cell "Conter Ab" [ref=e1390]
+              - row [ref=e1391] [cursor=pointer]:
+                - cell "26" [ref=e1392]
+                - cell "2026-06-1600037" [ref=e1393]
+                - cell "Gold,Bridal1" [ref=e1394]
+                - cell "1" [ref=e1395]
+                - cell "10.000" [ref=e1396]
+                - cell "10.000" [ref=e1397]
+                - cell "Conter Ab" [ref=e1398]
+              - row [ref=e1399] [cursor=pointer]:
+                - cell "27" [ref=e1400]
+                - cell "2026-06-1600038" [ref=e1401]
+                - cell "Gold,Bridal1" [ref=e1402]
+                - cell "1" [ref=e1403]
+                - cell "10.000" [ref=e1404]
+                - cell "10.000" [ref=e1405]
+                - cell "Conter Ab" [ref=e1406]
+              - row [ref=e1407] [cursor=pointer]:
+                - cell "28" [ref=e1408]
+                - cell "2026-06-1600042" [ref=e1409]
+                - cell "Gold,Bridal1" [ref=e1410]
+                - cell "1" [ref=e1411]
+                - cell "200.000" [ref=e1412]
+                - cell "200.000" [ref=e1413]
+                - cell "-" [ref=e1414]
+              - row [ref=e1415] [cursor=pointer]:
+                - cell "29" [ref=e1416]
+                - cell "2026-06-1600043" [ref=e1417]
+                - cell "Gold,Bridal1" [ref=e1418]
+                - cell "1" [ref=e1419]
+                - cell "10.000" [ref=e1420]
+                - cell "10.000" [ref=e1421]
+                - cell "-" [ref=e1422]
+              - row [ref=e1423] [cursor=pointer]:
+                - cell "30" [ref=e1424]
+                - cell "2026-06-1600044" [ref=e1425]
+                - cell "Gold,Bridal1" [ref=e1426]
+                - cell "1" [ref=e1427]
+                - cell "10.000" [ref=e1428]
+                - cell "0.000" [ref=e1429]
+                - cell "-" [ref=e1430]
+              - row [ref=e1431] [cursor=pointer]:
+                - cell "31" [ref=e1432]
+                - cell "2026-06-1600045" [ref=e1433]
+                - cell "Gold,Bridal1" [ref=e1434]
+                - cell "1" [ref=e1435]
+                - cell "5.000" [ref=e1436]
+                - cell "3.000" [ref=e1437]
+                - cell "-" [ref=e1438]
+              - row [ref=e1439] [cursor=pointer]:
+                - cell "32" [ref=e1440]
+                - cell "2026-06-1600046" [ref=e1441]
+                - cell "Gold,Bridal Classic1" [ref=e1442]
+                - cell "5210" [ref=e1443]
+                - cell "50.000" [ref=e1444]
+                - cell "50.000" [ref=e1445]
+                - cell "-" [ref=e1446]
+              - row [ref=e1447] [cursor=pointer]:
+                - cell "33" [ref=e1448]
+                - cell "2026-06-1600047" [ref=e1449]
+                - cell "Copper,Long Chain-Future Copper" [ref=e1450]
+                - cell "1" [ref=e1451]
+                - cell "15.000" [ref=e1452]
+                - cell "15.000" [ref=e1453]
+                - cell "-" [ref=e1454]
+              - row [ref=e1455] [cursor=pointer]:
+                - cell "34" [ref=e1456]
+                - cell "2026-06-1800001" [ref=e1457]
+                - cell "Gold,Ring-Tendulkar" [ref=e1458]
+                - cell "1" [ref=e1459]
+                - cell "100.000" [ref=e1460]
+                - cell "100.000" [ref=e1461]
+                - cell "Conter Ab" [ref=e1462]
+              - row [ref=e1463] [cursor=pointer]:
+                - cell "35" [ref=e1464]
+                - cell "2026-06-1800002" [ref=e1465]
+                - cell "Gold,Bridal1" [ref=e1466]
+                - cell "1" [ref=e1467]
+                - cell "198.000" [ref=e1468]
+                - cell "198.000" [ref=e1469]
+                - cell "Counter 1" [ref=e1470]
+              - row [ref=e1471] [cursor=pointer]:
+                - cell "36" [ref=e1472]
+                - cell "2026-06-1800003" [ref=e1473]
+                - cell "Gold,Bridal1" [ref=e1474]
+                - cell "1" [ref=e1475]
+                - cell "100.000" [ref=e1476]
+                - cell "100.000" [ref=e1477]
+                - cell "Conter Ab" [ref=e1478]
+              - row [ref=e1479] [cursor=pointer]:
+                - cell "37" [ref=e1480]
+                - cell "2026-06-2200001" [ref=e1481]
+                - cell "Gold,Ring-Tendulkar" [ref=e1482]
+                - cell "1" [ref=e1483]
+                - cell "3.000" [ref=e1484]
+                - cell "3.000" [ref=e1485]
+                - cell "Chain Counter" [ref=e1486]
+              - row [ref=e1487] [cursor=pointer]:
+                - cell "38" [ref=e1488]
+                - cell "2026-06-2200002" [ref=e1489]
+                - cell "Gold,Ring-Tendulkar" [ref=e1490]
+                - cell "1" [ref=e1491]
+                - cell "5.000" [ref=e1492]
+                - cell "5.000" [ref=e1493]
+                - cell "-" [ref=e1494]
+              - row [ref=e1495] [cursor=pointer]:
+                - cell "39" [ref=e1496]
+                - cell "2026-06-2200003" [ref=e1497]
+                - cell "Gold,Ring-Tendulkar" [ref=e1498]
+                - cell "1" [ref=e1499]
+                - cell "5.000" [ref=e1500]
+                - cell "5.000" [ref=e1501]
+                - cell "-" [ref=e1502]
+              - row [ref=e1503] [cursor=pointer]:
+                - cell "40" [ref=e1504]
+                - cell "2026-06-2200004" [ref=e1505]
+                - cell "Gold,Ring-Tendulkar" [ref=e1506]
+                - cell "1" [ref=e1507]
+                - cell "5.000" [ref=e1508]
+                - cell "5.000" [ref=e1509]
+                - cell "-" [ref=e1510]
+              - row [ref=e1511] [cursor=pointer]:
+                - cell "41" [ref=e1512]
+                - cell "2026-06-2200005" [ref=e1513]
+                - cell "Gold,Ring-Tendulkar" [ref=e1514]
+                - cell "1" [ref=e1515]
+                - cell "5.000" [ref=e1516]
+                - cell "5.000" [ref=e1517]
+                - cell "-" [ref=e1518]
+              - row [ref=e1519] [cursor=pointer]:
+                - cell "42" [ref=e1520]
+                - cell "2026-06-2200006" [ref=e1521]
+                - cell "Gold,Ring-Tendulkar" [ref=e1522]
+                - cell "1" [ref=e1523]
+                - cell "5.000" [ref=e1524]
+                - cell "5.000" [ref=e1525]
+                - cell "Conter Ab" [ref=e1526]
+              - row [ref=e1527] [cursor=pointer]:
+                - cell "43" [ref=e1528]
+                - cell "2026-06-2200007" [ref=e1529]
+                - cell "Gold,Ring-Tendulkar" [ref=e1530]
+                - cell "1" [ref=e1531]
+                - cell "5.000" [ref=e1532]
+                - cell "5.000" [ref=e1533]
+                - cell "-" [ref=e1534]
+              - row [ref=e1535] [cursor=pointer]:
+                - cell "44" [ref=e1536]
+                - cell "2026-06-2200008" [ref=e1537]
+                - cell "Gold,Bridal1" [ref=e1538]
+                - cell "1" [ref=e1539]
+                - cell "25.000" [ref=e1540]
+                - cell "25.000" [ref=e1541]
+                - cell "Conter Ab" [ref=e1542]
+              - row [ref=e1543] [cursor=pointer]:
+                - cell "45" [ref=e1544]
+                - cell "2026-06-2200009" [ref=e1545]
+                - cell "Gold,Ring-Tendulkar" [ref=e1546]
+                - cell "1" [ref=e1547]
+                - cell "5.000" [ref=e1548]
+                - cell "5.000" [ref=e1549]
+                - cell "-" [ref=e1550]
+              - row [ref=e1551] [cursor=pointer]:
+                - cell "46" [ref=e1552]
+                - cell "2026-06-2200010" [ref=e1553]
+                - cell "Gold,Ring-Tendulkar" [ref=e1554]
+                - cell "1" [ref=e1555]
+                - cell "5.000" [ref=e1556]
+                - cell "5.000" [ref=e1557]
+                - cell "-" [ref=e1558]
+              - row [ref=e1559] [cursor=pointer]:
+                - cell "47" [ref=e1560]
+                - cell "2026-06-2200011" [ref=e1561]
+                - cell "Gold,Ring-Tendulkar" [ref=e1562]
+                - cell "1" [ref=e1563]
+                - cell "5.000" [ref=e1564]
+                - cell "5.000" [ref=e1565]
+                - cell "-" [ref=e1566]
+              - row [ref=e1567] [cursor=pointer]:
+                - cell "48" [ref=e1568]
+                - cell "2026-06-2200012" [ref=e1569]
+                - cell "Gold,Ring-Tendulkar" [ref=e1570]
+                - cell "1" [ref=e1571]
+                - cell "5.000" [ref=e1572]
+                - cell "5.000" [ref=e1573]
+                - cell "-" [ref=e1574]
+              - row [ref=e1575] [cursor=pointer]:
+                - cell "49" [ref=e1576]
+                - cell "2026-06-2200013" [ref=e1577]
+                - cell "Gold,Ring-Tendulkar" [ref=e1578]
+                - cell "1" [ref=e1579]
+                - cell "50.000" [ref=e1580]
+                - cell "50.000" [ref=e1581]
+                - cell "-" [ref=e1582]
+              - row [ref=e1583] [cursor=pointer]:
+                - cell "50" [ref=e1584]
+                - cell "2026-06-2200014" [ref=e1585]
+                - cell "Gold,Ring-Tendulkar" [ref=e1586]
+                - cell "1" [ref=e1587]
+                - cell "50.000" [ref=e1588]
+                - cell "50.000" [ref=e1589]
+                - cell "-" [ref=e1590]
+            - rowgroup [ref=e1591]:
+              - row [ref=e1592]:
+                - cell "Total" [ref=e1593]
+                - cell "5609" [ref=e1594]
+                - cell "23408.900" [ref=e1595]
+                - cell "22949.000" [ref=e1596]
+                - cell [ref=e1597]
+      - generic [ref=e1105]:
+        - generic [ref=e1106]:
+          - heading "Exceptions" [level=5] [ref=e1107]
+          - generic [ref=e1108]: 0 tags
+          - separator [ref=e1109]
+        - table [ref=e1113]:
+          - rowgroup [ref=e1114]:
+            - row [ref=e1115]:
+              - columnheader "#" [ref=e1116]
+              - columnheader "Tag" [ref=e1117]
+              - columnheader "Item" [ref=e1118]
+              - columnheader "Gr Wt" [ref=e1119]
+              - columnheader "Reason" [ref=e1120]
+          - rowgroup [ref=e1121]:
+            - row [ref=e1122]:
+              - cell "No exceptions. Tags that fail a check during scanning are listed here." [ref=e1123]
+    - generic [ref=e1126]:
+      - button " Reset Form" [ref=e1598] [cursor=pointer]:
+        - generic [ref=e1599]: 
+        - text: Reset Form
+      - button " Complete Verification" [ref=e1600] [cursor=pointer]:
+        - generic [ref=e1601]: 
+        - text: Complete Verification
+  - contentinfo [ref=e821]:
+    - generic [ref=e1128]:
+      - generic [ref=e1131] [cursor=pointer]:
+        - generic [ref=e1132]: Stock Verification
+        - generic [ref=e1133]: 
+        - generic [ref=e1135]: 
+      - generic [ref=e1137]:
+        - button "" [ref=e1138] [cursor=pointer]
+        - button "" [ref=e1140] [cursor=pointer]
+        - button " Close All" [ref=e1142] [cursor=pointer]:
+          - generic [ref=e1143]: 
+          - text: Close All

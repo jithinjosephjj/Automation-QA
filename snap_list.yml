@@ -1,0 +1,442 @@
+- generic [ref=e129]:
+  - generic [ref=e132]:
+    - generic [ref=e133]:
+      - button "󰍜" [ref=e134] [cursor=pointer]
+      - generic [ref=e138]:
+        - combobox "Search" [ref=e139]
+        - generic [ref=e140]: 
+        - button "Search" [ref=e141] [cursor=pointer]
+    - list [ref=e142]:
+      - listitem [ref=e143]:
+        - link "" [ref=e144] [cursor=pointer]:
+          - /url: /dsb/e-commerce
+      - listitem [ref=e146]:
+        - generic [ref=e147] [cursor=pointer]
+      - listitem [ref=e149]:
+        - link "" [ref=e150] [cursor=pointer]:
+          - /url: /adm/app-approval
+      - listitem [ref=e152]:
+        - generic [ref=e153] [cursor=pointer]
+      - listitem [ref=e155]:
+        - button "" [ref=e156] [cursor=pointer]
+      - listitem [ref=e158]:
+        - button [ref=e159] [cursor=pointer]
+      - listitem [ref=e161]:
+        - generic [ref=e162] [cursor=pointer]: 
+      - listitem [ref=e164]:
+        - generic [ref=e165] [cursor=pointer]: 
+      - listitem [ref=e167]:
+        - button "user-image 02/07/2026 Kakkanad" [ref=e168] [cursor=pointer]:
+          - img "user-image" [ref=e170]
+          - generic [ref=e171]:
+            - heading "02/07/2026" [level=6] [ref=e172]
+            - generic [ref=e173]: Kakkanad
+        - text:          
+  - generic [ref=e174]:
+    - link [ref=e175] [cursor=pointer]:
+      - /url: "#"
+      - img "dark logo" [ref=e177]
+    - text:  
+    - list [ref=e179]:
+      - listitem [ref=e180]:
+        - link "󰅂 Intellegence Insights" [ref=e181] [cursor=pointer]:
+          - /url: /app-reports-home
+          - generic [ref=e183]: 󰅂
+          - generic [ref=e184]: Intellegence Insights
+      - listitem [ref=e185]:
+        - link " 󰅂 Admin" [ref=e186] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e187]: 
+          - generic [ref=e188]: 󰅂
+          - generic [ref=e189]: Admin
+        - text: 󰅂 󰅂 󰅂 󰅂 󰅂
+      - listitem [ref=e190]:
+        - link "󰅂 Intelligence Engine" [ref=e191] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e193]: 󰅂
+          - generic [ref=e194]: Intelligence Engine
+        - text: 󰅂 󰅂 󰅂 󰅂
+      - listitem [ref=e195]:
+        - link "󰅂 Procurement" [ref=e196] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e198]: 󰅂
+          - generic [ref=e199]: Procurement
+        - text: 󰅂 󰅂
+      - listitem [ref=e200]:
+        - link "󰅂 Inventory" [ref=e201] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e203]: 󰅂
+          - generic [ref=e204]: Inventory
+        - text: 󰅂 󰅂 󰅂
+      - listitem [ref=e205]:
+        - link " 󰅂 Production" [ref=e206] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e207]: 
+          - generic [ref=e208]: 󰅂
+          - generic [ref=e209]: Production
+        - text: 󰅂 󰅂 󰅂
+      - listitem [ref=e210]:
+        - link " 󰅂 Sales & Distribution" [ref=e211] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e212]: 
+          - generic [ref=e213]: 󰅂
+          - generic [ref=e214]: Sales & Distribution
+        - text: 󰅂 󰅂 󰅂
+      - listitem [ref=e215]:
+        - link "󰅂 Retail Operations" [expanded] [ref=e216] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e218]: 󰅂
+          - generic [ref=e219]: Retail Operations
+        - list [ref=e221]:
+          - listitem [ref=e222]:
+            - link "󰅂 Setup" [ref=e223] [cursor=pointer]:
+              - /url: "javascript: void(0)"
+              - generic [ref=e224]: 󰅂
+              - generic [ref=e225]: Setup
+          - listitem [ref=e226]:
+            - link "󰅂 Operations" [expanded] [ref=e227] [cursor=pointer]:
+              - /url: "javascript: void(0)"
+              - generic [ref=e228]: 󰅂
+              - generic [ref=e229]: Operations
+            - list [ref=e231]:
+              - listitem [ref=e232]:
+                - link "Sales Return Registration" [ref=e233] [cursor=pointer]:
+                  - /url: /pos/view-sales-return-registration
+              - listitem [ref=e235]:
+                - link "Credit Receipt" [ref=e236] [cursor=pointer]:
+                  - /url: /pos/view-customer-credit-receipt
+              - listitem [ref=e238]:
+                - link "Item Delivery" [ref=e239] [cursor=pointer]:
+                  - /url: /pos/view-sales-credit-item-delivery
+              - listitem [ref=e241]:
+                - link "Estimations" [ref=e242] [cursor=pointer]:
+                  - /url: /pos/app-order-estimation-setup
+              - listitem [ref=e244]:
+                - link "Registrations" [ref=e245] [cursor=pointer]:
+                  - /url: /pos/view-order-advance-registration
+              - listitem [ref=e247]:
+                - link "Invoice" [ref=e248] [cursor=pointer]:
+                  - /url: /pos/view-sales-invoice
+              - listitem [ref=e250]:
+                - link "Unregister Purchase" [ref=e251] [cursor=pointer]:
+                  - /url: /pos/view-unregister-purchase
+      - listitem [ref=e253]:
+        - link " 󰅂 Finance" [ref=e254] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e255]: 
+          - generic [ref=e256]: 󰅂
+          - generic [ref=e257]: Finance
+        - text: 󰅂 󰅂
+      - listitem [ref=e258]:
+        - link "󰅂 OMS Suite" [ref=e259] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e261]: 󰅂
+          - generic [ref=e262]: OMS Suite
+        - text: 󰅂 󰅂
+      - listitem [ref=e263]:
+        - link "󰅂 Layaway / EMA Plans" [ref=e264] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e266]: 󰅂
+          - generic [ref=e267]: Layaway / EMA Plans
+        - text: 󰅂 󰅂
+      - listitem [ref=e268]:
+        - link "󰅂 HRMS" [ref=e269] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e271]: 󰅂
+          - generic [ref=e272]: HRMS
+        - text: 󰅂
+      - listitem [ref=e273]:
+        - link "󰅂 CRM" [ref=e274] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e276]: 󰅂
+          - generic [ref=e277]: CRM
+        - text: 󰅂 󰅂
+      - listitem [ref=e278]:
+        - link "󰅂 Reports" [ref=e279] [cursor=pointer]:
+          - /url: "javascript: void(0)"
+          - generic [ref=e280]: 󰅂
+          - generic [ref=e281]: Reports
+        - text: 󰅂 󰅂 󰅂 󰅂
+    - generic [ref=e282]:
+      - generic [ref=e283]: SQ
+      - generic [ref=e284]:
+        - generic [ref=e285]: Sioniq QA
+        - generic [ref=e286]:
+          - generic [ref=e287]: Powered by
+          - img "SIONIQ" [ref=e288]
+          - generic [ref=e289]: © 2026
+  - generic [ref=e293]:
+    - generic [ref=e294]:
+      - list [ref=e296]:
+        - listitem [ref=e297]:
+          - generic [ref=e298] [cursor=pointer]: Setup
+        - listitem [ref=e301]:
+          - generic [ref=e302] [cursor=pointer]: Operations
+      - generic [ref=e306]:
+        - list [ref=e309]:
+          - listitem [ref=e310]: Retail Operations
+          - listitem [ref=e311]:
+            - text: 󰅂
+            - generic [ref=e312]: Operations
+          - listitem [ref=e313]: 󰅂 Estimations
+        - generic: 󰅂
+    - generic [ref=e315]:
+      - generic [ref=e316]:
+        - button "" [disabled]
+        - button "" [disabled]
+        - button "" [ref=e318] [cursor=pointer]
+      - list [ref=e320]:
+        - listitem [ref=e321]:
+          - generic [ref=e322] [cursor=pointer]: Sales Return Registration
+        - listitem [ref=e324]:
+          - generic [ref=e325] [cursor=pointer]: Credit Receipt
+        - listitem [ref=e327]:
+          - generic [ref=e328] [cursor=pointer]: Item Delivery
+        - listitem [ref=e330]:
+          - generic [ref=e331] [cursor=pointer]: Estimations
+        - listitem [ref=e333]:
+          - generic [ref=e334] [cursor=pointer]: Registrations
+        - listitem [ref=e336]:
+          - generic [ref=e337] [cursor=pointer]: Invoice
+        - listitem [ref=e339]:
+          - generic [ref=e340] [cursor=pointer]: Unregister Purchase
+  - generic [ref=e344]:
+    - tablist [ref=e345]:
+      - tab "OrderEstimation" [selected] [ref=e346] [cursor=pointer]
+      - tab "Reserve Estimation" [ref=e347] [cursor=pointer]
+      - tab "Unregistered Purchase Estimation" [ref=e348] [cursor=pointer]
+      - tab "Estimation" [ref=e349] [cursor=pointer]
+      - tab "Sales Return Estimation" [ref=e350] [cursor=pointer]
+    - tabpanel "OrderEstimation" [ref=e352]:
+      - generic [ref=e357]:
+        - generic [ref=e358]:
+          - generic [ref=e359]:
+            - generic [ref=e361]:
+              - textbox "Search" [ref=e362] [cursor=pointer]
+              - generic: 
+            - button "" [ref=e364] [cursor=pointer]
+            - generic [ref=e366]:
+              - button "" [ref=e367] [cursor=pointer]
+              - text:   
+            - generic [ref=e369]:
+              - generic [ref=e371] [cursor=pointer]:
+                - combobox: 12 items selected
+              - generic [ref=e373]: "11"
+            - generic [ref=e376] [cursor=pointer]:
+              - combobox: empty
+            - button "" [ref=e378] [cursor=pointer]
+            - button "" [ref=e380] [cursor=pointer]
+            - button "" [ref=e381] [cursor=pointer]
+            - generic [ref=e383]:
+              - generic [ref=e384]: "From - To :"
+              - generic [ref=e386]:
+                - combobox "Select start date" [ref=e387]: 02/07/2026 - 02/07/2026
+                - button "Choose Date" [ref=e388] [cursor=pointer]
+              - button "" [ref=e393] [cursor=pointer]
+              - button "Search" [ref=e395] [cursor=pointer]
+            - text: 
+          - generic [ref=e397]:
+            - generic [ref=e398]: "Records : 1"
+            - separator [ref=e399]
+            - generic [ref=e400]:
+              - generic [ref=e401]: "Records Per Page:"
+              - combobox [ref=e402]:
+                - option "All"
+                - option "5"
+                - option "10"
+                - option "15" [selected]
+                - option "20"
+                - option "25"
+                - option "50"
+            - separator [ref=e403]
+            - generic [ref=e404]:
+              - button "" [disabled]
+              - spinbutton [ref=e405]: "1"
+              - button "" [disabled]
+              - generic [ref=e406]: / 1 pages
+        - table [ref=e412]:
+          - rowgroup [ref=e413]:
+            - row [ref=e414]:
+              - columnheader "All items unselected" [ref=e415]:
+                - checkbox "All items unselected" [ref=e419] [cursor=pointer]
+              - columnheader "Sl No" [ref=e421]
+              - columnheader "Estimation No  " [ref=e422] [cursor=pointer]:
+                - generic [ref=e423]:
+                  - generic [ref=e424]:
+                    - generic [ref=e425]: Estimation No
+                    - generic [ref=e426]: 
+                  - generic [ref=e430]:
+                    - generic [ref=e431]: 
+                    - text:   
+              - columnheader "Transaction Date  " [ref=e434] [cursor=pointer]:
+                - generic [ref=e435]:
+                  - generic [ref=e436]:
+                    - generic [ref=e437]: Transaction Date
+                    - generic [ref=e438]: 
+                  - generic [ref=e442]:
+                    - generic [ref=e443]: 
+                    - text:   
+              - columnheader "Customer Name  " [ref=e446] [cursor=pointer]:
+                - generic [ref=e447]:
+                  - generic [ref=e448]:
+                    - generic [ref=e449]: Customer Name
+                    - generic [ref=e450]: 
+                  - generic [ref=e454]:
+                    - generic [ref=e455]: 
+                    - text:   
+              - columnheader "Business Type  " [ref=e458] [cursor=pointer]:
+                - generic [ref=e459]:
+                  - generic [ref=e460]:
+                    - generic [ref=e461]: Business Type
+                    - generic [ref=e462]: 
+                  - generic [ref=e466]:
+                    - generic [ref=e467]: 
+                    - text:   
+              - columnheader "Transaction Type  " [ref=e470] [cursor=pointer]:
+                - generic [ref=e471]:
+                  - generic [ref=e472]:
+                    - generic [ref=e473]: Transaction Type
+                    - generic [ref=e474]: 
+                  - generic [ref=e478]:
+                    - generic [ref=e479]: 
+                    - text:   
+              - columnheader "Delivery Date  " [ref=e482] [cursor=pointer]:
+                - generic [ref=e483]:
+                  - generic [ref=e484]:
+                    - generic [ref=e485]: Delivery Date
+                    - generic [ref=e486]: 
+                  - generic [ref=e490]:
+                    - generic [ref=e491]: 
+                    - text:   
+              - columnheader "Pieces  " [ref=e494] [cursor=pointer]:
+                - generic [ref=e495]:
+                  - generic [ref=e496]:
+                    - generic [ref=e497]: Pieces
+                    - generic [ref=e498]: 
+                  - generic [ref=e502]:
+                    - generic [ref=e503]: 
+                    - text:   
+              - columnheader "Gross Weight  " [ref=e506] [cursor=pointer]:
+                - generic [ref=e507]:
+                  - generic [ref=e508]:
+                    - generic [ref=e509]: Gross Weight
+                    - generic [ref=e510]: 
+                  - generic [ref=e514]:
+                    - generic [ref=e515]: 
+                    - text:   
+              - columnheader "Stone Weight  " [ref=e518] [cursor=pointer]:
+                - generic [ref=e519]:
+                  - generic [ref=e520]:
+                    - generic [ref=e521]: Stone Weight
+                    - generic [ref=e522]: 
+                  - generic [ref=e526]:
+                    - generic [ref=e527]: 
+                    - text:   
+              - columnheader "Net Weight  " [ref=e530] [cursor=pointer]:
+                - generic [ref=e531]:
+                  - generic [ref=e532]:
+                    - generic [ref=e533]: Net Weight
+                    - generic [ref=e534]: 
+                  - generic [ref=e538]:
+                    - generic [ref=e539]: 
+                    - text:   
+              - columnheader "Taxable Value  " [ref=e542] [cursor=pointer]:
+                - generic [ref=e543]:
+                  - generic [ref=e544]:
+                    - generic [ref=e545]: Taxable Value
+                    - generic [ref=e546]: 
+                  - generic [ref=e550]:
+                    - generic [ref=e551]: 
+                    - text:   
+              - columnheader "Net Payable Value  " [ref=e554] [cursor=pointer]:
+                - generic [ref=e555]:
+                  - generic [ref=e556]:
+                    - generic [ref=e557]: Net Payable Value
+                    - generic [ref=e558]: 
+                  - generic [ref=e562]:
+                    - generic [ref=e563]: 
+                    - text:   
+            - row [ref=e566]:
+              - cell [ref=e567]
+              - cell "TOTALS" [ref=e568]
+              - cell [ref=e570]:
+                - strong
+              - cell [ref=e571]:
+                - strong
+              - cell [ref=e572]:
+                - strong
+              - cell [ref=e573]:
+                - strong
+              - cell [ref=e574]:
+                - strong
+              - cell [ref=e575]:
+                - strong
+              - cell [ref=e576]:
+                - strong [ref=e577]: "1"
+              - cell [ref=e578]:
+                - strong [ref=e579]: "60.000"
+              - cell [ref=e580]:
+                - strong [ref=e581]: "0.000"
+              - cell [ref=e582]:
+                - strong [ref=e583]: "60.000"
+              - cell [ref=e584]:
+                - strong [ref=e585]: "136500.00"
+              - cell [ref=e586]:
+                - strong [ref=e587]: "140550.00"
+          - rowgroup [ref=e588]:
+            - row [ref=e589]:
+              - cell [ref=e590]:
+                - checkbox [ref=e594] [cursor=pointer]
+              - cell "1" [ref=e596]
+              - cell "TESTJul O70" [ref=e597]
+              - cell "02/07/2026" [ref=e599]
+              - cell "Aneesh Maradu" [ref=e601]
+              - cell "Retail" [ref=e603]
+              - cell "Job Work" [ref=e605]
+              - cell "02/07/2026" [ref=e607]
+              - cell "1" [ref=e609]
+              - cell "60.000" [ref=e611]
+              - cell "0.000" [ref=e613]
+              - cell "60.000" [ref=e615]
+              - cell "136500.00" [ref=e617]
+              - cell "140550.00" [ref=e619]
+          - rowgroup [ref=e621]:
+            - row [ref=e622]:
+              - cell [ref=e623]
+              - cell [ref=e624]
+              - cell [ref=e625]:
+                - strong
+              - cell [ref=e626]:
+                - strong
+              - cell [ref=e627]:
+                - strong
+              - cell [ref=e628]:
+                - strong
+              - cell [ref=e629]:
+                - strong
+              - cell [ref=e630]:
+                - strong
+              - cell [ref=e631]:
+                - strong [ref=e632]: "1"
+              - cell [ref=e633]:
+                - strong [ref=e634]: "60.000"
+              - cell [ref=e635]:
+                - strong [ref=e636]: "0.000"
+              - cell [ref=e637]:
+                - strong [ref=e638]: "60.000"
+              - cell [ref=e639]:
+                - strong [ref=e640]: "136500.00"
+              - cell [ref=e641]:
+                - strong [ref=e642]: "140550.00"
+  - contentinfo [ref=e643]:
+    - generic [ref=e646]:
+      - generic [ref=e649] [cursor=pointer]:
+        - generic [ref=e650]: Estimations
+        - generic [ref=e651]: 
+        - generic [ref=e653]: 
+      - generic [ref=e655]:
+        - button "" [ref=e656] [cursor=pointer]
+        - button "" [ref=e658] [cursor=pointer]
+        - button " Close All" [ref=e660] [cursor=pointer]:
+          - generic [ref=e661]: 
+          - text: Close All
