@@ -37,7 +37,7 @@ const DATA = {
     pieces: 10,
     grossWeight: 100,
     multiBarcode: Number(process.env.MULTI_BARCODE || 10),
-    descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' },
+    descriptions: { Descriptionttest: 'Test2', Decsription2: 'Test', Testdoc: 'Doc' },
     counter: null,
     print: { destination: process.env.PRINTER || undefined, copies: Number(process.env.PRINT_COPIES || 1) }, // the post-save Barcode Print dialog: the (first) printer, Copies 1, Print (user 14-11-2026; default 1 copy since 19-11-2026, PRINT_COPIES overrides)
   },
@@ -106,11 +106,11 @@ test.describe('Multi Barcode - Metal Inward (100 pcs) - Lot - 10 tags - Workflow
     expect(tags.length, `the save must return ${b.multiBarcode} tag references (body ${JSON.stringify(saved).slice(0, 400)})`).toBe(b.multiBarcode);
     expect(new Set(tags).size, 'distinct tag numbers').toBe(b.multiBarcode);
     const printed = barcodeGeneration.lastPrint || {};
-    if (!printed.shown && printed.setupGap) {
+    if (printed.setupGap) {
       // qa has no barcode print configuration for this item type / location
       // (Brand at Kakkanad, 14-11-2026): the tags are saved, the print cannot be
       test.info().annotations.push({ type: 'setup-gap', description: `Barcode Print: ${printed.setupGap}` });
-      console.log(`SETUP-GAP (qa): no Barcode Print dialog - ${printed.setupGap}`);
+      console.log(`SETUP-GAP (qa): barcode print not possible - ${printed.setupGap}`);
       state.writeState({ tags, tagNo: tags[0], print: { setupGap: printed.setupGap } });
       return;
     }

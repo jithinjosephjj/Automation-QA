@@ -1,4 +1,4 @@
-const { StockInwardBasePage } = require('./StockInwardBasePage');
+const { StockInwardBasePage, optionPattern } = require('./StockInwardBasePage');
 const { DEMO_FILES } = require('../utils/demo-files');
 
 /**
@@ -264,7 +264,8 @@ class ProductionWorkflowPage extends StockInwardBasePage {
         .last()
         .locator('xpath=following::ng-select[1]');
       await descSel.locator('.ng-select-container').click();
-      const dOpt = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: d.description }).first();
+      // spacing-tolerant: the master value may read "Test2" while DATA says "Test 2"
+      const dOpt = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: optionPattern(d.description, false) }).first();
       await dOpt.waitFor({ state: 'visible', timeout: 15_000 });
       await dOpt.click();
       await this.settle(1_000);

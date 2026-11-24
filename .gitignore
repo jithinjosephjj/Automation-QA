@@ -15,3 +15,7 @@ probe-out.txt
 auth/sessions/
 blob-reports/
 logs/
+
+# ad-hoc Playwright output dirs (--output test-results-<name>) and the browser-tool cache
+test-results-*/
+.playwright-mcp/

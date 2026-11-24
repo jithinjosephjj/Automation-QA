@@ -128,11 +128,11 @@ test.describe('Multi Barcode (Brand) - Brand Inward (100 pcs) - Lot - 10 tags - 
     expect(new Set(tags).size, 'distinct tag numbers').toBe(b.multiBarcode);
     if (!b.print) { state.writeState({ tags, tagNo: tags[0] }); return; } // print ignored for Brand
     const printed = barcodeGeneration.lastPrint || {};
-    if (!printed.shown && printed.setupGap) {
+    if (printed.setupGap) {
       // qa has no barcode print configuration for this item type / location
       // (Brand at Kakkanad, 14-11-2026): the tags are saved, the print cannot be
       test.info().annotations.push({ type: 'setup-gap', description: `Barcode Print: ${printed.setupGap}` });
-      console.log(`SETUP-GAP (qa): no Barcode Print dialog - ${printed.setupGap}`);
+      console.log(`SETUP-GAP (qa): barcode print not possible - ${printed.setupGap}`);
       state.writeState({ tags, tagNo: tags[0], print: { setupGap: printed.setupGap } });
       return;
     }

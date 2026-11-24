@@ -1,5 +1,6 @@
 const { test, expect } = require('../../fixtures/test-fixtures');
 const { makeState } = require('../../utils/e2e-state');
+const { STONE_ARTICLE } = require('../../utils/stone-article');
 const { businessDate, uniqueInvoiceNo } = require('../../utils/unique');
 
 const state = makeState('e2e-stone-sales-state.json');
@@ -11,7 +12,7 @@ const state = makeState('e2e-stone-sales-state.json');
  * purchase is lotted, tagged, put on a counter and sold to a B2B customer -
  * all at Cochin:
  *
- *   TC-SSI-01  Stone Inward           Stock / Direct, vendor RAJA, Jerald, Without Tare, Gram, 4 pcs, 6 g, return 5 %, ASSORTED STOCK ticked
+ *   TC-SSI-01  Stone Inward           Stock / Direct, vendor RAJA, the shared stone article (Black Diamond), Without Tare, Gram, 4 pcs, 6 g, return 5 %, ASSORTED STOCK ticked
  *                                     (kept under the 2,000,000 "Stone Rule" approval limit)
  *   TC-SSI-02  Lot Generation         Item Type Stone + From Transaction Type Stone Inward (offered only for assorted inwards)
  *   TC-SSI-03  Barcode                as the barcode employee suja (Item Type Stone, Stock)
@@ -40,7 +41,7 @@ const DATA = {
     vendor: 'RAJA',
     item: {
       refType: 'Combination',
-      stoneArticle: 'Jerald',
+      stoneArticle: STONE_ARTICLE, // Black Diamond since 10-11-2026 (RAJA's stone rate list lost Jerald); STONE_ARTICLE env overrides
       entryMode: 'Without Tare',
       uom: 'Gram',
       // APPROVAL GATE (24-09-2026): the "Stone Rule" sends every Stone Inward

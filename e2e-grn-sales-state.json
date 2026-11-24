@@ -1,11 +1,6 @@
 {
-  "startedAt": "2026-10-30T09:00:51.303Z",
-  "inwardVoucherNo": "M767",
-  "updatedAt": "2026-10-30T09:03:57.446Z",
-  "lotNo": "NN367",
-  "tagNo": "2026-06-2800004",
-  "allocationNo": "c162",
-  "rfidNo": "2A613B2DBD80406593B6DE30",
-  "counterAccepted": true,
-  "invoiceDocNo": "SSS81"
+  "startedAt": "2026-11-23T13:34:24.430Z",
+  "inwardVoucherNo": "1030",
+  "updatedAt": "2026-11-23T13:35:33.176Z",
+  "lotNo": "NN157"
 }

@@ -1,13 +1,13 @@
 {
   "lotFlow": {
-    "inwardVoucherNo": "M671",
-    "lotNo": "NN283",
-    "at": "2026-10-21T05:52:46.980Z"
+    "inwardVoucherNo": "M962",
+    "lotNo": "NNN91",
+    "at": "2026-11-18T11:29:45.139Z"
   },
-  "updatedAt": "2026-10-21T05:54:53.341Z",
+  "updatedAt": "2026-11-18T11:31:21.589Z",
   "barcodeFlow": {
-    "inwardVoucherNo": "M672",
-    "tagNo": "2026-06-3000008",
-    "at": "2026-10-21T05:54:53.340Z"
+    "inwardVoucherNo": "M963",
+    "tagNo": "2026-07-0200116",
+    "at": "2026-11-18T11:31:21.586Z"
   }
 }

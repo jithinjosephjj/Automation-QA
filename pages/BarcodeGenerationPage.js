@@ -288,13 +288,14 @@ class BarcodeGenerationPage extends StockInwardBasePage {
     }
     await this.settle(1_500);
     const selectAfter = (label) => dlg.locator(`xpath=.//label[normalize-space(.)="${label}"]/following::ng-select[1]`).first();
-    const pickIn = async (label, want) => {
+    const pickIn = async (label, want, { optional = false } = {}) => {
       const host = selectAfter(label);
       await host.locator('.ng-select-container').click({ timeout: T(10_000) });
       await this.settle(1_200);
       const panel = this.page.locator('.ng-dropdown-panel .ng-option');
       const opts = (await panel.allInnerTexts().catch(() => [])).map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => t && !/No items/i.test(t));
       const idx = want ? opts.findIndex((o) => o.toLowerCase().includes(String(want).toLowerCase())) : 0;
+      if (optional && !opts.length) { await this.page.keyboard.press('Escape'); return null; }
       if (idx < 0 || !opts.length) { await this.page.keyboard.press('Escape'); throw new Error(`Barcode Print: ${label} "${want || '(first)'}" is not offered - options ${JSON.stringify(opts)}`); }
       await panel.nth(idx).click({ timeout: T(10_000) });
       await this.settle(800);
@@ -304,7 +305,17 @@ class BarcodeGenerationPage extends StockInwardBasePage {
     };
     const current = async (label) => ((await selectAfter(label).locator('.ng-value').first().textContent().catch(() => '')) || '').replace(/×/g, '').trim();
     const tpl = template ? await pickIn('Label Template', template) : await current('Label Template');
-    const dest = await pickIn('Destination', destination);
+    const dest = await pickIn('Destination', destination, { optional: true });
+    if (dest === null) {
+      // 23-11-2026: PrinterRegistration/GetPrinterByDevice answers [] on qa - no
+      // printer is registered for this device, so nothing can be printed. The
+      // tags are saved; report it as a setup gap, like a missing print template.
+      const setupGap = 'no print Destination offered (no printer registered for this device on qa - GetPrinterByDevice answered [])';
+      console.log(`barcode print: template "${tpl}" - ${setupGap}`);
+      await dlg.locator('.btn-close, button:has-text("Close")').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
+      await dlg.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {});
+      return { shown: true, setupGap, template: tpl, destination: '', copies: null, printStatus: null, printBody: null, toasts: [] };
+    }
     const copiesBox = dlg.locator('xpath=.//label[normalize-space(.)="Copies"]/following::input[1]').first();
     await copiesBox.fill(String(copies));
     await copiesBox.blur();

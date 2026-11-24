@@ -181,9 +181,7 @@ class StockInwardBasePage extends BasePage {
   async pick(controlname, optionText, { closePanel = false, search = false, exact = false } = {}) {
     const host = this.select(controlname);
     // exact avoids substring traps: "Sioniq QA" must not match "Sioniq QA1".
-    const pattern = exact
-      ? new RegExp(String.raw`^\s*` + escapeRe(optionText) + String.raw`\s*$`)
-      : new RegExp(escapeRe(optionText), 'i');
+    const pattern = optionPattern(optionText, exact);
 
     // ng-select renders whatever the list held at open time - including an
     // empty panel or a stale "No items found" - and does not refresh until
@@ -197,8 +195,7 @@ class StockInwardBasePage extends BasePage {
       if (search || attempt >= 2) {
         // attempt >= 2: the list may be virtual-scrolled past the option -
         // typing filters it into the rendered window
-        await host.locator('input[role="combobox"]').fill(optionText).catch(() => {});
-        await this.settle(2_000); // server-side filter debounce
+        await this.typeToFilter(host, optionText);
       }
       // scope to THIS control's own panel: the reworked B2B order form keeps
       // other dropdowns' panels in the DOM, so a page-global .first() can land
@@ -245,6 +242,27 @@ class StockInwardBasePage extends BasePage {
    * hijack page-global option lookups. Escape only closes the focused select;
    * clicking a stuck panel's own container toggles it shut regardless of focus.
    */
+  /**
+   * Type into an open ng-select's search box so a virtual-scrolled / server-
+   * filtered list renders the wanted option. ng-select filters by substring,
+   * so a wanted text whose spacing differs from the master value ("Test 2"
+   * vs "Test2") filters EVERYTHING out ("No items found"): fall back to the
+   * text without spaces, then to its first word, until the panel lists
+   * something.
+   */
+  async typeToFilter(host, optionText) {
+    const text = String(optionText).trim();
+    const candidates = [...new Set([text, text.replace(/\s+/g, ''), text.split(/\s+/)[0]])].filter(Boolean);
+    const box = host.locator('input[role="combobox"]');
+    for (const [i, typed] of candidates.entries()) {
+      await box.fill(typed).catch(() => {});
+      await this.settle(2_000); // server-side filter debounce
+      // the "No items found" row is itself an .ng-option (disabled) - not a hit
+      const listed = (await this.panelOptions(host)).filter({ hasNotText: /No items found/i });
+      if (await listed.count().catch(() => 0)) return;
+      if (i < candidates.length - 1) console.log(`typeToFilter: "${typed}" lists nothing - trying "${candidates[i + 1]}"`);
+    }
+  }
   async closeStalePanels() {
     const open = this.page.locator('ng-select.ng-select-opened');
     for (let i = 0; i < 6; i++) {
@@ -267,17 +285,20 @@ class StockInwardBasePage extends BasePage {
       .locator(`label:text-is("${labelText}")`)
       .last()
       .locator('xpath=following::ng-select[1]');
-    const pattern = exact
-      ? new RegExp(String.raw`^\s*` + escapeRe(optionText) + String.raw`\s*$`)
-      : new RegExp(escapeRe(optionText), 'i');
+    const pattern = optionPattern(optionText, exact);
+    // already showing the wanted value (a pre-filled / defaulted select): opening
+    // the panel would only hide the selected row - nothing to pick
+    if (await this.valueLanded(wrapper, pattern, 300)) {
+      console.log(`pickByLabel ${labelText}: "${optionText}" already selected - not picking`);
+      return;
+    }
     let clickedButEmpty = 0;
     for (let attempt = 1; attempt <= 4; attempt++) {
       await this.closeStalePanels();
       await wrapper.locator('.ng-select-container').click();
       if (search || attempt >= 2) {
         // attempt >= 2: virtual-scrolled list - type to bring the option in
-        await wrapper.locator('input[role="combobox"]').fill(optionText).catch(() => {});
-        await this.settle(2_000);
+        await this.typeToFilter(wrapper, optionText);
       }
       // same stale-panel trap as pick(): scope to this select's own panel
       const options = await this.panelOptions(wrapper);
@@ -1199,4 +1220,18 @@ function escapeRe(s) {
   return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-module.exports = { StockInwardBasePage, escapeRe };
+/**
+ * Option-text matcher. `exact` anchors the whole label (no "Sioniq QA" /
+ * "Sioniq QA1" traps) but is tolerant of SPACING: a space in the wanted text
+ * matches any run of spaces, including none - master values get renamed
+ * ("Test 2" -> "Test2", Descriptionttest, 23-11-2026) and the specs still say
+ * "Test 2". Loose mode is the old case-insensitive substring match.
+ */
+function optionPattern(optionText, exact) {
+  const spaced = String(optionText).trim().split(/\s+/).map(escapeRe).join(String.raw`\s*`);
+  return exact
+    ? new RegExp(String.raw`^\s*` + spaced + String.raw`\s*$`)
+    : new RegExp(spaced, 'i');
+}
+
+module.exports = { StockInwardBasePage, escapeRe, optionPattern };

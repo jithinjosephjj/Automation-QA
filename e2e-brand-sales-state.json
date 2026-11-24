@@ -1,10 +1,11 @@
 {
-  "startedAt": "2026-09-24T12:27:36.960Z",
-  "inwardVoucherNo": "cc62",
-  "updatedAt": "2026-09-24T12:31:12.221Z",
-  "lotNo": "NNN26",
-  "tagNo": "26-06-2300002",
-  "allocationNo": "cc34",
-  "rfidNo": "DFA07E1C4ABA40579EE05F63",
-  "counterAccepted": true
+  "startedAt": "2026-11-16T13:19:13.503Z",
+  "inwardVoucherNo": "c134",
+  "updatedAt": "2026-11-16T13:26:46.049Z",
+  "lotNo": "NNN67",
+  "tagNo": "26-07-0200027",
+  "allocationNo": "c196",
+  "rfidNo": "01BD61F94AA14964A8AA5A2C",
+  "counterAccepted": true,
+  "counterAcceptedBy": "manual (user, 16-11-2026)"
 }

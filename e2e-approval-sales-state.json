@@ -1,34 +1,6 @@
 {
-  "startedAt": "2026-11-11T09:37:07.785Z",
-  "inwardVoucherNo": "M864",
-  "updatedAt": "2026-11-11T09:43:04.061Z",
-  "lotNo": "NNNN3",
-  "tagNo": "2026-06-2900106",
-  "tags": [
-    {
-      "tagNo": "2026-06-2900106",
-      "rfidNo": "E91E5E29CC4946458D7B8B2D"
-    },
-    {
-      "tagNo": "2026-06-2900107",
-      "rfidNo": "C293A84C7BFE4C4FB3A31BAF"
-    }
-  ],
-  "allocationNo": "c180",
-  "rfidNo": "E91E5E29CC4946458D7B8B2D",
-  "requiresAcceptance": false,
-  "counterAccepted": true,
-  "counterAcceptSkipped": true,
-  "approvalRcNo": "LLLLL3",
-  "approvalReceiptNo": "RRRR42",
-  "approvalReceived": true,
-  "receivedTag": {
-    "tagNo": "2026-06-2900106",
-    "rfidNo": "E91E5E29CC4946458D7B8B2D"
-  },
-  "invoiceDocNo": "SSS86",
-  "invoicedTag": {
-    "tagNo": "2026-06-2900107",
-    "rfidNo": "C293A84C7BFE4C4FB3A31BAF"
-  }
+  "startedAt": "2026-11-23T11:55:11.261Z",
+  "inwardVoucherNo": "1015",
+  "updatedAt": "2026-11-23T11:56:44.609Z",
+  "lotNo": "NN143"
 }

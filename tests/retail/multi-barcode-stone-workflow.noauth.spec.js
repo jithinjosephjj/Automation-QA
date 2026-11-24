@@ -122,9 +122,9 @@ test.describe('Multi Barcode (Stone) - Stone Inward (100 pcs) - Lot - 10 tags - 
     expect(tags.length, `the save must return ${b.multiBarcode} tag references (body ${JSON.stringify(saved).slice(0, 400)})`).toBe(b.multiBarcode);
     expect(new Set(tags).size, 'distinct tag numbers').toBe(b.multiBarcode);
     const printed = barcodeGeneration.lastPrint || {};
-    if (!printed.shown && printed.setupGap) {
+    if (printed.setupGap) {
       test.info().annotations.push({ type: 'setup-gap', description: `Barcode Print: ${printed.setupGap}` });
-      console.log(`SETUP-GAP (qa): no Barcode Print dialog - ${printed.setupGap}`);
+      console.log(`SETUP-GAP (qa): barcode print not possible - ${printed.setupGap}`);
       state.writeState({ tags, tagNo: tags[0], print: { setupGap: printed.setupGap } });
       return;
     }

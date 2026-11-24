@@ -1,15 +1,13 @@
 {
-  "startedAt": "2026-11-17T07:13:51.233Z",
-  "logisticsNo": "ll26",
-  "updatedAt": "2026-11-17T07:19:06.132Z",
-  "goodsReceiptNo": "1142",
-  "inwardVoucherNo": "M944",
-  "lotNo": "NNN73",
-  "tagNo": "2026-07-0200095",
-  "rfidNo": "12E5C48DCEF048AD907E91CD",
-  "allocationNo": "c200",
-  "counterAccepted": true,
-  "invoiceDocNo": "SSS92",
-  "requiresAcceptance": false,
-  "counterTransferNo": "CC36"
+  "startedAt": "2026-11-23T13:25:46.194Z",
+  "logisticsNo": "ll28",
+  "updatedAt": "2026-11-23T13:28:41.773Z",
+  "goodsReceiptNo": "1148",
+  "inwardVoucherNo": "1026",
+  "lotNo": "NN154",
+  "tagNo": null,
+  "rfidNo": null,
+  "allocationNo": null,
+  "counterAccepted": false,
+  "invoiceDocNo": null
 }
