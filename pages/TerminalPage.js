@@ -13,9 +13,11 @@ const { T } = require('../utils/timeouts');
  * Cochin counter first and back to Kakkanad at the end (user, 24-11-2026).
  *
  * Row tick -> "..." (button.dropdown-toggle.table-button) -> Edit -> offcanvas
- * "Edit Terminal": selects cashCounterId (Counter kochi | Counter kakkanad |
+ * "Edit Device Controller" (titled "Edit Terminal" until 24-11-2026): selects
+ * cashCounterId (Counter kochi | Counter kakkanad |
  * Cash Counter1 | Hyderabad | Cash Counter 2 | Counter palakaad) and
- * refLocationId (Aluva | Kakkanad | Palakkad | Trivendrum | Cochin) -> Update.
+ * refLocationId (Aluva | Kakkanad | Palakkad | Trivendrum | Cochin), the
+ * Access Type radio kept on "Full Access" (user, 24-11-2026) -> Update.
  */
 class TerminalPage extends StockInwardBasePage {
   constructor(page) {
@@ -53,14 +55,35 @@ class TerminalPage extends StockInwardBasePage {
   }
 
   /**
-   * Map this device's terminal to `counter` at `businessUnit`. Skips the edit
-   * when the row already shows both. Returns { changed, row }.
+   * "Access Type" card of the Edit Device Controller panel (Blocked | Full
+   * Access | Specific IPs): the retail terminal must stay on FULL ACCESS
+   * ("works from anywhere"; user, 24-11-2026). Ticks the radio when another
+   * one is selected; the grid's row shows the value as "Full Access".
    */
-  async mapCashCounter({ terminal = process.env.TERMINAL_NAME || os.hostname(), counter, businessUnit }) {
+  async ensureAccessType(accessType) {
+    const title = this.page.getByText(new RegExp(`^\\s*${accessType}\\s*$`)).locator('visible=true').first();
+    if (!(await title.count())) { console.log(`terminal: no "${accessType}" access type option on the panel - left as is`); return; }
+    // the radio sits in the same card as the option title
+    const radio = title.locator('xpath=ancestor::*[.//input[@type="radio"]][1]//input[@type="radio"]').first();
+    if (await radio.isChecked().catch(() => false)) { console.log(`terminal: Access Type already "${accessType}"`); return; }
+    await title.click({ timeout: T(10_000) }).catch(() => {});
+    await this.settle(500);
+    if (!(await radio.isChecked().catch(() => false))) await radio.check({ force: true, timeout: T(10_000) });
+    await this.settle(500);
+    if (!(await radio.isChecked().catch(() => false))) throw new Error(`terminal: Access Type "${accessType}" never took the tick`);
+    console.log(`terminal: Access Type set to "${accessType}"`);
+  }
+
+  /**
+   * Map this device's terminal to `counter` at `businessUnit` with the
+   * `accessType` (Full Access). Skips the edit when the row already shows the
+   * counter, the business unit and the access type. Returns { changed, row }.
+   */
+  async mapCashCounter({ terminal = process.env.TERMINAL_NAME || os.hostname(), counter, businessUnit, accessType = 'Full Access' }) {
     await this.open();
     const before = await this.currentMapping(terminal);
-    if (before.includes(counter) && before.includes(businessUnit)) {
-      console.log(`terminal ${terminal}: already "${counter}" @ ${businessUnit} - no edit`);
+    if (before.includes(counter) && before.includes(businessUnit) && before.includes(accessType)) {
+      console.log(`terminal ${terminal}: already "${counter}" @ ${businessUnit}, ${accessType} - no edit`);
       return { changed: false, row: before };
     }
     console.log(`terminal ${terminal}: ${before.slice(0, 160)}`);
@@ -77,7 +100,9 @@ class TerminalPage extends StockInwardBasePage {
     await this.page.locator('button.dropdown-toggle.table-button').locator('visible=true').first().click({ timeout: T(15_000) });
     await this.settle(1_000);
     await this.page.locator('.dropdown-menu a, .dropdown-menu button, .dropdown-menu li').filter({ hasText: /^\s*Edit\s*$/ }).locator('visible=true').first().click({ timeout: T(15_000) });
-    await this.page.getByText(/Edit Terminal/).first().waitFor({ state: 'visible', timeout: T(30_000) });
+    // the panel was "Edit Terminal" until 24-11-2026 evening; it is now the
+    // "Edit Device Controller" offcanvas (same selects, same Update button)
+    await this.page.getByText(/Edit Terminal|Edit Device Controller/).first().waitFor({ state: 'visible', timeout: T(30_000) });
     await this.settle(1_500);
 
     // Business Unit first, Cash Counter second - the counter list is not
@@ -90,6 +115,7 @@ class TerminalPage extends StockInwardBasePage {
     if (cc.trim() === counter) console.log(`terminal: Cash Counter already "${cc}"`);
     else await this.pick('cashCounterId', counter, { exact: true });
     await this.settle(800);
+    await this.ensureAccessType(accessType);
 
     // the footer button reads "<save glyph> Update" - an anchored role name never matches it
     const update = this.page.locator('button').filter({ hasText: /Update/ }).locator('visible=true').last();
@@ -106,10 +132,10 @@ class TerminalPage extends StockInwardBasePage {
     // prove it from the grid, not the toast
     await this.open();
     const after = await this.currentMapping(terminal);
-    if (!(after.includes(counter) && after.includes(businessUnit))) {
-      throw new Error(`terminal ${terminal} still reads "${after.slice(0, 160)}" after Update - expected "${counter}" @ ${businessUnit}`);
+    if (!(after.includes(counter) && after.includes(businessUnit) && after.includes(accessType))) {
+      throw new Error(`terminal ${terminal} still reads "${after.slice(0, 160)}" after Update - expected "${counter}" @ ${businessUnit}, ${accessType}`);
     }
-    console.log(`terminal ${terminal}: now "${counter}" @ ${businessUnit}`);
+    console.log(`terminal ${terminal}: now "${counter}" @ ${businessUnit}, ${accessType}`);
     return { changed: true, row: after };
   }
 }
