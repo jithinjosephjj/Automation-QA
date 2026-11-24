@@ -14,7 +14,7 @@ const state = makeState('e2e-retail-estimation-state.json');
  *
  *   TC-RET-01  Cochin, admin: Retail Operations > Operations > Estimations > Order
  *              (customer Aneesh Maradu, Business Type Retail, Transaction Type
- *              Job Work, Sales Executive Abc; Tendulkar 91.60, 60 g, metal only)
+ *              Job Work, Sales Executive Chandu; Tendulkar 91.60, 60 g, metal only)
  *   TC-RET-02  Cochin, admin: Registrations > Advance Registration (Advance Type
  *              Order / Registration, Entry Type Estimation, Fetch the estimation)
  *   TC-RET-03  Cochin, admin: Sales & Distribution > Transfer In & Out > Transfers >
@@ -53,7 +53,7 @@ const DATA = {
     customer: 'Aneesh Maradu',
     businessType: 'Retail',
     transactionType: 'Job Work',
-    salesExecutive: 'Abc',
+    salesExecutive: 'Chandu', // Kakkanad's only Sales Executive (24-11-2026; "Abc" was the Cochin one)
     item: { referenceType: 'Combination', groupCategory: 'Gold', category: 'Ring', article: 'Tendulkar', purity: '91.60', pieces: 1, grossWeight: 60 },
   },
   advance: { advanceType: 'Order', subType: 'Registration', businessType: 'Retail', entryType: 'Estimation', remarks: 'E2E advance registration' },

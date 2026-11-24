@@ -80,12 +80,20 @@ class AdvanceRegistrationPage extends StockInwardBasePage {
       const current = await this.selectValue('advanceSubType').catch(() => '');
       if (current !== subType) await this.pick('advanceSubType', subType, { exact: true }).catch(() => {});
     }
-    // Business Type can be pre-filled from the customer (seen on the estimation form 23-10-2026)
-    const currentBt = (await this.selectValue('businessType').catch(() => '')) || '';
-    if (currentBt.toLowerCase().includes(businessType.toLowerCase())) console.log(`advance registration: businessType already "${currentBt}" - pick skipped`);
-    else await this.pick('businessType', businessType, { exact: true });
-    await this.settle(1_500);
-    await this.pick('orderEntryMode', entryType, { exact: true });
+    // Business Type: a select pre-filled from the customer (23-10-2026) - or,
+    // since 24-11-2026, a READ-ONLY box in the Estimation Details block that
+    // Fetch fills from the estimation (no controlname, nothing to pick).
+    if (await this.select('businessType').count()) {
+      const currentBt = (await this.selectValue('businessType').catch(() => '')) || '';
+      if (currentBt.toLowerCase().includes(businessType.toLowerCase())) console.log(`advance registration: businessType already "${currentBt}" - pick skipped`);
+      else await this.pick('businessType', businessType, { exact: true });
+      await this.settle(1_500);
+    } else {
+      console.log('advance registration: Business Type is a read-only field filled by Fetch - pick skipped');
+    }
+    const currentEntry = (await this.selectValue('orderEntryMode').catch(() => '')) || '';
+    if (currentEntry.toLowerCase() === entryType.toLowerCase()) console.log(`advance registration: entry type already "${currentEntry}"`);
+    else await this.pick('orderEntryMode', entryType, { exact: true });
     await this.settle(2_000);
 
     // Estimation Details: an "Estimation Number" box + Fetch (Order), or - the
@@ -127,7 +135,8 @@ class AdvanceRegistrationPage extends StockInwardBasePage {
       }
       finalAmount = String(summary.payable || '');
     } else {
-      console.log(`advance registration: estimation ${estimationNo} fetched - Final Amount "${finalAmount}"`);
+      const btBox = await this.page.locator('xpath=//label[normalize-space(text())="Business Type"]/following::input[1]').locator('visible=true').first().inputValue().catch(() => '');
+      console.log(`advance registration: estimation ${estimationNo} fetched - Final Amount "${finalAmount}"${btBox ? ` (Business Type "${btBox}")` : ''}`);
     }
     if (remarks) await this.page.locator('input[formcontrolname="description"], [controlname="description"] input, input[placeholder="Remarks"]').locator('visible=true').first().fill(remarks).catch(() => {});
 
