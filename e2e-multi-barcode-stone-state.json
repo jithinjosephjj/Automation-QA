@@ -1,21 +1,21 @@
 {
-  "startedAt": "2026-11-24T15:51:39.567Z",
-  "inwardVoucherNo": "S202",
-  "lotNo": "NN221",
+  "startedAt": "2026-11-26T15:03:22.298Z",
+  "inwardVoucherNo": "S203",
+  "lotNo": "NN254",
   "tags": [
-    "BDCbb126",
-    "BDCbb127",
-    "BDCbb125",
-    "BDCbb123",
-    "BDCbb131",
-    "BDCbb129",
-    "BDCbb132",
-    "BDCbb128",
-    "BDCbb130",
-    "BDCbb124"
+    "BDCbb145",
+    "BDCbb143",
+    "BDCbb140",
+    "BDCbb148",
+    "BDCbb147",
+    "BDCbb142",
+    "BDCbb141",
+    "BDCbb144",
+    "BDCbb146",
+    "BDCbb139"
   ],
-  "updatedAt": "2026-11-24T15:55:45.209Z",
-  "tagNo": "BDCbb126",
+  "updatedAt": "2026-11-26T15:07:41.046Z",
+  "tagNo": "BDCbb145",
   "print": {
     "setupGap": "No print configuration is available for this transaction at your current location or terminal. Please configure one to continue."
   }

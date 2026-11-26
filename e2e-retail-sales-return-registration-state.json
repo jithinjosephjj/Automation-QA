@@ -1,11 +1,11 @@
 {
-  "startedAt": "2026-11-24T17:05:47.273Z",
-  "inwardVoucherNo": "1098",
-  "lotNo": "NN229",
-  "tagNo": "2026-07-0300089",
-  "invoiceDocNo": "159",
-  "srEstimationNo": "26",
-  "srRegistrationNo": "PLKSSS41",
-  "updatedAt": "2026-11-24T17:12:09.904Z",
+  "startedAt": "2026-11-26T15:53:33.014Z",
+  "inwardVoucherNo": "1120",
+  "lotNo": "NN262",
+  "tagNo": "2026-07-0400022",
+  "invoiceDocNo": "185",
+  "srEstimationNo": "29",
+  "srRegistrationNo": "PLKSSS51",
+  "updatedAt": "2026-11-26T15:59:29.016Z",
   "srEstimationAmount": 44565.5
 }

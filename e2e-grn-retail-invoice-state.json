@@ -1,11 +1,11 @@
 {
-  "startedAt": "2026-11-24T17:33:30.967Z",
-  "inwardVoucherNo": "1102",
-  "lotNo": "NN233",
-  "tagNo": "2026-07-0300093",
-  "customerName": "SioniqCustomerfiftyone",
-  "customerMobile": "9541945769",
-  "invoiceDocNo": null,
-  "updatedAt": "2026-11-24T17:39:53.138Z",
-  "customerCode": "1234536e-95ea-488d-90a7-05bc4ee98b86"
+  "startedAt": "2026-11-26T14:51:41.371Z",
+  "inwardVoucherNo": "1111",
+  "lotNo": "NN251",
+  "tagNo": "2026-07-0400003",
+  "customerName": "SioniqCustomerfiftytwo",
+  "customerMobile": "9704877236",
+  "invoiceDocNo": "178",
+  "updatedAt": "2026-11-26T14:57:14.337Z",
+  "customerCode": "e1d08cd4-8f59-422e-87fd-f717c2057ace"
 }
