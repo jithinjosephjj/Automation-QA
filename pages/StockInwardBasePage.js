@@ -688,8 +688,9 @@ class StockInwardBasePage extends BasePage {
    * "+ Add Advance" -> grid row "Advance — — ₹5,000.00 General — ADV-007KK —".
    * With several entries the total added is returned.
    */
-  async collectPayment({ mode = 'Cash', amount, entries, what = this.tabName } = {}) {
-    const list = entries && entries.length ? entries : [{ mode, amount }];
+  async collectPayment({ mode = 'Cash', amount, entries, what = this.tabName, ...extra } = {}) {
+    // extra = mode-specific fields of a single entry (card machine / reference, credit days, ...)
+    const list = entries && entries.length ? entries : [{ mode, amount, ...extra }];
     const proceed = this.page.getByRole('button', { name: /Proceed To Payment/i }).locator('visible=true').last();
     if (!(await proceed.isVisible({ timeout: 3_000 }).catch(() => false))) { console.log(`${what}: no "Proceed To Payment" button - payment skipped`); return ''; }
     await proceed.click({ timeout: T(15_000) });
@@ -722,7 +723,7 @@ class StockInwardBasePage extends BasePage {
   }
 
   /** One payment entry in the open Payment Collection dialog (see collectPayment). Returns the amount added. */
-  async addPaymentEntry(dlg, { mode = 'Cash', amount, advanceType = 'General', reference, creditDays = 7, creditDueDate, description, what = this.tabName, expectRows = 1 } = {}) {
+  async addPaymentEntry(dlg, { mode = 'Cash', amount, advanceType = 'General', reference, machine, creditDays = 7, creditDueDate, description, what = this.tabName, expectRows = 1 } = {}) {
     // PAYMENT MODES at Kakkanad (30-10-2026): Advance, CARD, Cheque, Online Test
     // Mode (2), UPI Test Mode (2), "Cash Test Mode", "Cash Test Mode 2", Metal -
     // there is no plain "Cash", so the mode is matched by substring (the first
@@ -770,6 +771,37 @@ class StockInwardBasePage extends BasePage {
       pay = autoAmt;
     } else {
       console.log(`${what}: payment mode "${modeLabel}" (of ${JSON.stringify(offered)}), balance due "${due}" -> paying ${pay}`);
+      // "CARD" (probed 26-11-2026 on the Accounts Payable dialog, same shell as
+      // the POS invoice): CARD PAYMENT panel = "Reference Number field" +
+      // "Direct" switches (on), MACHINE NAME (machineId, e.g. "POS Machine
+      // KKD"), REFERENCE NUMBER (mandatory), AMOUNT (₹), TERMINAL ID (read-only,
+      // from the machine) -> "+ Add Card Payment". Machine and reference are
+      // mandatory - Add silently does nothing without them.
+      if (/card/i.test(mode)) {
+        const machineSel = dlg.locator('sioniq-ng-select[controlname="machineId"] ng-select, ng-select[formcontrolname="machineId"]').locator('visible=true').first();
+        if (await machineSel.isVisible({ timeout: 3_000 }).catch(() => false)) {
+          await machineSel.locator('.ng-select-container').click({ timeout: T(10_000) });
+          await this.settle(800);
+          const opts = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasNotText: /No items found|Type to search/i });
+          const wanted = machine ? opts.filter({ hasText: new RegExp(escapeRe(machine), 'i') }).first() : opts.first();
+          if (!(await wanted.isVisible({ timeout: 5_000 }).catch(() => false))) {
+            const all = await this.page.locator('.ng-dropdown-panel .ng-option').allInnerTexts().catch(() => []);
+            await this.page.keyboard.press('Escape');
+            throw new Error(`${what}: card MACHINE NAME ${machine ? `"${machine}" ` : ''}not offered - options ${JSON.stringify(all)}`);
+          }
+          const label = ((await wanted.textContent()) || '').trim();
+          await wanted.click();
+          await this.settle(1_200);
+          console.log(`${what}: card machine "${label}", terminal "${await dlg.locator('input[formcontrolname="terminalId"], input#terminalId').first().inputValue().catch(() => '')}"`);
+        }
+        const ref = dlg.locator('input[formcontrolname="referenceNumber"], [controlname="referenceNumber"] input, input#referenceNumber').locator('visible=true').first();
+        if (await ref.isVisible({ timeout: 2_000 }).catch(() => false)) {
+          const refNo = reference || `CARD${String(Date.now()).slice(-8)}`;
+          await ref.fill(String(refNo));
+          await ref.blur().catch(() => {});
+          console.log(`${what}: card reference number ${refNo}`);
+        }
+      }
       let amt = dlg.locator('xpath=.//label[contains(translate(normalize-space(.),"amount","AMOUNT"),"AMOUNT")]/following::input[not(@type="checkbox")][1]').locator('visible=true').first();
       if (!(await amt.count()) || (await amt.isDisabled().catch(() => true))) amt = dlg.locator('input:not([type=checkbox]):not([readonly]):not([disabled])').locator('visible=true').first();
       await amt.fill(String(pay));
