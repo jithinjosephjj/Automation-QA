@@ -723,7 +723,7 @@ class StockInwardBasePage extends BasePage {
   }
 
   /** One payment entry in the open Payment Collection dialog (see collectPayment). Returns the amount added. */
-  async addPaymentEntry(dlg, { mode = 'Cash', amount, advanceType = 'General', reference, machine, creditDays = 7, creditDueDate, description, what = this.tabName, expectRows = 1 } = {}) {
+  async addPaymentEntry(dlg, { mode = 'Cash', amount, advanceType = 'General', reference, machine, upiType, upiName, creditDays = 7, creditDueDate, description, what = this.tabName, expectRows = 1 } = {}) {
     // PAYMENT MODES at Kakkanad (30-10-2026): Advance, CARD, Cheque, Online Test
     // Mode (2), UPI Test Mode (2), "Cash Test Mode", "Cash Test Mode 2", Metal -
     // there is no plain "Cash", so the mode is matched by substring (the first
@@ -801,6 +801,54 @@ class StockInwardBasePage extends BasePage {
           await ref.blur().catch(() => {});
           console.log(`${what}: card reference number ${refNo}`);
         }
+      }
+      // "UPI" (probed 26-11-2026 on the same dialog): UPI PAYMENT panel =
+      // "Reference Number field" switch (on), UPI TYPE (upiTypeId: Bhim UPI,
+      // Gpay, GPay, Phonepe, Scanpay), UPI NAME (upiAccountId - the accounts of
+      // the chosen type, from Finance > Setup > UPI Generation; empty for a type
+      // without accounts), REFERENCE NUMBER (mandatory), AMOUNT (₹), DESCRIPTION
+      // (optional custom field) -> "+ Add UPI". The wanted type is tried first,
+      // then every other type until one offers a UPI NAME.
+      if (/upi/i.test(mode)) {
+        const typeSel = dlg.locator('sioniq-ng-select[controlname="upiTypeId"] ng-select, ng-select[formcontrolname="upiTypeId"]').locator('visible=true').first();
+        const nameSel = dlg.locator('sioniq-ng-select[controlname="upiAccountId"] ng-select, ng-select[formcontrolname="upiAccountId"]').locator('visible=true').first();
+        if (await typeSel.isVisible({ timeout: 3_000 }).catch(() => false)) {
+          const listOptions = async (sel) => {
+            await sel.locator('.ng-select-container').click({ timeout: T(10_000) });
+            await this.settle(1_000);
+            const opts = (await this.page.locator('.ng-dropdown-panel .ng-option').allInnerTexts().catch(() => [])).map((t) => t.trim()).filter((t) => t && !/No items found|Type to search/i.test(t));
+            return opts;
+          };
+          const clickOption = async (text) => {
+            const opt = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: new RegExp(`^\\s*${escapeRe(text)}\\s*$`, 'i') }).first();
+            await opt.click({ timeout: T(5_000) });
+            await this.settle(1_200);
+          };
+          const types = await listOptions(typeSel);
+          await this.page.keyboard.press('Escape');
+          const order = [...(upiType ? types.filter((t) => new RegExp(escapeRe(upiType), 'i').test(t)) : []), ...types.filter((t) => !upiType || !new RegExp(escapeRe(upiType), 'i').test(t))];
+          let chosen = null;
+          const tried = [];
+          for (const t of order) {
+            await listOptions(typeSel);
+            await clickOption(t);
+            const names = await listOptions(nameSel);
+            const wanted = upiName ? names.find((n) => new RegExp(escapeRe(upiName), 'i').test(n)) : names[0];
+            tried.push(`${t}: ${names.length ? names.join(' / ') : '(no UPI name)'}`);
+            if (wanted) { await clickOption(wanted); chosen = { type: t, name: wanted }; break; }
+            await this.page.keyboard.press('Escape');
+          }
+          if (!chosen) throw new Error(`${what}: no UPI TYPE offers a UPI NAME${upiName ? ` matching "${upiName}"` : ''} - tried ${JSON.stringify(tried)} (Finance > Setup > UPI Generation)`);
+          console.log(`${what}: UPI ${chosen.type} / ${chosen.name}${upiType && !new RegExp(escapeRe(upiType), 'i').test(chosen.type) ? ` (wanted type "${upiType}" has no UPI name)` : ''}`);
+        }
+        const ref = dlg.locator('input[formcontrolname="referenceNumber"], [controlname="referenceNumber"] input, input#referenceNumber').locator('visible=true').first();
+        if (await ref.isVisible({ timeout: 2_000 }).catch(() => false)) {
+          const refNo = reference || `UPI${String(Date.now()).slice(-8)}`;
+          await ref.fill(String(refNo));
+          await ref.blur().catch(() => {});
+          console.log(`${what}: UPI reference number ${refNo}`);
+        }
+        if (description) { const desc = dlg.locator('xpath=.//label[contains(translate(normalize-space(.),"description","DESCRIPTION"),"DESCRIPTION")]/following::input[1]').locator('visible=true').first(); if (await desc.isVisible({ timeout: 1_000 }).catch(() => false)) await desc.fill(String(description)); }
       }
       let amt = dlg.locator('xpath=.//label[contains(translate(normalize-space(.),"amount","AMOUNT"),"AMOUNT")]/following::input[not(@type="checkbox")][1]').locator('visible=true').first();
       if (!(await amt.count()) || (await amt.isDisabled().catch(() => true))) amt = dlg.locator('input:not([type=checkbox]):not([readonly]):not([disabled])').locator('visible=true').first();
