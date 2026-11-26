@@ -723,7 +723,7 @@ class StockInwardBasePage extends BasePage {
   }
 
   /** One payment entry in the open Payment Collection dialog (see collectPayment). Returns the amount added. */
-  async addPaymentEntry(dlg, { mode = 'Cash', amount, advanceType = 'General', reference, machine, upiType, upiName, creditDays = 7, creditDueDate, description, what = this.tabName, expectRows = 1 } = {}) {
+  async addPaymentEntry(dlg, { mode = 'Cash', amount, advanceType = 'General', reference, machine, upiType, upiName, bank, creditDays = 7, creditDueDate, description, what = this.tabName, expectRows = 1 } = {}) {
     // PAYMENT MODES at Kakkanad (30-10-2026): Advance, CARD, Cheque, Online Test
     // Mode (2), UPI Test Mode (2), "Cash Test Mode", "Cash Test Mode 2", Metal -
     // there is no plain "Cash", so the mode is matched by substring (the first
@@ -849,6 +849,72 @@ class StockInwardBasePage extends BasePage {
           console.log(`${what}: UPI reference number ${refNo}`);
         }
         if (description) { const desc = dlg.locator('xpath=.//label[contains(translate(normalize-space(.),"description","DESCRIPTION"),"DESCRIPTION")]/following::input[1]').locator('visible=true').first(); if (await desc.isVisible({ timeout: 1_000 }).catch(() => false)) await desc.fill(String(description)); }
+      }
+      // "Bank" / "Online ..." modes (26-11-2026): the panel was not probed up
+      // front - fill it generically: every empty enabled select takes its first
+      // option (the given `bank` when one matches), every empty text box that
+      // is not the amount takes the reference (or a QA marker), and the panel
+      // is logged so a refusal shows what else it wanted.
+      if (/bank|online/i.test(mode) && !/cheque|card|upi/i.test(mode)) {
+        const panel = await dlg.evaluate((d) => {
+          const vis = (n) => !!n.offsetParent;
+          const cap = (n) => { const b = n.closest('.form-group, .col, [class*="col-"], div'); const l = b && (b.querySelector('label') || b.previousElementSibling); return (l ? l.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 40); };
+          return {
+            selects: [...d.querySelectorAll('sioniq-ng-select, ng-select')].filter(vis).filter((n) => !n.closest('sioniq-ng-select') || n.matches('sioniq-ng-select')).map((n) => { const ng = n.matches('ng-select') ? n : n.querySelector('ng-select'); return { ctl: n.getAttribute('controlname') || n.getAttribute('formcontrolname') || ng?.getAttribute('formcontrolname') || ng?.id || '', label: cap(n), value: [...n.querySelectorAll('.ng-value')].map((v) => v.textContent.trim()).join('|'), disabled: !!ng?.classList.contains('ng-select-disabled') }; }),
+            inputs: [...d.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([role=combobox]), textarea')].filter(vis).filter((i) => !i.closest('ng-select')).map((i) => ({ name: i.getAttribute('formcontrolname') || i.id || i.placeholder || '', label: cap(i), type: i.type, value: i.value, ro: i.disabled || i.readOnly, invalid: i.classList.contains('ng-invalid') })),
+            checks: [...d.querySelectorAll('input[type=checkbox]')].filter(vis).map((c) => `${(c.closest('label') || c.parentElement)?.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)}=${c.checked}`),
+          };
+        }).catch(() => ({ selects: [], inputs: [], checks: [] }));
+        console.log(`${what}: ${modeLabel} panel ${JSON.stringify(panel)}`);
+        // two passes: a select that cascades from an earlier pick (Bank -> Bank
+        // Account Number) only lists its options after that pick landed
+        for (let pass = 1; pass <= 2; pass++) {
+          for (const s of panel.selects) {
+            if (!s.ctl || s.disabled) continue;
+            const sel = dlg.locator(`[controlname="${s.ctl}"] ng-select, [formcontrolname="${s.ctl}"] ng-select, ng-select[formcontrolname="${s.ctl}"], ng-select#${s.ctl}, ng-select[controlname="${s.ctl}"]`).locator('visible=true').first();
+            if (!(await sel.isVisible({ timeout: 1_500 }).catch(() => false))) { if (pass === 2) console.log(`${what}: ${s.ctl} [${s.label}] not found in the dialog`); continue; }
+            if (await sel.locator('.ng-value').count()) continue; // already holds a value
+            await sel.locator('.ng-select-container').click({ timeout: T(10_000) });
+            await this.settle(1_200);
+            const opts = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasNotText: /No items found|Type to search/i });
+            const isBankSelect = !!bank && /^bankid$|^bank$/i.test(s.ctl) || (!!bank && /bank/i.test(`${s.ctl} ${s.label}`) && !/account/i.test(`${s.ctl} ${s.label}`));
+            let wanted = isBankSelect ? opts.filter({ hasText: new RegExp(escapeRe(bank), 'i') }).first() : opts.first();
+            if (isBankSelect && !(await wanted.isVisible({ timeout: 3_000 }).catch(() => false))) {
+              // virtual-scrolled / server-filtered list: type the bank name into the select's own search box
+              const offered = (await opts.allInnerTexts().catch(() => [])).map((t) => t.trim());
+              await sel.locator('input[type="text"]').first().fill(String(bank)).catch(() => {});
+              await this.settle(1_500);
+              wanted = opts.filter({ hasText: new RegExp(escapeRe(bank), 'i') }).first();
+              if (!(await wanted.isVisible({ timeout: 3_000 }).catch(() => false))) {
+                console.log(`${what}: bank "${bank}" is not offered by ${s.ctl} - options ${JSON.stringify(offered.slice(0, 20))} - taking the first`);
+                await sel.locator('input[type="text"]').first().fill('').catch(() => {});
+                await this.settle(800);
+              }
+            }
+            const pickIt = (await wanted.isVisible({ timeout: 3_000 }).catch(() => false)) ? wanted : opts.first();
+            if (await pickIt.isVisible({ timeout: 1_000 }).catch(() => false)) {
+              const label = ((await pickIt.textContent()) || '').trim();
+              await pickIt.click();
+              await this.settle(1_500);
+              console.log(`${what}: ${s.ctl} [${s.label}] -> "${label}" (pass ${pass})`);
+            } else {
+              await this.page.keyboard.press('Escape');
+              if (pass === 2) console.log(`${what}: ${s.ctl} [${s.label}] offers nothing`);
+            }
+          }
+        }
+        const refNo = reference || `${modeLabel.replace(/\W+/g, '').toUpperCase().slice(0, 6)}${String(Date.now()).slice(-8)}`;
+        for (const i of panel.inputs) {
+          if (i.ro || i.value || i.type === 'number' || /amount/i.test(`${i.name} ${i.label}`) || /date/i.test(`${i.name} ${i.label}`)) continue;
+          const sel = i.name ? `input[formcontrolname="${i.name}"], input#${i.name}, input[placeholder="${i.name}"]` : '';
+          if (!sel) continue;
+          const inp = dlg.locator(sel).locator('visible=true').first();
+          if (!(await inp.isVisible({ timeout: 1_000 }).catch(() => false))) continue;
+          const val = /ref|utr|trans|number|no\b/i.test(`${i.name} ${i.label}`) ? refNo : (description || 'QA auto');
+          await inp.fill(String(val));
+          await inp.blur().catch(() => {});
+          console.log(`${what}: ${i.name} [${i.label}] = "${val}"`);
+        }
       }
       let amt = dlg.locator('xpath=.//label[contains(translate(normalize-space(.),"amount","AMOUNT"),"AMOUNT")]/following::input[not(@type="checkbox")][1]').locator('visible=true').first();
       if (!(await amt.count()) || (await amt.isDisabled().catch(() => true))) amt = dlg.locator('input:not([type=checkbox]):not([readonly]):not([disabled])').locator('visible=true').first();
