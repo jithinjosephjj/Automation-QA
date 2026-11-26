@@ -1,22 +1,7 @@
 {
-  "startedAt": "2026-11-24T15:45:21.294Z",
-  "inwardVoucherNo": "c147",
-  "lotNo": "NN219",
-  "tags": [
-    "26-07-0300021",
-    "26-07-0300022",
-    "26-07-0300023",
-    "26-07-0300024",
-    "26-07-0300025",
-    "26-07-0300026",
-    "26-07-0300027",
-    "26-07-0300028",
-    "26-07-0300029",
-    "26-07-0300030"
-  ],
-  "updatedAt": "2026-11-24T15:48:54.351Z",
-  "tagNo": "26-07-0300021",
-  "print": {
-    "setupGap": "No print configuration is available for this transaction at your current location or terminal. Please configure one to continue."
-  }
+  "startedAt": "2026-11-24T17:42:45.060Z",
+  "inwardVoucherNo": "c148",
+  "lotNo": null,
+  "tags": [],
+  "updatedAt": "2026-11-24T17:44:45.566Z"
 }

@@ -321,3 +321,8 @@
 {"when":"2026-11-24T12:44:09.215Z","action":"estimation","url":"https://qa.sioniq.com/pos/app-order-estimation-setup"}
 {"when":"2026-11-24T13:16:37.668Z","action":"estimation","url":"https://qa.sioniq.com/pos/app-order-estimation-setup"}
 {"when":"2026-11-24T15:36:46.973Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-11-24T16:43:48.340Z","action":"lot generation","url":"https://qa.sioniq.com/inv/view-lot-generation"}
+{"when":"2026-11-24T17:23:40.300Z","action":"advance registration","url":"https://qa.sioniq.com/pos/view-order-advance-registration"}
+{"when":"2026-11-24T17:28:15.853Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-11-24T17:34:53.406Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-11-24T17:37:56.838Z","action":"barcode tag generation","url":"https://qa.sioniq.com/inv/view-barcode-generation"}
