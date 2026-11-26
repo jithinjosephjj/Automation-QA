@@ -6,8 +6,8 @@ const state = makeState('e2e-accounts-payable-cheque-state.json');
 
 /**
  * E2E WORKFLOW — ACCOUNTS PAYABLE ADVANCE BY CHEQUE -> CHEQUE REQUEST ->
- * CHEQUE PREPARE -> CHEQUE TRANSFER (Finance > Operations), probed live
- * 26-11-2026. A vendor advance is paid in Cheque mode at the Kakkanad head
+ * CHEQUE PREPARE -> CHEQUE TRANSFER -> CHEQUE ACCEPT -> CHEQUE DELIVERY
+ * (Finance > Operations), probed live 26-11-2026. A vendor advance is paid in Cheque mode at the Kakkanad head
  * office; the cheque itself is requested from, prepared at and transferred
  * back from the Cochin branch (a cheque prepared at the requesting branch
  * needs no transfer - the Cheque Transfer form lists only cheques prepared
@@ -31,6 +31,14 @@ const state = makeState('e2e-accounts-payable-cheque-state.json');
  *              Unit, Payee Type Vendor -> prepared cheque -> Transfer To
  *              Branch (RE-TTTn, Stage "Pending For Accept" - the Kakkanad
  *              Cheque Accept tab then lists it as in transit)
+ *   TC-APC-05  admin@Kakkanad: Bank Management > Cheque Accept "+": From
+ *              Business Unit Cochin (n in transit), Payee Type Vendor, Transfer
+ *              ID -> in-transit grid -> tick -> Submit (skipped when prepared
+ *              at Kakkanad - nothing in transit)
+ *   TC-APC-06  admin@Kakkanad: Bank Management > Cheque Delivery "+": Payee
+ *              Type Vendor (n ready), Vendor RAJA, Source Document = the
+ *              payable -> Ready for Delivery grid -> tick -> Issue Cheque
+ *              (RE-DDDn; the request reads Delivered)
  *
  * Resumable: TC-APC-02 reuses a request already sent for the payable (the
  * Cheque Request list row gives its number and Prepare At), TC-APC-03 reuses
@@ -69,7 +77,7 @@ const DATA = {
   },
 };
 
-test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Transfer - Workflow', () => {
+test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Transfer - Accept - Delivery - Workflow', () => {
   test('TC-APC-01 Kakkanad: vendor advance paid by cheque (Accounts Payable)', async ({ loginPage, accountsPayableCheque: ap }) => {
     test.setTimeout(600_000);
     state.reset();
@@ -188,5 +196,51 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
     console.log(`listed: ${row.slice(0, 220)}`);
     expect(row, `${transferNo} listed`).toContain(requestNo);
     expect(row, `${transferNo} stage`).toMatch(/Pending For Accept|In Transit|Transferred/i);
+  });
+
+  test(`TC-APC-05 ${HEAD_OFFICE}: accept the transferred cheque (Bank Management > Cheque Accept)`, async ({ loginPage, accountsPayableCheque: ap }) => {
+    test.setTimeout(600_000);
+    const { requestNo, preparedChequeNumber, prepareAt, transferNo } = state.readState();
+    expect(requestNo && preparedChequeNumber, 'run TC-APC-03 first').toBeTruthy();
+    const prepareBu = prepareAt || PREPARE_BRANCH;
+    test.skip(prepareBu === HEAD_OFFICE, `request ${requestNo} was prepared at ${HEAD_OFFICE} itself - nothing in transit to accept`);
+    expect(transferNo, 'run TC-APC-04 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    const { acceptNo, body, row } = await ap.acceptCheque({ fromBusinessUnit: prepareBu, payeeType: 'Vendor', transferNo, requestNo, chequeNumber: preparedChequeNumber });
+    expect(JSON.stringify(body)).toMatch(/success/i);
+    state.writeState({ acceptNo, acceptedRow: row });
+    console.log(`Cheque accepted at ${HEAD_OFFICE}: ${acceptNo || '(no number in the save body)'} - ${transferNo} / ${requestNo} / cheque ${preparedChequeNumber}`);
+
+    // the Cheque Accept list filters by sentOn (the sender's business date) - listRow widens the date bar when needed
+    await ap.openBankManagementTab('Cheque Accept');
+    const listed = await ap.listRow([transferNo]);
+    console.log(`listed: ${listed.slice(0, 220)}`);
+    expect(listed, `${transferNo} listed on Cheque Accept`).toContain(requestNo);
+    expect(listed, `${transferNo} no longer pending`).not.toMatch(/Pending For Accept/i);
+  });
+
+  test(`TC-APC-06 ${HEAD_OFFICE}: deliver the cheque to the vendor (Bank Management > Cheque Delivery)`, async ({ loginPage, accountsPayableCheque: ap }) => {
+    test.setTimeout(600_000);
+    const { payableNo, requestNo, preparedChequeNumber, vendor } = state.readState();
+    expect(payableNo && requestNo && preparedChequeNumber, 'run TC-APC-03 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    const { deliveryNo, body, row } = await ap.deliverCheque({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: payableNo, requestNo, chequeNumber: preparedChequeNumber });
+    expect(JSON.stringify(body)).toMatch(/success/i);
+    expect(deliveryNo, 'cheque delivery number').toMatch(/^RE-/i);
+    state.writeState({ deliveryNo, deliveredRow: row });
+    console.log(`Cheque delivered: ${deliveryNo} - cheque ${preparedChequeNumber} (${requestNo} / ${payableNo}) to ${vendor || DATA.payable.vendor}`);
+
+    await ap.openBankManagementTab('Cheque Delivery');
+    const listed = await ap.listRow([deliveryNo]);
+    console.log(`listed: ${listed.slice(0, 220)}`);
+    expect(listed, `${deliveryNo} listed`).toContain(vendor || DATA.payable.vendor);
+
+    // the request now reads Delivered
+    await ap.openBankManagementTab('Cheque Request');
+    const req = await ap.requestRowFor(payableNo);
+    console.log(`request row: ${req ? req.row.slice(0, 220) : '(not listed)'}`);
+    expect(req && req.stage, `${requestNo} stage`).toMatch(/Delivered/i);
   });
 });

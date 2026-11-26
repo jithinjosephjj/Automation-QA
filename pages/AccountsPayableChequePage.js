@@ -545,6 +545,111 @@ class AccountsPayableChequePage extends StockInwardBasePage {
     return { transferNo, body };
   }
 
+  /**
+   * Cheque Accept "+" at the RECEIVING branch: From Business Unit
+   * (prepareLocationID, "COK · Cochin (n in transit)"), Payee Type
+   * (payeeTypeKey, "Vendor (n)"), Transfer ID (chequeTransferID, optional,
+   * searchable) -> "Cheques In Transit To This Branch" grid -> tick -> Submit.
+   * Returns { acceptNo, body, row }.
+   */
+  async acceptCheque({ fromBusinessUnit, payeeType = 'Vendor', transferNo, requestNo, chequeNumber }) {
+    await this.openBankManagementTab('Cheque Accept');
+    await this.openAddForm('prepareLocationID');
+    try {
+      await this.pick('prepareLocationID', fromBusinessUnit);
+    } catch (e) {
+      if (/No items found|never appeared/i.test(String(e))) throw new Error(`${this.tabName}: Cheque Accept lists nothing in transit from ${fromBusinessUnit} (${String(e).split('\n')[0].slice(0, 160)})`);
+      throw e;
+    }
+    await this.waitForIdle();
+    await this.settle(2_000);
+    await this.pick('payeeTypeKey', payeeType);
+    await this.waitForIdle();
+    await this.settle(2_500);
+    if (transferNo) {
+      const ok = await this.pick('chequeTransferID', transferNo, { search: true }).then(() => true).catch((e) => { console.log(`${this.tabName}: Transfer ID pick skipped - ${String(e).split('\n')[0].slice(0, 160)}`); return false; });
+      if (ok) { await this.waitForIdle(); await this.settle(2_000); }
+    }
+    const rows = await this.visibleRows(/Select a from business unit|No Data found|No cheques/i);
+    console.log(`${this.tabName}: cheques in transit ${JSON.stringify(rows.slice(0, 4))}`);
+    const key = [transferNo, requestNo, chequeNumber].find((k) => k && rows.some((r) => r.includes(k)));
+    if (!key) throw new Error(`${this.tabName}: none of ${transferNo} / ${requestNo} / cheque ${chequeNumber} is in transit to this branch - rows ${JSON.stringify(rows.slice(0, 6))}`);
+    await this.tickRowIfOffered(key);
+    const saved = this.waitForSave('ChequeAccept');
+    await this.textButton('Submit').click({ timeout: T(30_000) });
+    await this.confirmIfAsked();
+    const resp = await saved;
+    const body = await this.bodyOf(resp);
+    if (!resp) throw new Error(`${this.tabName}: Cheque Accept Submit sent no save - alerts ${JSON.stringify(await this.toasts())}, invalid ${JSON.stringify(await this.invalidControls())}`);
+    if (resp.status() >= 400) throw new Error(`${this.tabName}: cheque accept answered ${resp.status()} ${JSON.stringify(body).slice(0, 300)}`);
+    await this.waitForIdle();
+    await this.closePostSaveDialog(3_000).catch(() => {});
+    await this.settle(2_000);
+    return { acceptNo: AccountsPayableChequePage.docNoFrom(body), body, row: rows.find((r) => r.includes(key)) || '' };
+  }
+
+  /**
+   * Cheque Delivery "+" at the branch holding the cheque: Payee Type
+   * (payeeTypeKey, "Vendor (n ready)"), Vendor (payeeKey), Source Document
+   * (transactionRefID, "TTTnnRE- · AccountsPayable") -> "Ready for Delivery"
+   * grid (Request No, Cheque No, Bank, Amount) -> tick -> "Issue Cheque".
+   * "Only cheques received at this branch are listed." Returns { deliveryNo, body, row }.
+   */
+  async deliverCheque({ payeeType = 'Vendor', payee, sourceDocument, requestNo, chequeNumber }) {
+    await this.openBankManagementTab('Cheque Delivery');
+    await this.openAddForm('payeeTypeKey');
+    try {
+      await this.pick('payeeTypeKey', payeeType);
+    } catch (e) {
+      if (/No items found|never appeared/i.test(String(e))) throw new Error(`${this.tabName}: Cheque Delivery has no ${payeeType} cheque ready at this branch (${String(e).split('\n')[0].slice(0, 160)})`);
+      throw e;
+    }
+    await this.waitForIdle();
+    await this.settle(2_000);
+    await this.pick('payeeKey', payee, { search: true });
+    await this.waitForIdle();
+    await this.settle(2_000);
+    if (sourceDocument) {
+      const ok = await this.pick('transactionRefID', sourceDocument, { search: true }).then(() => true).catch((e) => { console.log(`${this.tabName}: Source Document pick skipped - ${String(e).split('\n')[0].slice(0, 160)}`); return false; });
+      if (ok) { await this.waitForIdle(); await this.settle(2_000); }
+    }
+    const rows = await this.visibleRows(/No Data found|No cheques|Nothing ready/i);
+    console.log(`${this.tabName}: ready for delivery ${JSON.stringify(rows.slice(0, 4))}`);
+    const key = [requestNo, chequeNumber, sourceDocument].find((k) => k && rows.some((r) => r.includes(k)));
+    if (!key) throw new Error(`${this.tabName}: none of ${requestNo} / cheque ${chequeNumber} / ${sourceDocument} is ready for delivery - rows ${JSON.stringify(rows.slice(0, 6))}`);
+    await this.tickRowIfOffered(key);
+    const saved = this.waitForSave('ChequeDelivery');
+    await this.textButton('Issue Cheque').click({ timeout: T(30_000) });
+    await this.confirmIfAsked();
+    const resp = await saved;
+    const body = await this.bodyOf(resp);
+    if (!resp) throw new Error(`${this.tabName}: "Issue Cheque" sent no ChequeDelivery save - alerts ${JSON.stringify(await this.toasts())}, invalid ${JSON.stringify(await this.invalidControls())}, dialog ${JSON.stringify(await this.openDialogText())}`);
+    if (resp.status() >= 400) throw new Error(`${this.tabName}: cheque delivery answered ${resp.status()} ${JSON.stringify(body).slice(0, 300)}`);
+    await this.waitForIdle();
+    await this.closePostSaveDialog(3_000).catch(() => {});
+    await this.settle(2_000);
+    return { deliveryNo: AccountsPayableChequePage.docNoFrom(body), body, row: rows.find((r) => r.includes(key)) || '' };
+  }
+
+  async openDialogText() {
+    return (await this.page.locator('.modal, [role="dialog"], ngb-modal-window, .swal2-container').locator('visible=true').allInnerTexts().catch(() => [])).map((t) => t.replace(/\s+/g, ' ').trim().slice(0, 400));
+  }
+
+  /**
+   * A confirmation dialog after Submit / Issue (Confirm / Yes / Proceed /
+   * Issue / OK) is answered; its text is logged so a first contact shows what
+   * the screen asked. Nothing happens when no dialog opens within 4 s.
+   */
+  async confirmIfAsked() {
+    const dlg = this.page.locator('.modal, [role="dialog"], ngb-modal-window, .swal2-container').filter({ hasNot: this.page.locator('.ng-dropdown-panel') }).locator('visible=true').last();
+    if (!(await dlg.waitFor({ state: 'visible', timeout: 4_000 }).then(() => true).catch(() => false))) return false;
+    const text = ((await dlg.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+    console.log(`${this.tabName}: dialog after submit "${text.slice(0, 300)}"`);
+    const btn = dlg.locator('button').filter({ hasText: /Confirm|^\s*Yes\b|Proceed|Issue|^\s*OK\s*$|Accept|Submit/i }).locator('visible=true').last();
+    if (await btn.isVisible({ timeout: 1_000 }).catch(() => false)) { await btn.click({ timeout: T(10_000) }); await this.settle(1_000); return true; }
+    return false;
+  }
+
   /** First visible option of a select. */
   async pickFirstOption(controlname) {
     const host = this.select(controlname);
