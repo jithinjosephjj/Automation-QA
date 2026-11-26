@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-11-26T13:41:53.509Z",
+  "vendor": "RAJA",
+  "amount": 1000,
+  "chequeNumber": "529890",
+  "payableNo": "TTT24RE-",
+  "updatedAt": "2026-11-26T13:45:42.941Z",
+  "requestNo": "RE-RR24",
+  "prepareAt": "Cochin",
+  "requestStage": "Requested",
+  "preparedChequeNumber": "000033",
+  "bankAccount": "BOB (••h123)",
+  "prepareStage": "Prepared",
+  "transferNo": "RE-TTT8"
+}
