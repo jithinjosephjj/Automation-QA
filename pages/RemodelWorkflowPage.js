@@ -152,6 +152,174 @@ class RemodelWorkflowPage extends StockInwardBasePage {
   }
 
   /**
+   * Remodel Issue, TAG WISE (probed 27-11-2026): Remodel Type + Vendor +
+   * Stock Source Type "TagWise" reveal "Scan Stock — Tag Wise": Scan Type
+   * (masterDataValueID_ScanType: Tag Number | Lot Number | RFID) and a
+   * scanInput box; a scanned tag lands in the issue grid. Then Dispatch
+   * Details (Dispatch Type Our Employee -> person + contact) and Submit.
+   * Returns the RR## number.
+   */
+  async remodelIssueTagWise({ remodelType, vendor, tagNo, scanType = 'Tag Number', dispatch = {} }) {
+    await this.openTab('/inv/app-issue-list');
+    await this.clickVisibleAdd();
+
+    await this.pick('masterDataValueID_RemodelType', remodelType, { exact: true });
+    await this.pick('vendorCatalogID', vendor, { exact: true });
+    await this.pick('masterDataValueID_StockSourceType', 'TagWise', { exact: true });
+    await this.waitForIdle();
+    await this.settle(2_000);
+    const current = (await this.selectValue('masterDataValueID_ScanType').catch(() => '')) || '';
+    if (current.toLowerCase() !== scanType.toLowerCase()) await this.pick('masterDataValueID_ScanType', scanType, { exact: true });
+    await this.settle(1_000);
+
+    const scan = this.page.locator('input[formcontrolname="scanInput"], input#scanInput, [controlname="scanInput"] input').locator('visible=true').first();
+    await scan.waitFor({ state: 'visible', timeout: 15_000 });
+    const rowsBefore = await this.page.locator('tbody tr').locator('visible=true').count();
+    const scanned = this.page.waitForResponse((r) => /Remodel|Tag|Scan|Barcode/i.test(r.url()) && r.request().method() !== 'GET' || /GetTag|ByTag|Scan/i.test(r.url()), { timeout: 30_000 }).catch(() => null);
+    await scan.fill(String(tagNo));
+    await scan.press('Enter');
+    const sr = await scanned;
+    const scanBody = sr ? await sr.text().catch(() => '') : '';
+    console.log(`remodel issue: scan ${tagNo} -> ${sr ? `${sr.status()} ${sr.url().split('/sioniq/')[1]?.split('?')[0]} ${scanBody.slice(0, 300)}` : 'no scan response'}`);
+    await this.waitForIdle();
+    await this.settle(2_500);
+    const row = this.rowMatcher(tagNo).first();
+    if (!(await row.isVisible({ timeout: 20_000 }).catch(() => false))) {
+      const toasts = (await this.page.locator('.toast, .toast-message, [role="alert"], .invalid-feedback, .text-danger').locator('visible=true').allTextContents().catch(() => [])).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const rows = (await this.page.locator('tbody tr').locator('visible=true').allInnerTexts().catch(() => [])).map((t) => t.replace(/\s+/g, ' ').trim().slice(0, 160));
+      throw new Error(`remodel issue: tag ${tagNo} did not land in the issue grid (rows before ${rowsBefore}, now ${JSON.stringify(rows.slice(0, 4))}); toasts ${JSON.stringify(toasts)}; scan ${scanBody.slice(0, 200)}`);
+    }
+    console.log(`remodel issue: scanned row "${((await row.innerText()) || '').replace(/\s+/g, ' ').trim().slice(0, 200)}"`);
+    // the scanned row may need its tick + the "Add n" commit like the inward route
+    const box = row.getByRole('checkbox').first();
+    if (await box.count() && !(await box.isChecked().catch(() => true))) { await box.check({ force: true }).catch(() => {}); await this.settle(1_000); }
+    const add = this.page.locator('button').filter({ hasText: /^\s*Add\s*\d*\s*$/ }).locator('visible=true').last();
+    if (await add.isVisible({ timeout: 3_000 }).catch(() => false)) { await add.scrollIntoViewIfNeeded(); await add.click(); await this.settle(2_000); console.log('remodel issue: scanned tag committed via Add'); }
+    await this.fillDispatchIfOffered({ what: 'remodel issue (tag wise)', ...dispatch });
+    const body = await this.clickAndCaptureSave(this.page.getByRole('button', { name: 'Submit' }).locator('visible=true').last());
+    await this.previewAndClose();
+    return (body && body.data && (body.data.receiptNo || body.data.docNo)) || '';
+  }
+
+  /**
+   * Remodel Receipt for a TAG-WISE issue (27-11-2026): the same header as
+   * remodelReceipt (Vendor first, Remodel Type, random invoice no / date,
+   * credit days, Receipt Selection Type), then Issue Stock Source Type
+   * "TagWise" when the form offers it, and the item comes in by SCANNING the
+   * tag ("Scan a tag or tick an issued item, then submit the Remodel Details
+   * popup") - the issued row is ticked instead when no scan box renders.
+   * Logs the form after each gate so a first contact shows what it asked.
+   */
+  async remodelReceiptTagWise({ remodelType, vendor, invoiceNo, invoiceDate, creditDays = 20, issueNo, tagNo, sourceType = 'TagWise', selectionType = 'Tag Number' }) {
+    await this.openTab('/inv/app-receipt-list');
+    await this.clickVisibleAdd();
+    await this.pick('vendorCatalogID', vendor, { exact: true })
+      .catch(() => this.pickByLabel('Vendor', vendor, { exact: true }));
+    await this.settle(2_000);
+    await this.pick('masterDataValueID_RemodelType', remodelType, { exact: true });
+    await this.page.getByPlaceholder('Enter Invoice Number').fill(invoiceNo);
+    const dd = this.page.locator('#invoiceDate');
+    await dd.fill(invoiceDate);
+    await dd.blur();
+    await this.page.keyboard.press('Escape');
+    if (creditDays !== undefined) await this.fillByLabel('Credit Days', creditDays).catch(() => console.log('credit days fill skipped'));
+
+    const describe = async (label) => {
+      const info = await this.page.evaluate(() => {
+        const vis = (n) => !!n.offsetParent;
+        return {
+          labels: [...document.querySelectorAll('label')].filter(vis).map((l) => l.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 40),
+          inputs: [...document.querySelectorAll('input:not([type=checkbox]):not([role=combobox])')].filter(vis).filter((i) => !i.closest('ng-select')).map((i) => `${i.getAttribute('formcontrolname') || i.id || i.placeholder || i.type}=${i.value}`).slice(0, 20),
+          rows: [...document.querySelectorAll('tbody tr')].filter(vis).map((r) => r.innerText.replace(/\s+/g, ' ').trim().slice(0, 120)).slice(0, 4),
+        };
+      }).catch(() => ({}));
+      console.log(`remodel receipt (tag wise) ${label}: ${JSON.stringify(info)}`);
+    };
+
+    const rst = this.page.locator('label:text-is("Receipt Selection Type")').last().locator('xpath=following::ng-select[1]');
+    await rst.locator('.ng-select-container').click();
+    await this.settle(1_200);
+    const rstOpts = (await this.page.locator('.ng-dropdown-panel .ng-option').allInnerTexts().catch(() => [])).map((t) => t.trim());
+    // Receipt Selection Type = "Tag Number" (user 27-11-2026): the tag is scanned
+    // straight in; "RC Number" lists the issues instead (and left the form blocked)
+    const wantOpt = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: new RegExp(`^\\s*${selectionType.replace(/\s+/g, '\\s*')}\\s*$`, 'i') }).first();
+    const anyOpt = this.page.locator('.ng-dropdown-panel .ng-option').first();
+    await anyOpt.waitFor({ state: 'visible', timeout: 15_000 });
+    const rstOpt = (await wantOpt.isVisible().catch(() => false)) ? wantOpt : anyOpt;
+    console.log(`remodel receipt (tag wise): Receipt Selection Type -> "${((await rstOpt.textContent()) || '').trim()}" (wanted ${selectionType}) of ${JSON.stringify(rstOpts)}`);
+    await rstOpt.click();
+    await this.waitForIdle();
+    await this.settle(2_000);
+    await describe('after Receipt Selection Type');
+
+    const issueSource = this.page.locator('label:text-is("Issue Stock Source Type")').last().locator('xpath=following::ng-select[1]');
+    if (await issueSource.count()) {
+      await issueSource.locator('.ng-select-container').click({ timeout: 5_000 }).catch(() => {});
+      await this.settle(1_200);
+      const opts = (await this.page.locator('.ng-dropdown-panel .ng-option').allInnerTexts().catch(() => [])).map((t) => t.trim());
+      const want = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: new RegExp(`^\\s*${sourceType.replace(/\s+/g, '\\s*')}\\s*$`, 'i') }).first();
+      if (await want.isVisible({ timeout: 2_000 }).catch(() => false)) { await want.click(); console.log(`remodel receipt (tag wise): Issue Stock Source Type -> ${sourceType} (of ${JSON.stringify(opts)})`); }
+      else { await this.page.keyboard.press('Escape'); console.log(`remodel receipt (tag wise): Issue Stock Source Type offers no "${sourceType}" - options ${JSON.stringify(opts)}`); }
+      await this.waitForIdle();
+      await this.settle(2_500);
+      await describe('after Issue Stock Source Type');
+    }
+
+    // the item: scan the tag when a scan box renders, else tick the issued row
+    const scan = this.page.locator('input[formcontrolname="scanInput"], input#scanInput, [controlname="scanInput"] input, input[placeholder*="Scan" i]').locator('visible=true').first();
+    let itemRow;
+    if (tagNo && (await scan.isVisible({ timeout: 3_000 }).catch(() => false))) {
+      await scan.fill(String(tagNo));
+      await scan.press('Enter');
+      await this.waitForIdle();
+      await this.settle(2_500);
+      console.log(`remodel receipt (tag wise): scanned ${tagNo}`);
+      itemRow = this.rowMatcher(tagNo).first();
+    } else {
+      await this.checkRow(issueNo); // Issued Details grid
+      itemRow = this.rowMatcher(issueNo).nth(1);
+      if (await itemRow.isVisible({ timeout: 10_000 }).catch(() => false)) {
+        await itemRow.scrollIntoViewIfNeeded();
+        const itemBox = itemRow.getByRole('checkbox').first();
+        if (!(await itemBox.isChecked({ timeout: 2_000 }).catch(() => false))) await itemBox.check({ force: true });
+        await this.settle(1_500);
+      }
+    }
+    await describe('after the item');
+
+    const details = this.page.locator('.offcanvas, .modal, ngb-modal-window, [role="dialog"]').filter({ hasText: 'Remodel Details' }).last();
+    if (await details.isVisible({ timeout: 8_000 }).catch(() => false)) {
+      await details.getByRole('button', { name: 'Submit' }).last().click();
+      await details.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {});
+      console.log('remodel receipt (tag wise): Remodel Details overlay confirmed');
+      await this.settle(1_500);
+    }
+    const key = tagNo || issueNo;
+    // Tag Number mode puts the scanned tag straight into the Remodel Receipt
+    // Grid once the overlay is confirmed; the "+ Add" beside the scan box is
+    // then disabled - only an item that is NOT in the grid yet needs an Add
+    const inGrid = await this.rowMatcher(key).first().isVisible({ timeout: 3_000 }).catch(() => false);
+    if (!inGrid) {
+      const add = this.page.locator('button').filter({ hasText: /Add/ }).filter({ hasNotText: /Files|Image|Certification|Item/ }).locator('visible=true').last();
+      if (await add.isVisible({ timeout: 5_000 }).catch(() => false) && await add.isEnabled().catch(() => false)) { await add.scrollIntoViewIfNeeded(); await add.click({ timeout: 5_000 }).catch(() => {}); await this.settle(2_000); console.log('remodel receipt (tag wise): item staged via Add'); }
+    } else {
+      console.log(`remodel receipt (tag wise): ${key} is in the Remodel Receipt Grid`);
+    }
+    const stagedRow = this.rowMatcher(key).last();
+    if (await stagedRow.isVisible({ timeout: 10_000 }).catch(() => false)) {
+      await stagedRow.scrollIntoViewIfNeeded();
+      const stagedBox = stagedRow.getByRole('checkbox').first();
+      if ((await stagedBox.count()) && !(await stagedBox.isChecked({ timeout: 2_000 }).catch(() => false))) await stagedBox.check({ force: true, timeout: 3_000 }).catch(() => {});
+      await this.settle(1_000);
+    }
+    await describe('before Submit');
+    await this.fillReceiptTypeIfOffered({ what: 'remodel receipt (tag wise)' });
+    const body = await this.clickAndCaptureSave(this.page.getByRole('button', { name: 'Submit' }).locator('visible=true').last());
+    await this.previewAndClose();
+    return (body && body.data && (body.data.receiptNo || body.data.docNo)) || '';
+  }
+
+  /**
    * Remodel Receipt: Vendor FIRST, then Remodel Type (10-10-2026, QA lead:
    * the Remodel Type list stays "No items found" until a vendor is picked -
    * the form now renders Vendor before Remodel Type), Sub Transaction Type
