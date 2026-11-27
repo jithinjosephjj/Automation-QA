@@ -1,16 +1,3 @@
 {
-  "startedAt": "2026-11-27T09:14:19.356Z",
-  "vendor": "RAJA",
-  "amount": 1000,
-  "chequeNumber": "874249",
-  "payableNo": "TTT42RE-",
-  "updatedAt": "2026-11-27T09:16:10.375Z",
-  "requestNo": "RE-RR42",
-  "prepareAt": "Kakkanad",
-  "requestStage": "Requested",
-  "preparedChequeNumber": "000064",
-  "bankAccount": "BOB",
-  "prepareStage": "Prepared",
-  "deliveryNo": "RE-DD13",
-  "deliveredRow": "1 RE-RR42 RAJA AccountsPayable TTT42RE- 000064 Bank Of Baroda 05/07/2026 1000.00"
+  "startedAt": "2026-11-27T11:54:36.380Z"
 }
