@@ -20,8 +20,9 @@ const { T } = require('../utils/timeouts');
  * Verified Metal] -> Customer Purchase Type (the setup's types, e.g. "OG" =
  * Gold / 22 Karat; picking it resolves the metal rate
  * UnregisterPurchaseEstimation/GetResolvedMetalRate into Rate) -> Group
- * Category (read-only, from the type) -> Category (pre-filled) -> Sub
- * Category (productSubCategoryID, captioned by the category's set name) ->
+ * Category (read-only, from the type) -> Category (productCategoryID, pre-filled
+ * "Ring") -> Model (productSubCategoryID - captioned "Model" since 27-11-2026,
+ * was "Sub Category"; Ring offers Dhoni / Tendulkar) ->
  * Pieces (noOfPcs), Gross Weight (grossWeightTran), Dust % / Dust Weight,
  * Purity % (purityPercent, "Allowed 90 - 91.6"), Rate (appliedRate) ->
  * "Add Item" (silently refuses while Gross Weight is empty: inline "Gross
@@ -230,7 +231,8 @@ class UnregisteredPurchasePage extends StockInwardBasePage {
     const resp = this.page.waitForResponse((r) => isSave(r.url(), r.request().method()), { timeout: 120_000 });
     resp.catch(() => {});
     const toast = this.watchSaveToast(130_000);
-    await this.page.getByRole('button', { name: /^Save$/ }).locator('visible=true').last().click({ timeout: T(15_000) });
+    // the button's accessible name carries an icon glyph since 27-11-2026 - match the text, not an anchored role name
+    await this.page.locator('button').filter({ hasText: /^\s*Save\s*$/ }).locator('visible=true').last().click({ timeout: T(15_000) });
     // a confirm (or an OTP-style) dialog may sit between Save and the request
     for (let i = 0; i < 6; i++) {
       await this.page.waitForTimeout(500);

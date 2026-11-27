@@ -43,7 +43,7 @@
     "test:bullion-rate-fix": "playwright test tests/e2e/bullion-rate-fix-workflow.noauth.spec.js --project=no-auth",
     "test:b2b-vendor-rate-fix": "playwright test tests/e2e/b2b-vendor-rate-fix-workflow.noauth.spec.js --project=no-auth",
     "test:accounts-payable-cheque": "playwright test tests/retail/accounts-payable-cheque-workflow.noauth.spec.js --project=no-auth",
-    "test:unregistered-purchase": "playwright test tests/e2e/unregistered-purchase-workflow.noauth.spec.js --project=no-auth",
+    "test:unregistered-purchase": "playwright test tests/retail/unregistered-purchase-workflow.noauth.spec.js --project=no-auth",
     "test:tag-transfer":"playwright test tests/e2e/tag-relay-1-ho-ho-workflow.noauth.spec.js --project=no-auth --headed && playwright test tests/e2e/tag-relay-2-ho-branch-workflow.noauth.spec.js --project=no-auth --headed && playwright test tests/e2e/tag-relay-3-branch-branch-workflow.noauth.spec.js --project=no-auth --headed && playwright test tests/e2e/tag-relay-4-branch-ho-workflow.noauth.spec.js --project=no-auth --headed"
   },
   "devDependencies": {

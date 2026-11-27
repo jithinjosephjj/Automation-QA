@@ -23,7 +23,8 @@ const state = makeState('e2e-unregistered-purchase-state.json');
  *              number -> Customer / Member, Business Type Retail, Sales Executive
  *              Chandu, Jewellery Item Type Metal; item: Customer Purchase Mode
  *              "Customer Metal", Customer Purchase Type "OG" (Gold / 22 Karat -
- *              resolves the day's metal rate into Rate), Sub Category, 1 pc,
+ *              resolves the day's metal rate into Rate), Category Ring (pre-filled),
+ *              Model Tendulkar (the former Sub Category select), 1 pc,
  *              10 g, purity 91.6 -> Add Item -> Payment (first cash mode, the
  *              whole payable) -> Save (CreateUnregisterPurchase); the list then
  *              shows Receipt Number / Customer Name / Mobile Number
@@ -48,7 +49,7 @@ const DATA = {
     businessType: 'Retail',
     salesExecutive: 'Chandu', // Kakkanad sales executive (QA lead 27-10-2026)
     jewelleryItemType: 'Metal',
-    item: { purchaseMode: 'Customer Metal', purchaseType: 'OG', subCategory: 'Gold Locket', pieces: 1, grossWeight: 10, purity: 91.6 },
+    item: { purchaseMode: 'Customer Metal', purchaseType: 'OG', subCategory: process.env.URP_MODEL || 'Tendulkar', pieces: 1, grossWeight: 10, purity: 91.6 }, // subCategory = the "Model" select (productSubCategoryID, captioned Model since 27-11-2026; Ring offers Dhoni / Tendulkar - user: model Tendulkar)
     payment: { mode: 'Cash' }, // the first cash mode offered ("Cash Test Mode" at Kakkanad), the whole payable
   },
 };
