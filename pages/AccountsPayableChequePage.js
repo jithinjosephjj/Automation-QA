@@ -595,13 +595,21 @@ class AccountsPayableChequePage extends StockInwardBasePage {
    * grid (Request No, Cheque No, Bank, Amount) -> tick -> "Issue Cheque".
    * "Only cheques received at this branch are listed." Returns { deliveryNo, body, row }.
    */
-  async deliverCheque({ payeeType = 'Vendor', payee, sourceDocument, requestNo, chequeNumber }) {
+  /**
+   * Cheque Delivery "+" filled up to the "Ready for Delivery" grid (Payee
+   * Type, Vendor, Source Document) - the cheques RECEIVED at this branch and
+   * not yet handed over. Returns the grid rows; [] when nothing is ready.
+   * Not date-filtered, so it also verifies a Cheque Accept whose list row the
+   * date-barred Cheque Accept tab hides (27-11-2026: that list shows nothing
+   * once the transfer is accepted).
+   */
+  async readyChequesForDelivery({ payeeType = 'Vendor', payee, sourceDocument }) {
     await this.openBankManagementTab('Cheque Delivery');
     await this.openAddForm('payeeTypeKey');
     try {
       await this.pick('payeeTypeKey', payeeType);
     } catch (e) {
-      if (/No items found|never appeared/i.test(String(e))) throw new Error(`${this.tabName}: Cheque Delivery has no ${payeeType} cheque ready at this branch (${String(e).split('\n')[0].slice(0, 160)})`);
+      if (/No items found|never appeared/i.test(String(e))) { console.log(`${this.tabName}: Cheque Delivery has no ${payeeType} cheque ready at this branch (${String(e).split('\n')[0].slice(0, 160)})`); return []; }
       throw e;
     }
     await this.waitForIdle();
@@ -615,6 +623,12 @@ class AccountsPayableChequePage extends StockInwardBasePage {
     }
     const rows = await this.visibleRows(/No Data found|No cheques|Nothing ready/i);
     console.log(`${this.tabName}: ready for delivery ${JSON.stringify(rows.slice(0, 4))}`);
+    return rows;
+  }
+
+  async deliverCheque({ payeeType = 'Vendor', payee, sourceDocument, requestNo, chequeNumber }) {
+    const rows = await this.readyChequesForDelivery({ payeeType, payee, sourceDocument });
+    if (!rows.length) throw new Error(`${this.tabName}: Cheque Delivery has no ${payeeType} cheque ready for ${payee} / ${sourceDocument} at this branch`);
     const key = [requestNo, chequeNumber, sourceDocument].find((k) => k && rows.some((r) => r.includes(k)));
     if (!key) throw new Error(`${this.tabName}: none of ${requestNo} / cheque ${chequeNumber} / ${sourceDocument} is ready for delivery - rows ${JSON.stringify(rows.slice(0, 6))}`);
     await this.tickRowIfOffered(key);

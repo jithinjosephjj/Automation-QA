@@ -212,12 +212,19 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
     state.writeState({ acceptNo, acceptedRow: row });
     console.log(`Cheque accepted at ${HEAD_OFFICE}: ${acceptNo || '(no number in the save body)'} - ${transferNo} / ${requestNo} / cheque ${preparedChequeNumber}`);
 
-    // the Cheque Accept list filters by sentOn (the sender's business date) - listRow widens the date bar when needed
+    // The Cheque Accept list filters by sentOn (the sender's business date) and,
+    // since 27-11-2026, shows nothing once the transfer is accepted - so the
+    // proof of the accept is the cheque being READY FOR DELIVERY at this branch
+    // (the Cheque Delivery form's grid, not date-filtered). The list row is
+    // reported when it is there.
     await ap.openBankManagementTab('Cheque Accept');
-    const listed = await ap.listRow([transferNo]);
-    console.log(`listed: ${listed.slice(0, 220)}`);
-    expect(listed, `${transferNo} listed on Cheque Accept`).toContain(requestNo);
-    expect(listed, `${transferNo} no longer pending`).not.toMatch(/Pending For Accept/i);
+    const listed = await ap.listRow([transferNo], 20_000);
+    console.log(`Cheque Accept list: ${listed ? listed.slice(0, 220) : '(no row for the accepted transfer)'}`);
+    if (listed) expect(listed, `${transferNo} no longer pending`).not.toMatch(/Pending For Accept/i);
+    const { payableNo, vendor } = state.readState();
+    const ready = await ap.readyChequesForDelivery({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: payableNo });
+    const mine = ready.find((r) => r.includes(requestNo) || r.includes(preparedChequeNumber));
+    expect(mine, `cheque ${preparedChequeNumber} (${requestNo}) ready for delivery at ${HEAD_OFFICE} after the accept - rows ${JSON.stringify(ready.slice(0, 4))}`).toBeTruthy();
   });
 
   test(`TC-APC-06 ${HEAD_OFFICE}: deliver the cheque to the vendor (Bank Management > Cheque Delivery)`, async ({ loginPage, accountsPayableCheque: ap }) => {
