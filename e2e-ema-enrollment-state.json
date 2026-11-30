@@ -1,21 +1,3 @@
 {
-  "startedAt": "2026-11-26T17:36:51.112Z",
-  "memberNo": "WB010KKD",
-  "plan": "2LAKH PLAN",
-  "groupAmount": 100000,
-  "mobile": "1234567890",
-  "customer": "Anu aa11",
-  "enrollmentPaid": 98000,
-  "installments": 12,
-  "collectionReceiptNo": "EE103",
-  "updatedAt": "2026-11-26T17:41:30.466Z",
-  "collectionPaid": 100000,
-  "installmentNo": 2,
-  "inwardVoucherNo": "1128",
-  "lotNo": "NN270",
-  "tagNo": "2026-07-0400030",
-  "estimationNo": "EST-1093",
-  "emaAmount": 200000,
-  "estimationAmount": 918049.3,
-  "closureType": "Weight Based"
+  "startedAt": "2026-11-30T10:00:26.784Z"
 }
