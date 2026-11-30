@@ -215,7 +215,37 @@ class BarcodeGenerationPage extends StockInwardBasePage {
         console.log(`barcode: alert "${r.refused}" after Submit, but the save request fired - waiting for its response`);
         r = await resp;
       } else {
-        throw new Error(`Barcode Submit refused by the app: "${r.refused}" (lot ${lotNo}, ${lotPcs ?? '?'} pcs / ${lotWeight ?? '?'} g)`);
+        // 30-11-2026: qa now refuses a tag lighter than the lot's share for its
+        // pieces - "Lot NN296-1: Gross Weight 10.000 g is less than the minimum
+        // 60.000 g" (a 1-pc 60 g lot must be tagged whole). Take the minimum the
+        // app names (never above the lot weight) and submit once more.
+        const min = r.refused.match(/less than the minimum\s*([\d.]+)\s*g/i);
+        if (min) {
+          const want = lotWeight !== null ? Math.min(Number(min[1]), lotWeight) : Number(min[1]);
+          console.log(`barcode: the app wants at least ${min[1]} g on this tag (lot ${lotNo}: ${lotPcs ?? '?'} pcs / ${lotWeight ?? '?'} g) - Gross Weight ${grossWeight ?? '-'} -> ${want}, resubmitting`);
+          grossWeight = want;
+          const stoneGross = this.inputByLabel('Stone Gross Weight With Tare');
+          if (await stoneGross.isVisible({ timeout: 1_000 }).catch(() => false) && await stoneGross.isEnabled().catch(() => false)) await this.fillByLabel('Stone Gross Weight With Tare', want);
+          else await this.fillByLabel('Gross Weight', want);
+          await this.settle(1_500);
+          const resp2 = this.page.waitForResponse(isSave, { timeout: 120_000 }).catch(() => null);
+          toast = this.watchSaveToast(130_000);
+          const before2 = new Set(await alertTexts());
+          const refusal2 = async (ms) => {
+            const until = Date.now() + ms;
+            while (Date.now() < until) {
+              const fresh = (await alertTexts()).find((t) => !before2.has(t));
+              if (fresh) return fresh;
+              await this.page.waitForTimeout(250);
+            }
+            return '';
+          };
+          await this.submitBtn.click();
+          r = await Promise.race([resp2, refusal2(T(8_000)).then((t) => (t ? { refused: t } : resp2))]);
+          if (r && r.refused) throw new Error(`Barcode Submit refused again by the app after the gross weight was raised to ${want} g: "${r.refused}" (lot ${lotNo}, ${lotPcs ?? '?'} pcs / ${lotWeight ?? '?'} g)`);
+        } else {
+          throw new Error(`Barcode Submit refused by the app: "${r.refused}" (lot ${lotNo}, ${lotPcs ?? '?'} pcs / ${lotWeight ?? '?'} g)`);
+        }
       }
     }
     req.catch(() => {});
