@@ -6,23 +6,38 @@ const state = makeState('e2e-ema-deposit-closing-state.json');
 
 /**
  * E2E WORKFLOW — LAYAWAY / EMA PLANS: EMA ENROLLMENT ON THE CUSTOMER DEPOSIT
- * PLAN -> ADP CLOSING -> ADP PAYMENT, all at Kakkanad (admin). Requested
- * 30-11-2026 ("ema enrolment with customer deposit plan - only one available
- * - and do adp closing and adp payment"); screens probed live the same day
- * (tests/probe/ema-cdp-closing-probe).
+ * PLAN -> EMA REPORT CHECK -> ADP CLOSING -> ADP PAYMENT -> EMA REPORT CHECK,
+ * all at Kakkanad (admin). Requested 30-11-2026 ("ema enrolment with customer
+ * deposit plan - only one available - and do adp closing and adp payment";
+ * "after save record, verify ema report in Intelligence Insights > Standard >
+ * EMA Report"); screens probed live the same day (tests/probe/ema-cdp-closing-
+ * probe, tests/probe/ema-report-probe).
  *
- *   TC-EDC-01  Enrollment & Collections > EMA Enrollment "+": Mobile Number,
- *              Customer / Member, Plan Type "Customer Deposit Plan", EMA Plan
- *              "Deposit Plan Test" (the only deposit plan on qa: Duration 1
- *              installment, maturity +10 days), Salesman Chandu; Make Payment ->
- *              Cash (the deposit amount) -> Submit; member number from the save
- *   TC-EDC-02  Closing & Payments > ADP Closing "+" (Multiple Member Closing):
+ *   TC-EDC-01  Intelligence Insights > Reports > Standard > EMA Report: View with
+ *              the default filters (all units, the business date) - the tiles
+ *              BEFORE the enrollment (Members in Scope, Opening Fund, New
+ *              Enrollments, Installment Collection, Maturity Adjustment, Fund
+ *              Outstanding); then Enrollment & Collections > EMA Enrollment "+":
+ *              Mobile Number, Customer / Member, Plan Type "Customer Deposit Plan",
+ *              EMA Plan "Deposit Plan Test" (the only deposit plan on qa: Duration
+ *              1 installment), Amount = the deposit, Salesman Chandu; Make Payment
+ *              -> Cash -> Submit; member number from the save
+ *   TC-EDC-02  EMA Report again: New Enrollments +1 member / +deposit, Members in
+ *              Scope +1, Fund Outstanding +deposit, and the New Enrollments tile
+ *              shows the new count and amount
+ *   TC-EDC-03  Closing & Payments > ADP Closing "+" (Multiple Member Closing):
  *              Business Unit Type Same Business Unit, Sub Type Closing, Member
- *              Number = the new member -> Add -> Members in this Closing ->
- *              Submit (Closing ID; the list reads Approved)
- *   TC-EDC-03  Closing & Payments > ADPPayment "+": Closing ID = the closing ->
+ *              Number = the new member -> Add -> Members in this Closing -> Submit
+ *              -> Confirmation Ok (Closing ID; the list reads Approved)
+ *   TC-EDC-04  Closing & Payments > ADPPayment "+": Closing ID = the closing ->
  *              Load Member -> Payment Modes -> Cash for the payable -> Save &
- *              Disburse (the list shows the closing with the member, Approved)
+ *              Disburse -> Disburse Confirmation (the list shows the closing with
+ *              the member, Approved)
+ *   TC-EDC-05  EMA Report after the payout: the report's own arithmetic holds
+ *              (Fund Outstanding = Opening + New Enrollments + Collection -
+ *              Adjustment) and the deltas against the pre-enrollment reading are
+ *              logged (whether the payout counts as a Maturity Adjustment is the
+ *              app's rule - reported, not asserted)
  *
  * Numbers chain through e2e-ema-deposit-closing-state.json.
  * MUST run headed - see README (Device Radar gate + Local Network Access).
@@ -44,12 +59,19 @@ const DATA = {
   payment: { mode: 'Cash' },
 };
 
-test.describe('EMA Enrollment (Customer Deposit Plan) - ADP Closing - ADP Payment - Workflow', () => {
-  test('TC-EDC-01 Kakkanad: EMA enrollment on the Customer Deposit Plan (cash deposit) - Submit', async ({ loginPage, emaEnrollment }) => {
+const money = (n) => Number(n).toFixed(2);
+
+test.describe('EMA Enrollment (Customer Deposit Plan) - EMA Report - ADP Closing - ADP Payment - Workflow', () => {
+  test('TC-EDC-01 Kakkanad: EMA report before, then EMA enrollment on the Customer Deposit Plan (cash deposit) - Submit', async ({ loginPage, emaEnrollment, emaReport }) => {
     test.setTimeout(600_000);
     state.reset();
     const d = DATA.enrollment;
     await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    // the report BEFORE the record is saved - the baseline for TC-EDC-02
+    const before = await emaReport.read();
+    expect(before.dateRange, 'report date bar').toMatch(/\d{2}-\d{2}-\d{4} - \d{2}-\d{2}-\d{4}/);
+    state.writeState({ reportBefore: before });
 
     await emaEnrollment.open();
     await emaEnrollment.openTab('Enrollment');
@@ -70,7 +92,7 @@ test.describe('EMA Enrollment (Customer Deposit Plan) - ADP Closing - ADP Paymen
       await emaEnrollment.openTab('Enrollment');
       const row = emaEnrollment.gridRows.filter({ hasText: d.mobile }).filter({ hasText: d.customer.name }).first();
       await expect(row, 'enrollment row in the list').toBeVisible({ timeout: 60_000 });
-      memberNo = (((await row.innerText()) || '').match(/\b[A-Z]{2,3}\d{3,}[A-Z]{0,3}\b/) || [''])[0];
+      memberNo = (((await row.innerText()) || '').match(/\b[A-Za-z]{1,3}\d{3,}[A-Z]{0,3}\b/) || [''])[0];
     }
     expect(memberNo, 'enrollment member number').toBeTruthy();
     state.writeState({ memberNo, plan: d.plan, deposit: paid, mobile: d.mobile, customer: `${d.customer.name} ${d.customer.code}` });
@@ -78,7 +100,28 @@ test.describe('EMA Enrollment (Customer Deposit Plan) - ADP Closing - ADP Paymen
     await emaEnrollment.verifyRowInList(memberNo, { which: 'Enrollment' });
   });
 
-  test('TC-EDC-02 Kakkanad: ADP closing of the deposit member (Closing & Payments > ADP Closing)', async ({ loginPage, emaEnrollment }) => {
+  test('TC-EDC-02 Kakkanad: EMA report shows the new enrollment (Intelligence Insights > Standard > EMA Report)', async ({ loginPage, emaReport }) => {
+    test.setTimeout(600_000);
+    const { memberNo, deposit, reportBefore: before } = state.readState();
+    expect(memberNo && before, 'run TC-EDC-01 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    const after = await emaReport.read();
+    state.writeState({ reportAfterEnrollment: after });
+    console.log(`EMA report delta after enrolling ${memberNo}: new enrollments ${before.newEnrollmentsCount} -> ${after.newEnrollmentsCount} (${money(before.newEnrollmentsAmount)} -> ${money(after.newEnrollmentsAmount)}), members ${before.membersInScope} -> ${after.membersInScope}, fund outstanding ${money(before.fundOutstanding)} -> ${money(after.fundOutstanding)}`);
+    expect(after.dateRange, 'the report covers the same date range as the baseline').toBe(before.dateRange);
+    expect(after.newEnrollmentsCount, 'New Enrollments count +1').toBe(before.newEnrollmentsCount + 1);
+    expect(after.newEnrollmentsAmount, 'New Enrollments amount + deposit').toBeCloseTo(before.newEnrollmentsAmount + deposit, 1);
+    expect(after.membersInScope, 'Members in Scope +1').toBe(before.membersInScope + 1);
+    expect(after.fundOutstanding, 'Fund Outstanding + deposit').toBeCloseTo(before.fundOutstanding + deposit, 1);
+    // the tile on screen says the same
+    expect(after.tiles.newEnrollments, 'New Enrollments tile').toContain(`${after.newEnrollmentsCount} enrollment`);
+    expect(after.tiles.newEnrollments.replace(/,/g, ''), 'New Enrollments tile amount').toContain(money(after.newEnrollmentsAmount));
+    // the report's own arithmetic
+    expect(after.fundOutstanding, 'Fund Outstanding = Opening + New + Collection - Adjustment').toBeCloseTo(after.openingFund + after.newEnrollmentsAmount + after.installmentCollectionAmount - after.maturityAdjustmentAmount, 1);
+  });
+
+  test('TC-EDC-03 Kakkanad: ADP closing of the deposit member (Closing & Payments > ADP Closing)', async ({ loginPage, emaEnrollment }) => {
     test.setTimeout(600_000);
     const { memberNo } = state.readState();
     expect(memberNo, 'run TC-EDC-01 first').toBeTruthy();
@@ -95,10 +138,10 @@ test.describe('EMA Enrollment (Customer Deposit Plan) - ADP Closing - ADP Paymen
     expect(listed, `closing ${closingId} listed`).toBeTruthy();
   });
 
-  test('TC-EDC-03 Kakkanad: ADP payment of the closing (Closing & Payments > ADPPayment, cash)', async ({ loginPage, emaEnrollment }) => {
+  test('TC-EDC-04 Kakkanad: ADP payment of the closing (Closing & Payments > ADPPayment, cash)', async ({ loginPage, emaEnrollment }) => {
     test.setTimeout(600_000);
     const { closingId, memberNo } = state.readState();
-    expect(closingId, 'run TC-EDC-02 first').toBeTruthy();
+    expect(closingId, 'run TC-EDC-03 first').toBeTruthy();
     await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
 
     const { paymentNo, body, payable, paid } = await emaEnrollment.adpPayment({ closingId, ...DATA.payment });
@@ -109,5 +152,18 @@ test.describe('EMA Enrollment (Customer Deposit Plan) - ADP Closing - ADP Paymen
     const listed = await emaEnrollment.paymentRow(String(closingId));
     console.log(`listed: ${listed.slice(0, 250)}`);
     expect(listed, `payment of closing ${closingId} listed`).toContain(String(closingId));
+  });
+
+  test('TC-EDC-05 Kakkanad: EMA report after the closing and payout', async ({ loginPage, emaReport }) => {
+    test.setTimeout(600_000);
+    const { memberNo, deposit, paymentNo, reportBefore: before, reportAfterEnrollment: mid } = state.readState();
+    expect(paymentNo !== undefined && before && mid, 'run TC-EDC-04 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    const after = await emaReport.read();
+    state.writeState({ reportAfterPayout: after });
+    console.log(`EMA report after the payout of ${memberNo}: adjustment ${mid.maturityAdjustmentCount} -> ${after.maturityAdjustmentCount} (${money(mid.maturityAdjustmentAmount)} -> ${money(after.maturityAdjustmentAmount)}), fund outstanding ${money(mid.fundOutstanding)} -> ${money(after.fundOutstanding)}, members ${mid.membersInScope} -> ${after.membersInScope} (${after.tiles.membersInScope}); vs before enrollment: outstanding ${money(before.fundOutstanding)} -> ${money(after.fundOutstanding)} (deposit ${deposit})`);
+    expect(after.newEnrollmentsCount, 'the enrollment still counts').toBe(mid.newEnrollmentsCount);
+    expect(after.fundOutstanding, 'Fund Outstanding = Opening + New + Collection - Adjustment').toBeCloseTo(after.openingFund + after.newEnrollmentsAmount + after.installmentCollectionAmount - after.maturityAdjustmentAmount, 1);
   });
 });
