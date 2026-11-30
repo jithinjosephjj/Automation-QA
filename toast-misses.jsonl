@@ -333,3 +333,5 @@
 {"when":"2026-11-27T12:06:32.035Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
 {"when":"2026-11-27T12:10:06.321Z","action":"barcode tag generation","url":"https://qa.sioniq.com/inv/view-barcode-generation"}
 {"when":"2026-11-27T12:48:15.402Z","action":"barcode tag generation","url":"https://qa.sioniq.com/inv/view-barcode-generation"}
+{"when":"2026-11-27T12:50:36.854Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-11-30T07:11:42.170Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
