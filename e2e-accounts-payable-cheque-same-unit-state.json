@@ -1,16 +1,3 @@
 {
-  "startedAt": "2026-12-01T06:02:43.108Z",
-  "vendor": "RAJA",
-  "amount": 1000,
-  "chequeNumber": "982915",
-  "payableNo": "TTT63RE-",
-  "updatedAt": "2026-12-01T06:14:20.746Z",
-  "requestNo": "RE-RR62",
-  "prepareAt": "Kakkanad",
-  "requestStage": "Requested",
-  "preparedChequeNumber": "000088",
-  "bankAccount": "BOB",
-  "prepareStage": "Prepared",
-  "deliveryNo": "RE-DD24",
-  "deliveredRow": "1 RE-DD24 08/07/2026 RE-RR62 RAJA AccountsPayable TTT63RE- 1000.00 000088 RAJA Delivered Kakkanad Approved admin"
+  "startedAt": "2026-12-01T09:40:24.401Z"
 }

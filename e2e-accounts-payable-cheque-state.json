@@ -1,3 +1,19 @@
 {
-  "startedAt": "2026-12-01T06:04:26.031Z"
+  "startedAt": "2026-12-01T08:03:15.713Z",
+  "vendor": "RAJA",
+  "amount": 1000,
+  "chequeNumber": "207601",
+  "payableNo": "TTT72RE-",
+  "updatedAt": "2026-12-01T08:07:55.152Z",
+  "requestNo": "RE-RR70",
+  "prepareAt": "Cochin",
+  "requestStage": "Requested",
+  "preparedChequeNumber": "000097",
+  "bankAccount": "BOB",
+  "prepareStage": "Prepared",
+  "transferNo": "RE-TT33",
+  "acceptNo": "RE-AA19",
+  "acceptedRow": "RE-TT33 09 Jul 2026 RE-RR70 Kakkanad RAJA Vendor 000097 Bank Of Baroda (•• h123) 09 Jul 2026 1000.00 Transfer RE-TT33",
+  "deliveryNo": "RE-DD29",
+  "deliveredRow": "1 RE-RR70 RAJA AccountsPayable TTT72RE- 000097 Bank Of Baroda 09/07/2026 1000.00"
 }
