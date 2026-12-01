@@ -356,3 +356,4 @@
 {"when":"2026-12-01T09:20:09.034Z","action":"retail invoice","url":"https://qa.sioniq.com/pos/view-sales-invoice"}
 {"when":"2026-12-01T10:11:59.860Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
 {"when":"2026-12-01T10:17:05.470Z","action":"estimation","url":"https://qa.sioniq.com/pos/app-order-estimation-setup"}
+{"when":"2026-12-01T11:18:24.843Z","action":"retail invoice","url":"https://qa.sioniq.com/pos/view-sales-invoice"}
