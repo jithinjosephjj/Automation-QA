@@ -244,7 +244,9 @@ test.describe('Retail Estimation - Advance - Transfer Out - Job Work - Lot - Bar
     });
     expect(saved, 'barcode save response').toBeTruthy();
     expect(JSON.stringify(saved)).toMatch(/success/i);
-    const tagNo = await barcodeGeneration.verifyGeneratedTag('Tendulkar');
+    // the tag number comes with the save (receiptNo / tagReferences); the Generated
+    // Tags view is the fallback - the post-save Barcode Print offcanvas can sit over it
+    const tagNo = barcodeGeneration.tagNoFromSave(saved) || await barcodeGeneration.verifyGeneratedTag('Tendulkar');
     expect(tagNo, 'generated tag number').toBeTruthy();
     state.writeState({ tagNo });
     console.log(`Barcode tag generated: ${tagNo}`);

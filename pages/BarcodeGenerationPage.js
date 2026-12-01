@@ -599,8 +599,12 @@ class BarcodeGenerationPage extends StockInwardBasePage {
       .or(this.page.getByRole('tab', { name: 'Generated Tags' }))
       .or(this.page.getByText(/^\s*Generated Tags\s*$/))
       .locator('visible=true').first();
-    await this.closeVisibleDialog(); // a lingering post-save print dialog would swallow the click
-    await view.click();
+    // a lingering post-save Barcode Print offcanvas disables the tab behind it
+    // (01-12-2026, TC-RET-08: "element is not enabled" for 15 s) - give it the
+    // post-save wait + Escape fallback, then a click that outlasts the spinner
+    await this.closePostSaveDialog(3_000);
+    await this.dismissIfStillOpen();
+    await view.click({ timeout: T(60_000) });
     await this.waitForIdle();
     for (let i = 0; i < 5; i++) {
       await this.settle(2_500);

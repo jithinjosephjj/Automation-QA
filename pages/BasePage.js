@@ -148,7 +148,30 @@ class BasePage {
     const close = this.page.locator('.btn-close').locator('visible=true').last();
     if (!(await close.isVisible().catch(() => false))) return false;
     await close.click({ timeout }).catch(() => {});
+    await this.dismissIfStillOpen();
     return true;
+  }
+
+  /**
+   * After a close click: when a modal / offcanvas is still showing (the
+   * click landed behind the spinner overlay - Barcode Print offcanvas,
+   * TC-RET-08 01-12-2026), press Escape and try a visible "Close" button,
+   * then wait for it to go. Returns whether anything is still open.
+   */
+  async dismissIfStillOpen(timeout = 5_000) {
+    const open = this.page.locator('ngb-modal-window, .modal.show, .offcanvas.show, .offcanvas.showing').locator('visible=true').first();
+    if (!(await open.isVisible().catch(() => false))) return false;
+    await this.page.keyboard.press('Escape').catch(() => {});
+    await open.waitFor({ state: 'hidden', timeout: 2_000 }).catch(() => {});
+    if (await open.isVisible().catch(() => false)) {
+      const btn = open.locator('button').filter({ hasText: /^\s*(Close|Cancel)\s*$/i }).locator('visible=true').last();
+      if (await btn.isVisible().catch(() => false)) await btn.click({ timeout }).catch(() => {});
+      else await open.locator('.btn-close').locator('visible=true').last().click({ timeout, force: true }).catch(() => {});
+      await open.waitFor({ state: 'hidden', timeout }).catch(() => {});
+    }
+    const still = await open.isVisible().catch(() => false);
+    if (still) console.log(`dialog: still open after close + Escape - "${((await open.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim().slice(0, 80)}"`);
+    return still;
   }
 
   /**
@@ -164,9 +187,13 @@ class BasePage {
     const deadline = Date.now() + wait;
     while (Date.now() < deadline) {
       if (await close.isVisible().catch(() => false)) {
-        await close.click({ timeout: 3_000 }).catch(() => {});
-        await this.page.locator('ngb-modal-window, .modal.show').locator('visible=true').first()
+        // 15 s, not 3: the click waits out the spinner overlay first (01-12-2026,
+        // TC-RET-08 - a 3 s click failed behind the overlay and the Barcode Print
+        // offcanvas stayed over the Generated Tags tab)
+        await close.click({ timeout: T(15_000) }).catch(() => {});
+        await this.page.locator('ngb-modal-window, .modal.show, .offcanvas.show').locator('visible=true').first()
           .waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {});
+        await this.dismissIfStillOpen();
         return true;
       }
       await this.page.waitForTimeout(250);
