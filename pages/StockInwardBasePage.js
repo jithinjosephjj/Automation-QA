@@ -1190,12 +1190,59 @@ class StockInwardBasePage extends BasePage {
     if (!r.ok()) {
       const text = (await r.text().catch(() => '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
       const path = r.url().replace(/^https?:\/\/[^/]+/, '');
-      throw new Error(`${this.tabName} submit: POST ${path} answered ${r.status()}${text ? ` - ${text}` : ''}`);
+      const err = new Error(`${this.tabName} submit: POST ${path} answered ${r.status()}${text ? ` - ${text}` : ''}`);
+      if (r.status() < 500) throw err;
+      // qa's gateway gives up after ~30 s while the backend still completes the
+      // save (CreateUser 11-11, CreateProductionConcept 20-11, CreateStockInwardStone
+      // 01-12-2026 at 15:49: 504 after 37 s): never resubmit - look OUR inward up
+      // in the list instead and carry on with its receipt number.
+      const recovered = await this.recoverFromListAfter5xx(err);
+      if (recovered) return recovered;
+      throw err;
     }
     await this.reportSaveToast(`${this.tabName} submit`, toast);
     const body = await r.json().catch(() => null);
     this.lastSaveBody = body; // voucherNumber() falls back to it when no Print dialog opens
     return body;
+  }
+
+  /**
+   * After a 5xx on the save: the summary panel still shows what was submitted
+   * (vendor, gross weight), so re-open this tab's list and take its newest row
+   * when it was created minutes ago by this login for that vendor and weight.
+   * Returns a save-shaped body { data: { receiptNo } } (voucherNumber() reads
+   * it) or null when the newest row is not ours. The list rows carry no
+   * invoice number (GetAllStockInward<Tab>WithPagination: receiptNo, vendorName,
+   * grossWeight, noofPcs, createdUser, createdDate), hence the vendor + weight
+   * + age match.
+   */
+  async recoverFromListAfter5xx(err) {
+    const summary = await this.summaryText().catch(() => '');
+    const vendor = (summary.match(/Vendor Name\s*:\s*([^:]+?)\s+(?:Grams|Gross|Stone|Net|Pcs|Amount|$)/i) || [])[1] || '';
+    const gross = Number((summary.match(/Gross Weight\s*:\s*([\d.,]+)/i) || [])[1]?.replace(/,/g, '') || NaN);
+    console.log(`${this.tabName} submit: ${String(err.message).slice(0, 120)} - looking the inward up in the list (vendor "${vendor}", gross ${isNaN(gross) ? '?' : gross})`);
+    const listed = this.page.waitForResponse((x) => new RegExp(`GetAllStockInward${this.tabName}WithPagination`, 'i').test(x.url()) && x.request().method() === 'POST', { timeout: T(90_000) }).catch(() => null);
+    await this.open();
+    await this.selectTab();
+    const r = await listed;
+    const body = r ? await r.json().catch(() => null) : null;
+    const rows = (body && body.data) || [];
+    const top = rows[0];
+    if (!top) { console.log(`${this.tabName} submit: the list has no rows for this business date - not recovered`); return null; }
+    const ageMin = top.createdDate ? Math.abs(Date.now() - new Date(top.createdDate).getTime()) / 60_000 : Infinity;
+    const vendorOk = !vendor || !top.vendorName || top.vendorName.trim().toLowerCase() === vendor.trim().toLowerCase();
+    // Metal rows carry grossWeight, Stone rows stoneGrossWeight (S216 probe 01-12-2026)
+    const topGross = top.grossWeight ?? top.stoneGrossWeight;
+    const grossOk = isNaN(gross) || topGross === undefined || topGross === null || Math.abs(Number(topGross) - gross) < 0.01;
+    const ours = ageMin < 20 && vendorOk && grossOk;
+    if (!ours) {
+      console.log(`${this.tabName} submit: newest listed inward ${top.receiptNo} (${top.vendorName}, ${topGross} g, created ${top.createdDate}, ${ageMin.toFixed(1)} min ago) is not ours - not recovered`);
+      return null;
+    }
+    console.log(`${this.tabName} submit: recovered ${top.receiptNo} from the list (${top.vendorName}, ${topGross} g, created ${top.createdDate}, ${ageMin.toFixed(1)} min ago) after the ${String(err.message).match(/answered (\d+)/)?.[1] || '5xx'}`);
+    const saveShaped = { code: 1001, message: `recovered from the list after a gateway error: ${top.receiptNo}`, data: { receiptNo: String(top.receiptNo) } };
+    this.lastSaveBody = saveShaped;
+    return saveShaped;
   }
 
   /** The RC / voucher number shown on the post-submit Print dialog (e.g. M137). */
