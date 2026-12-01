@@ -508,9 +508,29 @@ class StockInwardBasePage extends BasePage {
    */
   async addAdditionalCharges({ chargeType, chargeName, amount, index = 0 } = {}) {
     const tag = `${this.tabName} charges`;
-    await this.page.getByRole('button', { name: /Additional Charges/ }).locator('visible=true').nth(index).click({ timeout: 15_000 });
+    const btn = this.page.getByRole('button', { name: /Additional Charges/ }).locator('visible=true').nth(index);
     const dlg = this.page.locator('[role="dialog"], .modal, ngb-modal-window, .offcanvas').filter({ hasText: /Additional Charges/ }).locator('visible=true').last();
-    await dlg.waitFor({ state: 'visible', timeout: 15_000 });
+    // The dialog fills its Charge Type list from AdditionalChargesKey/
+    // GetAllAdditionalChargesKey and keeps its spinner up until that answers.
+    // 01-12-2026 16:29 (TC-RDI-03): the two sibling lookups answered in <1 s,
+    // that one never did, the spinner stayed, and a 15 s dialog wait expired
+    // behind the overlay handler. So: wait for the list with a real budget and,
+    // when it never comes, close the dialog and open it again once (re-fires
+    // the request) before giving up.
+    const listArmed = () => this.page.waitForResponse((r) => /GetAllAdditionalChargesKey/i.test(r.url()), { timeout: T(45_000) }).then(() => true).catch(() => false);
+    let list = listArmed();
+    await btn.click({ timeout: T(60_000) });
+    await dlg.waitFor({ state: 'visible', timeout: T(60_000) });
+    if (!(await list)) {
+      console.log(`${tag}: the Charge Type list (GetAllAdditionalChargesKey) did not answer within 45 s - closing the dialog and opening it again`);
+      await dlg.locator('button').filter({ hasText: /Close|Cancel/i }).last().click({ timeout: 5_000 }).catch(() => this.page.keyboard.press('Escape'));
+      await dlg.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {});
+      await this.settle(1_000);
+      list = listArmed();
+      await btn.click({ timeout: T(60_000) });
+      await dlg.waitFor({ state: 'visible', timeout: T(60_000) });
+      console.log(`${tag}: second open - the Charge Type list ${(await list) ? 'answered' : 'still did not answer; continuing with whatever the dialog shows'}`);
+    }
     await this.settle(1_500);
     const wanted = [chargeType, chargeName];
     const hosts = dlg.locator('ng-select').locator('visible=true');
