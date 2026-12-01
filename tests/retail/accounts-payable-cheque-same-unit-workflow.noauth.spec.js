@@ -78,7 +78,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Deliv
 
     const saved = await ap.submitAccountsPayable();
     expect(saved, 'accounts payable save response').toBeTruthy();
-    expect(JSON.stringify(saved)).toMatch(/success/i);
+    expect(JSON.stringify(saved)).toMatch(AccountsPayableChequePage.SAVED);
     const payableNo = AccountsPayableChequePage.docNoFrom(saved);
     state.writeState({ vendor: DATA.payable.vendor, amount: DATA.payable.amount, chequeNumber, payableNo });
     console.log(`Accounts payable saved: ${payableNo || '(no number in the save body)'} - ${DATA.payable.vendor} advance ${DATA.payable.amount} by cheque ${chequeNumber}`);
@@ -100,7 +100,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Deliv
       console.log(`Cheque request already exists for ${payableNo}: ${requestNo} (prepare at ${existing.prepareAt}, stage ${existing.stage}) - reused`);
     } else {
       const { requestNo: sent, body } = await ap.sendChequeRequest({ ...DATA.request, sourceDocument: payableNo });
-      expect(JSON.stringify(body)).toMatch(/success/i);
+      expect(JSON.stringify(body)).toMatch(AccountsPayableChequePage.SAVED);
       requestNo = sent;
       console.log(`Cheque request sent: ${requestNo} for ${payableNo} (${vendor}), prepare at ${DATA.request.prepareAt}`);
       await ap.openBankManagementTab('Cheque Request');
@@ -128,7 +128,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Deliv
       console.log(`Request ${requestNo} is already ${prepared.stage}: cheque ${prepared.chequeNumber} on ${prepared.bank} - reused`);
     } else {
       const fresh = await ap.prepareCheque({ ...DATA.prepare, businessUnit: UNIT, payeeType: 'Vendor', requestNo });
-      expect(JSON.stringify(fresh.body)).toMatch(/success/i);
+      expect(JSON.stringify(fresh.body)).toMatch(AccountsPayableChequePage.SAVED);
       console.log(`Cheque prepared: ${requestNo} -> cheque ${fresh.chequeNumber} on ${fresh.bankAccount} for ${vendor} (${AccountsPayableChequePage.docNoFrom(fresh.body) || 'no prepare number in the body'})`);
       await ap.openBankManagementTab('Cheque Prepare');
       prepared = await ap.preparedRowFor(requestNo);
@@ -147,13 +147,23 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Deliv
     expect(payableNo && requestNo && preparedChequeNumber, 'run TC-APK-03 first').toBeTruthy();
     await loginPage.ensureLoggedIn({ bu: UNIT });
 
-    const { deliveryNo, body, row } = await ap.deliverCheque({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: payableNo, requestNo, chequeNumber: preparedChequeNumber });
-    expect(JSON.stringify(body)).toMatch(/success/i);
-    expect(deliveryNo, 'cheque delivery number').toMatch(/^RE-/i);
-    state.writeState({ deliveryNo, deliveredRow: row });
-    console.log(`Cheque delivered: ${deliveryNo} - cheque ${preparedChequeNumber} (${requestNo} / ${payableNo}) to ${vendor || DATA.payable.vendor}`);
-
+    // already delivered (an earlier run died after the save)? reuse the list row
     await ap.openBankManagementTab('Cheque Delivery');
+    const done = await ap.deliveredRowFor(requestNo, preparedChequeNumber);
+    let deliveryNo;
+    if (done && done.deliveryNo) {
+      deliveryNo = done.deliveryNo;
+      console.log(`Cheque ${preparedChequeNumber} (${requestNo}) already delivered: ${deliveryNo} - reused`);
+      state.writeState({ deliveryNo, deliveredRow: done.row });
+    } else {
+      const fresh = await ap.deliverCheque({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: payableNo, requestNo, chequeNumber: preparedChequeNumber });
+      expect(JSON.stringify(fresh.body)).toMatch(AccountsPayableChequePage.SAVED);
+      deliveryNo = fresh.deliveryNo;
+      state.writeState({ deliveryNo, deliveredRow: fresh.row });
+      console.log(`Cheque delivered: ${deliveryNo} - cheque ${preparedChequeNumber} (${requestNo} / ${payableNo}) to ${vendor || DATA.payable.vendor}`);
+      await ap.openBankManagementTab('Cheque Delivery');
+    }
+    expect(deliveryNo, 'cheque delivery number').toMatch(/^RE-/i);
     const listed = await ap.listRow([deliveryNo]);
     console.log(`listed: ${listed.slice(0, 220)}`);
     expect(listed, `${deliveryNo} listed`).toContain(vendor || DATA.payable.vendor);

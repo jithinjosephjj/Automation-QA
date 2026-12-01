@@ -97,6 +97,27 @@ class AccountsPayableChequePage extends StockInwardBasePage {
     return body;
   }
 
+  /**
+   * A cheque-chain save body that means "saved": the message says success,
+   * or (since 01-12-2026, Cheque Delivery) code 1001 / header "Done" with a
+   * message such as "1 cheque issued to RAJA." - no "success" word at all.
+   */
+  static get SAVED() { return /success|"code":1001|"header":"Done"|\bissued\b/i; }
+
+  /**
+   * The Cheque Delivery list row of an already delivered cheque (request no
+   * and/or cheque number), so a rerun after a delivery that saved but whose
+   * step died reuses it instead of finding no cheque ready. Returns
+   * { deliveryNo, row } or null. Call on the Cheque Delivery tab.
+   */
+  async deliveredRowFor(requestNo, chequeNumber, timeout = 20_000) {
+    const parts = [requestNo, chequeNumber].filter(Boolean);
+    const row = await this.listRow(parts, timeout);
+    if (!row) return null;
+    const deliveryNo = (row.match(/\b(RE-D+\d+)\b/) || [])[1] || (row.match(/\b(RE-[A-Z0-9]+)\b/) || [])[1] || '';
+    return { deliveryNo, row };
+  }
+
   /** First document-number-like string in a save body (receiptNo / docNo / voucherNo / referenceNo / ...). */
   static docNoFrom(body) {
     let data = body && (body.data ?? body);
