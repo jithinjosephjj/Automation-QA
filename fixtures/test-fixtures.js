@@ -17,6 +17,7 @@ const { BarcodeGenerationPage } = require('../pages/BarcodeGenerationPage');
 const { SampleWorkflowPage } = require('../pages/SampleWorkflowPage');
 const { RepairWorkflowPage } = require('../pages/RepairWorkflowPage');
 const { RemodelWorkflowPage } = require('../pages/RemodelWorkflowPage');
+const { InhouseRemodelPage } = require('../pages/InhouseRemodelPage');
 const { HallmarkWorkflowPage } = require('../pages/HallmarkWorkflowPage');
 const { CertificationWorkflowPage } = require('../pages/CertificationWorkflowPage');
 const { StoneAssortedWorkflowPage } = require('../pages/StoneAssortedWorkflowPage');
@@ -189,6 +190,10 @@ const test = base.test.extend({
 
   remodelWorkflow: async ({ page }, use) => {
     await use(new RemodelWorkflowPage(page));
+  },
+
+  inhouseRemodel: async ({ page }, use) => {
+    await use(new InhouseRemodelPage(page));
   },
 
   hallmarkWorkflow: async ({ page }, use) => {
