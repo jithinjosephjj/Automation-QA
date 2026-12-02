@@ -10,7 +10,7 @@ const state = makeState('e2e-inhouse-remodel-state.json');
  * issue"): the employee twin of the vendor Remodel Issue chains (TC-RMD
  * Stock Source "Inward", TC-RMT "TagWise"). The screen is the first tab of
  * Inventory > Operations > Issue (tab "Bandini Issue", heading "Inhouse
- * Remodel Issue"); there is NO inhouse remodel receipt screen on qa.
+ * Remodel Issue"); the receipt is the fourth tab of the Receipt list (since 02-12-2026).
  *
  *   TC-IRM-01  Metal Inward A (Invoice / Stock / Direct, vendor RAJA; Tendulkar
  *              91.60, 1 pc, 10 g), "Process with Barcode or Lot?" = No
@@ -24,6 +24,11 @@ const state = makeState('e2e-inhouse-remodel-state.json');
  *   TC-IRM-06  Inhouse Remodel Issue TAG WISE: same header, Stock Source Type
  *              "TagWise" -> Scan Type Tag Number -> the tag scanned -> Add ->
  *              Dispatch Details when offered -> Submit
+ *   TC-IRM-07  Inhouse Remodel RECEIPT (fourth tab of Inventory > Operations >
+ *              Receipt, added 02-12-2026; Receipt Selection Type locked to
+ *              "Tag Wise" - the only mode implemented): Receipt From Employee,
+ *              Employee Noah, Inhouse Remodel Type, Entry Mode Add Weight, Scan
+ *              Type Tag Number -> the issued tag scanned -> Add -> Submit
  *
  * Numbers chain through e2e-inhouse-remodel-state.json.
  * MUST run headed - see README (Device Radar gate + Local Network Access).
@@ -61,6 +66,7 @@ const DATA = {
     employee: process.env.INHOUSE_REMODEL_EMPLOYEE || 'Noah', // the only employee the select offers on qa (02-12-2026)
     transactionType: 'Metal Inward',
     scanType: 'Tag Number',
+    receiptEntryMode: 'Add Weight', // Inhouse Remodel Receipt Entry Mode: Add Weight | Detail Entry
   },
 };
 
@@ -193,5 +199,25 @@ test.describe('Inhouse Remodel Issue - Inward and Tag Wise - Workflow', () => {
     console.log(`Inhouse remodel issued (tag wise): ${tagIssueNo} for tag ${tagNo}`);
     expect(inhouseRemodel.printPreviewError, 'print template preview').toBeFalsy();
     expect(await inhouseRemodel.verifyIssueInList(tagIssueNo), `issue ${tagIssueNo} listed on the Inhouse Remodel tab`).toBeTruthy();
+  });
+
+  test('TC-IRM-07 Kakkanad: inhouse remodel receipt, tag wise (scan the issued tag)', async ({ loginPage, inhouseRemodel }) => {
+    test.setTimeout(600_000);
+    const { tagNo, tagIssueNo } = state.readState();
+    expect(tagNo && tagIssueNo, 'run TC-IRM-06 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    const receiptNo = await inhouseRemodel.inhouseRemodelReceiptTagWise({
+      remodelType: DATA.remodel.type,
+      employee: DATA.remodel.employee,
+      tagNo,
+      scanType: DATA.remodel.scanType,
+      entryMode: DATA.remodel.receiptEntryMode,
+    });
+    expect(receiptNo, 'generated inhouse remodel receipt number').toBeTruthy();
+    state.writeState({ receiptNo });
+    console.log(`Inhouse remodel received (tag wise): ${receiptNo} for tag ${tagNo} / issue ${tagIssueNo}`);
+    expect(inhouseRemodel.printPreviewError, 'print template preview').toBeFalsy();
+    expect(await inhouseRemodel.verifyReceiptInList(receiptNo), `receipt ${receiptNo} listed on the Inhouse Remodel Receipt tab`).toBeTruthy();
   });
 });
