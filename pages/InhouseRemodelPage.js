@@ -274,7 +274,8 @@ class InhouseRemodelPage extends RemodelWorkflowPage {
   /** The receipt list row for a saved number. */
   async verifyReceiptInList(receiptNo) {
     await this.openTab('/inv/app-receipt-list', /Inhouse Remodel Receipt|Bandini Receipt/i);
-    const row = this.rowMatcher(receiptNo).first();
+    // the new series starts at "1" - a substring match would take the TOTALS row, so match the Receipt No CELL exactly
+    const row = this.page.getByRole('row').filter({ has: this.page.getByRole('cell', { name: String(receiptNo), exact: true }) }).filter({ hasNotText: /TOTALS/i }).first();
     const seen = await row.isVisible({ timeout: 20_000 }).catch(() => false);
     if (seen) console.log(`inhouse remodel receipt list row: "${((await row.innerText()) || '').replace(/\s+/g, ' ').trim().slice(0, 220)}"`);
     return seen;
