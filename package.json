@@ -22,7 +22,7 @@
     "test:retail-reserve": "playwright test tests/retail/retail-reserve-estimation-advance-workflow.noauth.spec.js --project=no-auth",
     "test:retail-bank": "playwright test tests/retail/retail-bank-invoice-workflow.noauth.spec.js --project=no-auth",
     "test:retail-upi": "playwright test tests/retail/retail-upi-invoice-workflow.noauth.spec.js --project=no-auth",
-    "test:inhouse-remodel": "playwright test tests/e2e/inhouse-remodel-issue-workflow.noauth.spec.js --project=no-auth",
+    "test:inhouse-remodel": "playwright test tests/e2e/inhouse-remodel-issue-receipt-workflow.noauth.spec.js --project=no-auth",
     "test:remodel-tagwise": "playwright test tests/e2e/metal-inward-remodel-tagwise-workflow.noauth.spec.js --project=no-auth",
     "test:retail-stone": "playwright test tests/retail/retail-stone-invoice-workflow.noauth.spec.js --project=no-auth",
     "test:retail-brand": "playwright test tests/retail/retail-brand-invoice-workflow.noauth.spec.js --project=no-auth",

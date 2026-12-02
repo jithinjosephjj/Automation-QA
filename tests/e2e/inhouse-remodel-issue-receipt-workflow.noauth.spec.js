@@ -5,7 +5,7 @@ const { uniqueInvoiceNo } = require('../../utils/unique');
 const state = makeState('e2e-inhouse-remodel-state.json');
 
 /**
- * E2E WORKFLOW — INHOUSE REMODEL ISSUE, both stock sources, at Kakkanad.
+ * E2E WORKFLOW — INHOUSE REMODEL ISSUE (both stock sources) and RECEIPT (tag wise), at Kakkanad.
  * Requested 02-12-2026 ("create inhouse remodel workflow, like remodel
  * issue"): the employee twin of the vendor Remodel Issue chains (TC-RMD
  * Stock Source "Inward", TC-RMT "TagWise"). The screen is the first tab of
@@ -102,7 +102,7 @@ async function createInward(metalInward, page, screenshot) {
   return voucherNo;
 }
 
-test.describe('Inhouse Remodel Issue - Inward and Tag Wise - Workflow', () => {
+test.describe('Inhouse Remodel Issue (Inward, Tag Wise) - Receipt (Tag Wise) - Workflow', () => {
   test('TC-IRM-01 Kakkanad: metal inward A (Direct, Stock, barcode-or-lot No)', async ({ loginPage, metalInward, page }) => {
     test.setTimeout(600_000);
     state.reset();
