@@ -1,21 +1,78 @@
 {
-  "startedAt": "2026-12-01T10:09:10.010Z",
-  "memberNo": "WB017KKD",
+  "startedAt": "2026-12-03T09:15:54.564Z",
+  "memberNo": "WB020KKD",
   "plan": "2LAKH PLAN",
   "groupAmount": 100000,
   "mobile": "1234567890",
   "customer": "Anu aa11",
   "enrollmentPaid": 98000,
   "installments": 12,
-  "collectionReceiptNo": "EE133",
-  "updatedAt": "2026-12-01T10:17:05.485Z",
+  "collectionReceiptNo": "EE152",
+  "updatedAt": "2026-12-03T09:26:47.394Z",
   "collectionPaid": 100000,
-  "installmentNo": 2,
-  "inwardVoucherNo": "1192",
-  "lotNo": "NN337",
-  "tagNo": "2026-07-0900019",
-  "estimationNo": "EST-1117",
-  "emaAmount": 200000,
-  "estimationAmount": 1567618.8,
+  "installmentNo": 12,
+  "collections": [
+    {
+      "installmentNo": 2,
+      "paid": 100000,
+      "receiptNo": "EE142"
+    },
+    {
+      "installmentNo": 3,
+      "paid": 100000,
+      "receiptNo": "EE143"
+    },
+    {
+      "installmentNo": 4,
+      "paid": 100000,
+      "receiptNo": "EE144"
+    },
+    {
+      "installmentNo": 5,
+      "paid": 100000,
+      "receiptNo": "EE145"
+    },
+    {
+      "installmentNo": 6,
+      "paid": 100000,
+      "receiptNo": "EE146"
+    },
+    {
+      "installmentNo": 7,
+      "paid": 100000,
+      "receiptNo": "EE147"
+    },
+    {
+      "installmentNo": 8,
+      "paid": 100000,
+      "receiptNo": "EE148"
+    },
+    {
+      "installmentNo": 9,
+      "paid": 100000,
+      "receiptNo": "EE149"
+    },
+    {
+      "installmentNo": 10,
+      "paid": 100000,
+      "receiptNo": "EE150"
+    },
+    {
+      "installmentNo": 11,
+      "paid": 100000,
+      "receiptNo": "EE151"
+    },
+    {
+      "installmentNo": 12,
+      "paid": 100000,
+      "receiptNo": "EE152"
+    }
+  ],
+  "inwardVoucherNo": "1221",
+  "lotNo": "NN370",
+  "tagNo": "2026-07-1100007",
+  "estimationNo": "EST-1126",
+  "emaAmount": 1200000,
+  "estimationAmount": 853334.4,
   "closureType": "Weight Based"
 }
