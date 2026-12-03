@@ -1,80 +1,80 @@
 {
-  "startedAt": "2026-12-03T09:52:40.032Z",
-  "customerName": "SioniqCustomereightyseven",
-  "customerMobile": "9291568484",
-  "customerCode": "0310c722-29f6-4e64-9d30-b36a54ba4545",
-  "updatedAt": "2026-12-03T10:12:46.221Z",
-  "memberNo": "WB022KKD",
+  "startedAt": "2026-12-03T10:23:09.180Z",
+  "customerName": "SioniqCustomerninety",
+  "customerMobile": "9293405927",
+  "customerCode": "ed66fe3c-1da6-40c6-9424-2f793aebfa7d",
+  "updatedAt": "2026-12-03T10:36:14.388Z",
+  "memberNo": "WB023KKD",
   "plan": "2LAKH PLAN",
   "groupAmount": 100000,
-  "mobile": "9291568484",
-  "customer": "SioniqCustomereightyseven ",
+  "mobile": "9293405927",
+  "customer": "SioniqCustomerninety ",
   "enrollmentPaid": 98000,
   "installments": 12,
-  "collectionReceiptNo": "EE166",
+  "collectionReceiptNo": "EE179",
   "collectionPaid": 100000,
   "installmentNo": 12,
   "collections": [
     {
       "installmentNo": 2,
       "paid": 100000,
-      "receiptNo": "EE156"
+      "receiptNo": "EE169"
     },
     {
       "installmentNo": 3,
       "paid": 100000,
-      "receiptNo": "EE157"
+      "receiptNo": "EE170"
     },
     {
       "installmentNo": 4,
       "paid": 100000,
-      "receiptNo": "EE158"
+      "receiptNo": "EE171"
     },
     {
       "installmentNo": 5,
       "paid": 100000,
-      "receiptNo": "EE159"
+      "receiptNo": "EE172"
     },
     {
       "installmentNo": 6,
       "paid": 100000,
-      "receiptNo": "EE160"
+      "receiptNo": "EE173"
     },
     {
       "installmentNo": 7,
       "paid": 100000,
-      "receiptNo": "EE161"
+      "receiptNo": "EE174"
     },
     {
       "installmentNo": 8,
       "paid": 100000,
-      "receiptNo": "EE162"
+      "receiptNo": "EE175"
     },
     {
       "installmentNo": 9,
       "paid": 100000,
-      "receiptNo": "EE163"
+      "receiptNo": "EE176"
     },
     {
       "installmentNo": 10,
       "paid": 100000,
-      "receiptNo": "EE164"
+      "receiptNo": "EE177"
     },
     {
       "installmentNo": 11,
       "paid": 100000,
-      "receiptNo": "EE165"
+      "receiptNo": "EE178"
     },
     {
       "installmentNo": 12,
       "paid": 100000,
-      "receiptNo": "EE166"
+      "receiptNo": "EE179"
     }
   ],
-  "inwardVoucherNo": "1224",
-  "lotNo": "NN373",
-  "tagNo": "2026-07-1100010",
-  "estimationNo": "EST-1128",
+  "inwardVoucherNo": "1225",
+  "lotNo": "NN374",
+  "tagNo": "2026-07-1200001",
+  "estimationNo": "EST-1129",
   "emaAmount": 1200000,
   "estimationAmount": 853334.4,
   "closureType": "Weight Based"

@@ -1,6 +1,8 @@
 const { StockInwardBasePage } = require('./StockInwardBasePage');
 const { DEMO_FILES } = require('../utils/demo-files');
 
+/** The Aadhar number every customer's Aadhar Card carries (user 03-12-2026: "add aadhar number as 6622 2350 9284"); typed whenever qa enables the Document No box (disabled for Aadhar on qa since Nov 2026). */
+const AADHAR_NUMBER = process.env.CUSTOMER_AADHAR || '6622 2350 9284';
 /** The PAN card every customer carries since 03-12-2026 (user): demo number + the second demo-folder image. */
 const PAN_CARD = { type: 'Pan Card', number: process.env.CUSTOMER_PAN || 'ABCFS1234F', file: DEMO_FILES.image2 };
 
@@ -167,6 +169,8 @@ class CustomerRegistrationPage extends StockInwardBasePage {
 
   /** One KYC document inside the open "KYC Documents" dialog: type, number when the input is enabled, file, Add Document. */
   async attachKycDocument(doc) {
+    if (/aadha?r/i.test(doc.type) && !doc.number) doc = { ...doc, number: AADHAR_NUMBER };
+    let numberEntered = false;
     await this.pickDocType(doc.type);
     const docNo = this.page.locator('xpath=//label[contains(normalize-space(.),"Document No")]/following::input[1]').first();
     if (doc.number && (await docNo.isVisible({ timeout: 1_000 }).catch(() => false))) {
@@ -183,8 +187,8 @@ class CustomerRegistrationPage extends StockInwardBasePage {
           await this.pickDocType(doc.type, { viaList: true }).catch((e) => console.log(`customer: document type re-pick failed (${String(e).split('\n')[0].slice(0, 100)})`));
         }
       }
-      if (await docNo.isEnabled().catch(() => false)) { await docNo.fill(String(doc.number)); await docNo.blur().catch(() => {}); }
-      else console.log(`customer: Document No is disabled for ${doc.type} (qa, Nov 2026) - the document goes in without a number`);
+      if (await docNo.isEnabled().catch(() => false)) { await docNo.fill(String(doc.number)); await docNo.blur().catch(() => {}); numberEntered = true; }
+      else console.log(`customer: Document No is disabled for ${doc.type} on qa (03-12-2026: still disabled after the pick, a re-pick and the file upload; Pan Card's is enabled) - ${doc.number} could not be entered, the document goes in without a number`);
     }
     // no Browse click - the native picker would hang; set the hidden file
     // input directly, then Add Document
@@ -192,7 +196,7 @@ class CustomerRegistrationPage extends StockInwardBasePage {
     await this.settle(1_000);
     await this.page.getByRole('button', { name: 'Add Document' }).click();
     await this.settle(1_500);
-    console.log(`customer: document ${doc.type}${doc.number ? ` ${doc.number}` : ''} attached (${String(doc.file).split(/[\\/]/).pop()})`);
+    console.log(`customer: document ${doc.type}${doc.number ? ` ${doc.number}${numberEntered ? '' : ' (number NOT entered - box disabled)'}` : ''} attached (${String(doc.file).split(/[\\/]/).pop()})`);
   }
 
   async pickDocType(type, { viaList = false } = {}) {

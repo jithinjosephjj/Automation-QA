@@ -200,7 +200,7 @@ test.describe('Retail Brand Invoice - Brand Inward - Lot - Barcode - Customer - 
       contactNumber: customerMobile,
       anniversary: businessDate(0).replace(/-/g, '/'),
       email: `qa${Date.now()}@example.com`,
-      document: { ...DATA.customer.document, number: `5${String(Date.now()).slice(-11)}` },
+      document: DATA.customer.document, // Aadhar number = the fixed CustomerRegistrationPage default (6622 2350 9284)
     });
     const saved = await customerRegistration.submitCustomer();
     expect(saved, 'customer save response').toBeTruthy();

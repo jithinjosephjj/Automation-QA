@@ -72,7 +72,7 @@ const DATA = {
     title: 'Mr.', // options carry the dot
     gender: 'Male',
     dob: '01/12/1996',
-    document: { type: 'Aadhar Card', file: DEMO_FILES.image1 }, // one demo image + a dynamic 12-digit number
+    document: { type: 'Aadhar Card', file: DEMO_FILES.image1 }, // one demo image; the Aadhar number is the page-object default 6622 2350 9284
     address: {}, // zip code first (it cascades the rest); remaining fields fall back to the first option
   },
   invoice: {
@@ -199,7 +199,7 @@ test.describe('Retail Direct Invoice - Metal Inward - Lot - Barcode - Customer -
       contactNumber: customerMobile,
       anniversary: businessDate(0).replace(/-/g, '/'),
       email: `qa${Date.now()}@example.com`,
-      document: { ...DATA.customer.document, number: `5${String(Date.now()).slice(-11)}` },
+      document: DATA.customer.document, // Aadhar number = the fixed CustomerRegistrationPage default (6622 2350 9284)
     });
     const saved = await customerRegistration.submitCustomer();
     expect(saved, 'customer save response').toBeTruthy();
