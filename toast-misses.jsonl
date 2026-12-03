@@ -357,3 +357,10 @@
 {"when":"2026-12-01T10:11:59.860Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
 {"when":"2026-12-01T10:17:05.470Z","action":"estimation","url":"https://qa.sioniq.com/pos/app-order-estimation-setup"}
 {"when":"2026-12-01T11:18:24.843Z","action":"retail invoice","url":"https://qa.sioniq.com/pos/view-sales-invoice"}
+{"when":"2026-12-02T06:04:54.838Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-02T06:14:49.388Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-02T06:47:32.789Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-03T09:02:24.220Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
+{"when":"2026-12-03T09:07:27.403Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-03T09:19:09.404Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
+{"when":"2026-12-03T09:24:17.163Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
