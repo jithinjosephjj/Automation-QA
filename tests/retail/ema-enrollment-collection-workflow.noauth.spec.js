@@ -43,6 +43,16 @@ const state = makeState('e2e-ema-enrollment-state.json');
  *              ("create one member enrolment against 2 lakh plan and collection then
  *              estimation page"). On qa the plan needs its closure types configured -
  *              the step fails with the app's message otherwise.
+ *   TC-EMA-07  Closing & Payments > ADP Closing "+" (Multiple Member Closing; user
+ *              03-12-2026 "after estimation do closing"): Sub Type Closing, Member
+ *              Number = the member (Closure Type Weight Based, Paid Amount 1200000,
+ *              Bonus / Benefit from the template), Template "UAT Benefit Template"
+ *              -> Add -> Members in this Closing -> Submit -> Confirmation Ok
+ *              (closing id). No Est No is attached (the user's flow).
+ *   TC-EMA-08  Closing & Payments > ADPPayment "+" ("ema payment with closing id"):
+ *              Closing ID = the closing -> Payable Amount -> Load Member (Member
+ *              Information, Scheme History 12) -> Payment Modes -> Cash for the
+ *              payable -> Save & Disburse -> Disburse Confirmation (payment no).
  *
  * Numbers chain through e2e-ema-enrollment-state.json.
  */
@@ -72,6 +82,8 @@ const DATA = {
   lot: { employee: 'Ubaid', location: HEAD_OFFICE, businessUnit: HEAD_OFFICE },
   barcode: { user: { user: 'suja', pwd: '123', bu: HEAD_OFFICE }, stockIdentityType: 'Stock', grossWeight: 50, descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' }, counter: null },
   estimation: { businessType: 'Retail', salesExecutive: 'Chandu', closureType: process.env.EMA_CLOSURE || undefined },
+  closing: { subType: 'Closing', template: process.env.ADP_TEMPLATE || 'UAT Benefit Template' }, // user's choice (screenshot 03-12-2026); qa also offers "BT-E2E-03 Collection Diamond Discount"
+  payment: { mode: 'Cash' }, // ADP payment of the closing: the first cash mode ("Cash Test Mode" at Kakkanad) for the payable
 };
 
 /** POS steps: a FORM login (the replayed / live session lacks the POS counter binding). */
@@ -296,5 +308,41 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     expect(estimationNo, `estimation number in the save body: ${JSON.stringify(body).slice(0, 300)}`).toBeTruthy();
     state.writeState({ estimationNo, emaAmount: tiles.emaAmount, estimationAmount: tiles.estimationAmount, needToPay: tiles.needToPay, closureType: closure });
     console.log(`Estimation saved: ${estimationNo} (Sales Type EMA, member ${memberNo} ${d.plan}, EMA ${tiles.emaAmount}, tag ${tagNo})`);
+  });
+
+  test('TC-EMA-07 Kakkanad: ADP closing of the member after the estimation (Closing & Payments > ADP Closing) - Add, Submit', async ({ loginPage, emaEnrollment }) => {
+    test.setTimeout(600_000);
+    const { memberNo, estimationNo } = state.readState();
+    expect(memberNo && estimationNo, 'run TC-EMA-06 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    const { closingId, body, memberRow } = await emaEnrollment.adpClosing({ memberNo, ...DATA.closing });
+    expect(JSON.stringify(body)).toMatch(/success|saved|1001/i);
+    expect(closingId, `closing id in the save body ${JSON.stringify(body).slice(0, 200)}`).toBeTruthy();
+    expect(memberRow, 'the member row in "Members in this Closing"').toContain(memberNo);
+    state.writeState({ closingId, closingMemberRow: memberRow });
+    console.log(`ADP closing saved: closing ${closingId} for member ${memberNo} (after estimation ${estimationNo})`);
+
+    const listed = await emaEnrollment.closingRow(String(closingId));
+    console.log(`listed: ${listed.slice(0, 250)}`);
+    expect(listed, `closing ${closingId} listed`).toBeTruthy();
+  });
+
+  test('TC-EMA-08 Kakkanad: ADP payment of the closing (Closing & Payments > ADPPayment, cash) - Save & Disburse', async ({ loginPage, emaEnrollment }) => {
+    test.setTimeout(600_000);
+    const { closingId, memberNo } = state.readState();
+    expect(closingId, 'run TC-EMA-07 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+
+    const { paymentNo, body, payable, paid } = await emaEnrollment.adpPayment({ closingId, ...DATA.payment });
+    expect(JSON.stringify(body)).toMatch(/success|saved|1001/i);
+    const payableAmount = Number(String(payable).replace(/[^0-9.]/g, '')) || 0; // the page returns the Payable Amount box text ("1271760.00")
+    expect(payableAmount, 'payable amount of the closing (paid + bonus)').toBeGreaterThan(0);
+    expect(paid, 'amount paid out').toBeGreaterThan(0);
+    expect(Number(paid), 'the cash entry pays the whole payable').toBeCloseTo(payableAmount, 0);
+    state.writeState({ paymentNo, payable: payableAmount, adpPaid: paid });
+    console.log(`ADP payment saved: ${paymentNo || '(no number in the body)'} - closing ${closingId}, member ${memberNo}, payable ${payable}, paid ${paid}`);
+    const listed = await emaEnrollment.paymentRow(String(closingId)).catch(() => '');
+    console.log(`payment list row: ${(listed || '').slice(0, 250)}`);
   });
 });
