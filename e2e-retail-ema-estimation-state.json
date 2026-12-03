@@ -1,13 +1,17 @@
 {
-  "startedAt": "2026-12-03T09:06:38.866Z",
-  "inwardVoucherNo": "1220",
-  "lotNo": "NN369",
-  "tagNo": "2026-07-1100006",
-  "estimationNo": "EST-1125",
-  "updatedAt": "2026-12-03T09:09:59.141Z",
-  "memberNo": "EM002KKD",
-  "plan": "Customer Plan",
-  "emaAmount": 2500,
+  "startedAt": "2026-12-03T09:55:11.368Z",
+  "customerName": "SioniqCustomereightyeight",
+  "customerMobile": "9291720443",
+  "customerCode": "4f5938a4-693d-40b6-8432-9182f2acef31",
+  "updatedAt": "2026-12-03T10:00:26.994Z",
+  "memberNo": "WB021KKD",
+  "plan": "2LAKH PLAN",
+  "enrollmentPaid": 98000,
+  "inwardVoucherNo": "1223",
+  "lotNo": "NN372",
+  "tagNo": "2026-07-1100009",
+  "estimationNo": "EST-1127",
+  "emaAmount": 100000,
   "estimationAmount": 853334.4,
-  "closureType": ""
+  "closureType": "Weight Based"
 }

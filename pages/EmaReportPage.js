@@ -52,7 +52,8 @@ class EmaReportPage extends BasePage {
     await this.settle(2_500);
     const tiles = await this.page.evaluate(() => {
       const t = document.body.innerText.replace(/\s+/g, ' ');
-      const grab = (label, next) => (t.match(new RegExp(`${label}[^₹\\d]*(.*?)(?=\\s${next})`)) || ['', ''])[1].trim();
+      // the tile captions render UPPERCASE since 03-12-2026 ("NEW ENROLLMENTS ₹ 520000.00 7 enrollments") - match case-insensitively
+      const grab = (label, next) => (t.match(new RegExp(`${label}[^₹\\d]*(.*?)(?=\\s${next})`, 'i')) || ['', ''])[1].trim();
       return {
         membersInScope: grab('Members in Scope', 'Opening Fund'),
         openingFund: grab('Opening Fund', 'New Enrollments'),

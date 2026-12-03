@@ -1,6 +1,7 @@
 const { test, expect } = require('../../fixtures/test-fixtures');
 const { makeState } = require('../../utils/e2e-state');
 const { EmaEnrollmentPage } = require('../../pages/EmaEnrollmentPage');
+const { registerNewCustomer } = require('../../utils/register-customer');
 
 const state = makeState('e2e-ema-deposit-closing-state.json');
 
@@ -13,6 +14,8 @@ const state = makeState('e2e-ema-deposit-closing-state.json');
  * EMA Report"); screens probed live the same day (tests/probe/ema-cdp-closing-
  * probe, tests/probe/ema-report-probe).
  *
+ *   TC-EDC-00  CRM > Customer Registration: a NEW Individual customer for the
+ *              enrollment (user 03-12-2026: "ema workflows create with new customers")
  *   TC-EDC-01  Intelligence Insights > Reports > Standard > EMA Report: View with
  *              the default filters (all units, the business date) - the tiles
  *              BEFORE the enrollment (Members in Scope, Opening Fund, New
@@ -47,8 +50,9 @@ const HEAD_OFFICE = 'Kakkanad';
 
 const DATA = {
   enrollment: {
-    mobile: process.env.EMA_MOBILE || '1234567890',
-    customer: { name: process.env.EMA_CUSTOMER || 'Anu', code: process.env.EMA_CUSTOMER_CODE || 'aa11' }, // option "Anu aa11"
+    // the customer comes from TC-EDC-00 (a new registration per run); EMA_CUSTOMER + EMA_MOBILE pin an existing one and skip that step
+    mobile: process.env.EMA_MOBILE || null,
+    customer: { name: process.env.EMA_CUSTOMER || null, code: process.env.EMA_CUSTOMER_CODE || '' },
     planType: 'Customer Deposit Plan',
     plan: process.env.EMA_DEPOSIT_PLAN || 'Deposit Plan Test', // the one deposit plan on qa (30-11-2026)
     amount: Number(process.env.EMA_DEPOSIT_AMOUNT || 10000),
@@ -62,10 +66,24 @@ const DATA = {
 const money = (n) => Number(n).toFixed(2);
 
 test.describe('EMA Enrollment (Customer Deposit Plan) - EMA Report - ADP Closing - ADP Payment - Workflow', () => {
-  test('TC-EDC-01 Kakkanad: EMA report before, then EMA enrollment on the Customer Deposit Plan (cash deposit) - Submit', async ({ loginPage, emaEnrollment, emaReport }) => {
+  test('TC-EDC-00 Kakkanad: register a new customer for the deposit enrollment (CRM > Customer Registration)', async ({ loginPage, customerRegistration }) => {
     test.setTimeout(600_000);
     state.reset();
-    const d = DATA.enrollment;
+    if (DATA.enrollment.customer.name && DATA.enrollment.mobile) {
+      state.writeState({ customerName: DATA.enrollment.customer.name, customerMobile: DATA.enrollment.mobile, customerCode: DATA.enrollment.customer.code });
+      test.skip(true, `EMA_CUSTOMER / EMA_MOBILE pin the existing customer ${DATA.enrollment.customer.name}`);
+    }
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+    const { customerName, customerMobile, customerCode } = await registerNewCustomer(customerRegistration);
+    state.writeState({ customerName, customerMobile, customerCode });
+    expect(customerRegistration.printPreviewError, 'print template preview').toBeFalsy();
+  });
+
+  test('TC-EDC-01 Kakkanad: EMA report before, then EMA enrollment on the Customer Deposit Plan (cash deposit) - Submit', async ({ loginPage, emaEnrollment, emaReport }) => {
+    test.setTimeout(600_000);
+    const { customerName, customerMobile, customerCode } = state.readState();
+    expect(customerName && customerMobile, 'run TC-EDC-00 first').toBeTruthy();
+    const d = { ...DATA.enrollment, mobile: customerMobile, customer: { name: customerName, code: '' } }; // the save returns the customer GUID, not the short code the option shows ("<name> a129") - match the name alone
     await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
 
     // the report BEFORE the record is saved - the baseline for TC-EDC-02

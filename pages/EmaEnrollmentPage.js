@@ -145,7 +145,8 @@ class EmaEnrollmentPage extends StockInwardBasePage {
     await mobileInput.blur();
     await this.settle(2_000); // the customer list re-filters on the mobile
     // Customer / Member: name and code on two lines - search by the name, match both
-    const want = new RegExp('^' + escapeRe(customer.name) + (customer.code ? `\\s+${escapeRe(customer.code)}` : '') + '\\s*$', 'i');
+    // option = name + code; a freshly registered customer's code is unknown (03-12-2026) -> the name then any one code token
+    const want = new RegExp('^' + escapeRe(customer.name) + (customer.code ? `\\s+${escapeRe(customer.code)}` : '(\\s+\\S+)?') + '\\s*$', 'i');
     await this.pickWhere('customerID', (t) => want.test(t), { search: customer.name, what: `customer "${customer.name} ${customer.code || ''}"` });
     await this.pick('masterDataValueID_ADPPlanType', planType, { exact: true });
     await this.settle(1_500);
@@ -198,7 +199,8 @@ class EmaEnrollmentPage extends StockInwardBasePage {
     await mobileInput.fill(String(mobile));
     await mobileInput.blur();
     await this.settle(2_000);
-    const want = new RegExp('^' + escapeRe(customer.name) + (customer.code ? `\\s+${escapeRe(customer.code)}` : '') + '\\s*$', 'i');
+    // option = name + code; a freshly registered customer's code is unknown (03-12-2026) -> the name then any one code token
+    const want = new RegExp('^' + escapeRe(customer.name) + (customer.code ? `\\s+${escapeRe(customer.code)}` : '(\\s+\\S+)?') + '\\s*$', 'i');
     await this.pickWhere('customerID', (t) => want.test(t), { search: customer.name, what: `customer "${customer.name} ${customer.code || ''}"` });
     await this.pick('masterDataValueID_ADPPlanType', planType, { exact: true });
     await this.settle(1_500);

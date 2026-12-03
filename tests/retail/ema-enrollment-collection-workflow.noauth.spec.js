@@ -4,6 +4,7 @@ const { EmaEnrollmentPage } = require('../../pages/EmaEnrollmentPage');
 const { OrderEstimationPage } = require('../../pages/OrderEstimationPage');
 const { uniqueInvoiceNo } = require('../../utils/unique');
 const sessionCache = require('../../utils/session-cache');
+const { registerNewCustomer } = require('../../utils/register-customer');
 
 const state = makeState('e2e-ema-enrollment-state.json');
 
@@ -12,9 +13,12 @@ const state = makeState('e2e-ema-enrollment-state.json');
  * Kakkanad (admin). Requested 11-11-2026; values dictated by the user from
  * the live form.
  *
+ *   TC-EMA-00  CRM > Customer Registration: a NEW Individual customer (SioniqCustomer<n>,
+ *              unique mobile, Aadhar + PAN KYC) - every run enrolls its own customer
+ *              (user 03-12-2026: "ema workflows create with new customers")
  *   TC-EMA-01  Layaway / EMA Plans > Operations > Enrollment & Collections >
- *              EMA Enrollment > Add: Mobile 1234567890, Customer / Member
- *              "Anu aa11", Plan Type Weight-Based Plan, EMA Plan 2LAKH PLAN,
+ *              EMA Enrollment > Add: the new customer's mobile, Customer / Member
+ *              = the new customer, Plan Type Weight-Based Plan, EMA Plan 2LAKH PLAN,
  *              Group Amount 100000, Salesman Name Chandu (Salesman ID back-
  *              fills "2"); Financial Entry auto-computes Amount / Discount
  *              (2 % plan discount) / Final Amount / Gold Rate / Weight;
@@ -47,8 +51,9 @@ const HEAD_OFFICE = 'Kakkanad';
 
 const DATA = {
   enrollment: {
-    mobile: process.env.EMA_MOBILE || '1234567890',
-    customer: { name: process.env.EMA_CUSTOMER || 'Anu', code: process.env.EMA_CUSTOMER_CODE || 'aa11' }, // option "Anu aa11"
+    // the customer comes from TC-EMA-00 (a new registration per run); EMA_CUSTOMER + EMA_MOBILE pin an existing one and skip that step
+    mobile: process.env.EMA_MOBILE || null,
+    customer: { name: process.env.EMA_CUSTOMER || null, code: process.env.EMA_CUSTOMER_CODE || '' },
     planType: 'Weight-Based Plan',
     plan: process.env.EMA_PLAN || '2LAKH PLAN', // e.g. EMA_PLAN="5 Lakh Plan" (closure types configured on qa)
     groupAmount: Number(process.env.EMA_GROUP_AMOUNT || 100000), // falls back to the plan's first offered group
@@ -77,11 +82,25 @@ async function freshPosLogin(loginPage, page) {
 }
 
 test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
-  test('TC-EMA-01 Kakkanad: EMA enrollment (Weight-Based 2LAKH PLAN, 100000, Cash) - Submit', async ({ loginPage, emaEnrollment, page }) => {
+  test('TC-EMA-00 Kakkanad: register a new customer for the enrollment (CRM > Customer Registration)', async ({ loginPage, customerRegistration }) => {
     test.setTimeout(600_000);
     state.reset();
+    if (DATA.enrollment.customer.name && DATA.enrollment.mobile) {
+      state.writeState({ customerName: DATA.enrollment.customer.name, customerMobile: DATA.enrollment.mobile, customerCode: DATA.enrollment.customer.code });
+      test.skip(true, `EMA_CUSTOMER / EMA_MOBILE pin the existing customer ${DATA.enrollment.customer.name}`);
+    }
     await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
-    const d = DATA.enrollment;
+    const { customerName, customerMobile, customerCode } = await registerNewCustomer(customerRegistration);
+    state.writeState({ customerName, customerMobile, customerCode });
+    expect(customerRegistration.printPreviewError, 'print template preview').toBeFalsy();
+  });
+
+  test('TC-EMA-01 Kakkanad: EMA enrollment (Weight-Based 2LAKH PLAN, 100000, Cash) - Submit', async ({ loginPage, emaEnrollment, page }) => {
+    test.setTimeout(600_000);
+    const { customerName, customerMobile, customerCode } = state.readState();
+    expect(customerName && customerMobile, 'run TC-EMA-00 first').toBeTruthy();
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+    const d = { ...DATA.enrollment, mobile: customerMobile, customer: { name: customerName, code: '' } }; // the save returns the customer GUID, not the short code the option shows ("<name> a129") - match the name alone
 
     await emaEnrollment.open();
     await emaEnrollment.openTab('Enrollment');
@@ -244,14 +263,14 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
 
   test('TC-EMA-06 Kakkanad: estimation (Sales Type EMA) for the new member, the tag added - Submit', async ({ loginPage, estimationSalesType, page }) => {
     test.setTimeout(600_000);
-    const { memberNo, tagNo, mobile, installmentNo, installments } = state.readState();
+    const { memberNo, tagNo, mobile, installmentNo, installments, customerName } = state.readState();
     expect(memberNo && tagNo, 'run TC-EMA-05 first').toBeTruthy();
     await freshPosLogin(loginPage, page);
     const d = DATA.enrollment;
     const e = DATA.estimation;
 
     await estimationSalesType.openForm();
-    await estimationSalesType.setCustomer({ name: d.customer.name, mobile: mobile || d.mobile, businessType: e.businessType });
+    await estimationSalesType.setCustomer({ name: customerName || d.customer.name, mobile: mobile || d.mobile, businessType: e.businessType });
     expect(await estimationSalesType.pickSalesType('EMA')).toMatch(/EMA/);
     const { entry } = await estimationSalesType.emaMembersOffered(memberNo);
     expect(entry, `member ${memberNo} offered in Select Member`).toBeTruthy();

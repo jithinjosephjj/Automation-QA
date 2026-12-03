@@ -3,6 +3,8 @@ const { makeState } = require('../../utils/e2e-state');
 const { uniqueInvoiceNo } = require('../../utils/unique');
 const sessionCache = require('../../utils/session-cache');
 const { OrderEstimationPage } = require('../../pages/OrderEstimationPage');
+const { EmaEnrollmentPage } = require('../../pages/EmaEnrollmentPage');
+const { registerNewCustomer } = require('../../utils/register-customer');
 
 const state = makeState('e2e-retail-ema-estimation-state.json');
 
@@ -11,6 +13,11 @@ const state = makeState('e2e-retail-ema-estimation-state.json');
  * enrolled EMA member buys a tag and the member's EMA amount is set against the
  * estimate. Requested 14-11-2026 ("create estimation ema flow").
  *
+ *   TC-EMAE-00  admin: CRM > Customer Registration - a NEW Individual customer, then
+ *               Layaway / EMA Plans > EMA Enrollment for that customer (Weight-Based
+ *               2LAKH PLAN, 100000, Cash) - the member the estimation is for (user
+ *               03-12-2026: "ema workflows create with new customers"); EMA_MEMBER +
+ *               EMA_CUSTOMER + EMA_MOBILE pin an existing member and skip this step
  *   TC-EMAE-01  admin: Procurement > Stock Inward > Metal (Invoice / Stock / Direct,
  *               vendor RAJA; Tendulkar 91.60, 1 pc, 100 g), "Barcode or Lot?" = No
  *   TC-EMAE-02  admin: Lot Generation (employee Ubaid, Location Kakkanad)
@@ -42,8 +49,10 @@ const DATA = {
   lot: { employee: 'Ubaid', location: HEAD_OFFICE, businessUnit: HEAD_OFFICE },
   barcode: { user: { user: 'suja', pwd: '123', bu: HEAD_OFFICE }, stockIdentityType: 'Stock', grossWeight: 50, descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' }, counter: null },
   ema: {
-    memberNo: process.env.EMA_MEMBER || 'EM002KKD',
-    customer: { name: process.env.EMA_CUSTOMER || 'Aneesh Maradu', mobile: process.env.EMA_MOBILE || '8547963321' },
+    // the member comes from TC-EMAE-00 (new customer + enrollment per run); EMA_MEMBER + EMA_CUSTOMER + EMA_MOBILE pin an existing one
+    memberNo: process.env.EMA_MEMBER || null,
+    customer: { name: process.env.EMA_CUSTOMER || null, mobile: process.env.EMA_MOBILE || null },
+    enrollment: { planType: 'Weight-Based Plan', plan: process.env.EMA_PLAN || '2LAKH PLAN', groupAmount: Number(process.env.EMA_GROUP_AMOUNT || 100000), salesman: 'Chandu', payment: { mode: 'Cash' } },
     closureType: process.env.EMA_CLOSURE || undefined, // picked only when the member row offers the select
     businessType: 'Retail',
     salesExecutive: 'Chandu',
@@ -57,9 +66,43 @@ async function freshPosLogin(loginPage, page) {
 }
 
 test.describe('Retail Tag - Estimation (Sales Type EMA) - Workflow', () => {
+  test('TC-EMAE-00 Kakkanad: register a new customer and enroll it on the 2LAKH PLAN (the member for the estimation)', async ({ loginPage, customerRegistration, emaEnrollment }) => {
+    test.setTimeout(900_000);
+    state.reset();
+    const d = DATA.ema;
+    if (d.memberNo && d.customer.name && d.customer.mobile) {
+      state.writeState({ memberNo: d.memberNo, customerName: d.customer.name, customerMobile: d.customer.mobile });
+      test.skip(true, `EMA_MEMBER pins the existing member ${d.memberNo}`);
+    }
+    await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
+    const { customerName, customerMobile, customerCode } = await registerNewCustomer(customerRegistration);
+    state.writeState({ customerName, customerMobile, customerCode });
+
+    await emaEnrollment.open();
+    await emaEnrollment.openTab('Enrollment');
+    await emaEnrollment.openAddForm(emaEnrollment.select('customerID'));
+    const { financials, groupAmountPicked } = await emaEnrollment.fillEnrollment({ ...d.enrollment, mobile: customerMobile, customer: { name: customerName, code: '' } }); // the save returns the customer GUID, not the short code the option shows ("<name> a129") - match the name alone
+    expect(financials.amount, 'Amount = Group Amount').toBe(groupAmountPicked);
+    const { paid } = await emaEnrollment.makePayment({ ...d.enrollment.payment, what: 'EMA enrollment' });
+    expect(paid, 'amount paid by Cash').toBeGreaterThan(0);
+    const body = await emaEnrollment.submit();
+    expect(JSON.stringify(body)).toMatch(/success|saved|1001/i);
+    let memberNo = EmaEnrollmentPage.numberOf(body);
+    if (!memberNo || !/[A-Z]/i.test(memberNo)) {
+      await emaEnrollment.open();
+      await emaEnrollment.openTab('Enrollment');
+      const row = emaEnrollment.gridRows.filter({ hasText: customerMobile }).filter({ hasText: customerName }).first();
+      await expect(row, 'enrollment row in the list').toBeVisible({ timeout: 60_000 });
+      const cells = (await row.locator('td').allInnerTexts()).map((t) => t.trim());
+      memberNo = cells.find((c) => /^[A-Z]{1,4}\d{2,}[A-Z]*$/.test(c)) || cells[1];
+    }
+    expect(memberNo, 'enrollment member number').toBeTruthy();
+    state.writeState({ memberNo, plan: d.enrollment.plan, enrollmentPaid: paid });
+    console.log(`EMA member enrolled for the estimation: ${memberNo} (${customerName}, ${d.enrollment.plan} ${groupAmountPicked}, paid ${paid})`);
+  });
+
   test('TC-EMAE-01 Kakkanad: metal inward (Direct, Stock, barcode-or-lot No)', async ({ loginPage, metalInward, page }) => {
     test.setTimeout(600_000);
-    state.reset();
     await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
     await metalInward.open();
     await metalInward.openAddWizard();
@@ -107,10 +150,10 @@ test.describe('Retail Tag - Estimation (Sales Type EMA) - Workflow', () => {
 
   test('TC-EMAE-04 Kakkanad: estimation (Sales Type EMA) for the member, the tag added - Submit', async ({ loginPage, estimationSalesType, page }) => {
     test.setTimeout(600_000);
-    const { tagNo } = state.readState();
-    expect(tagNo, 'run TC-EMAE-03 first').toBeTruthy();
+    const { tagNo, memberNo, customerName, customerMobile } = state.readState();
+    expect(tagNo && memberNo, 'run TC-EMAE-00 and TC-EMAE-03 first').toBeTruthy();
     await freshPosLogin(loginPage, page);
-    const d = DATA.ema;
+    const d = { ...DATA.ema, memberNo, customer: { name: customerName, mobile: customerMobile } };
 
     await estimationSalesType.openForm();
     await estimationSalesType.setCustomer({ name: d.customer.name, mobile: d.customer.mobile, businessType: d.businessType });
