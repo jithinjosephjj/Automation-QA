@@ -140,7 +140,6 @@ test.describe('Retail General Advance - Invoice - Workflow', () => {
     state.writeState({ inwardVoucherNo, lotNo: null, tagNo: null, customerName: null, customerMobile: null, advanceNo: null, invoiceDocNo: null });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-adv-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

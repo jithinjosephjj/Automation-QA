@@ -95,7 +95,6 @@ test.describe('Metal Inward - Lot - Barcode - Remodel Issue (Tag Wise) - Remodel
     expect(inwardVoucherNo, 'generated inward voucher number').toBeTruthy();
     state.writeState({ inwardVoucherNo, lotNo: null, tagNo: null, issueNo: null, receiptNo: null });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-rmt-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

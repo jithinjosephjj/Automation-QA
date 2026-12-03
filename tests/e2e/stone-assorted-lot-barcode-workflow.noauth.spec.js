@@ -88,7 +88,6 @@ test.describe('Stone Assorting - Lot - Barcode - Workflow', () => {
     state.writeState({ inwardVoucherNo });
     console.log(`Stone inward saved: ${inwardVoucherNo} (invoice ${invoiceNo})`);
 
-    await stoneInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-sal-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await stoneInward.verifyRowInList(inwardVoucherNo);
   });

@@ -148,7 +148,6 @@ test.describe('Order - Outsource - Lot - Barcode - Workflow', () => {
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
     // the Print dialog offers Preview - verify the print template renders
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-olg-03-print-preview.png' });
 
     // close the post-save Print dialog, then prove the record reached the list
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});

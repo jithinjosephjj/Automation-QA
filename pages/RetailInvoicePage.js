@@ -399,7 +399,6 @@ class RetailInvoicePage extends StockInwardBasePage {
   async previewAndClose() {
     this.printPreviewError = null;
     const dialogVisible = await this.printDialog.waitFor({ state: 'visible', timeout: 6_000 }).then(() => true).catch(() => false);
-    if (dialogVisible) await this.verifyPrintPreview().catch((e) => { this.printPreviewError = String(e); });
     await this.closePostSaveDialog(4_000);
     await this.settle(1_000);
   }

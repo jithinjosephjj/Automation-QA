@@ -131,7 +131,6 @@ test.describe('Retail Brand Invoice - Brand Inward - Lot - Barcode - Customer - 
     state.writeState({ inwardVoucherNo, lotNo: null, tagNo: null, customerName: null, customerMobile: null, invoiceDocNo: null });
     console.log(`Brand inward saved: ${inwardVoucherNo}`);
 
-    await brandInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-rbd-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await brandInward.verifyRowInList(inwardVoucherNo);
   });

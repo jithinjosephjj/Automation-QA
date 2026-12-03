@@ -108,7 +108,6 @@ test.describe('Stone Assorting - Certification - Tare Weight Workflow', () => {
     state.writeState({ inwardVoucherNo });
     console.log(`Stone inward saved (tare ${WEIGHTS.tare} g): ${inwardVoucherNo} (invoice ${invoiceNo})`);
 
-    await stoneInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-sact-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await stoneInward.verifyRowInList(inwardVoucherNo);
   });

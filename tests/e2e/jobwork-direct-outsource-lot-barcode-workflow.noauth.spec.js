@@ -109,7 +109,6 @@ test.describe('Job Work Direct - Outsource - Lot - Barcode - Workflow', () => {
     state.writeState({ inwardVoucherNo });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-jw-dol-02-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

@@ -90,27 +90,7 @@ test.describe('Alloy Inward - add record', () => {
     expect(voucherNo).not.toBe('');
     console.log(`Record created. Voucher number: ${voucherNo}, invoice no: ${invoiceNo}`);
 
-    // ---- Preview the report - only when the Print dialog opened ----
-    if (await alloyInward.printDialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      const maybePopup = page.waitForEvent('popup', { timeout: 15_000 }).catch(() => null);
-      await alloyInward.previewBtn.click();
-      const popup = await maybePopup;
-      const previewPage = popup || page;
-      await previewPage.waitForLoadState('domcontentloaded');
-      await previewPage.waitForTimeout(5_000);
-      await previewPage.screenshot({ path: 'test-results/screens/tc-ai-001-report-preview.png', fullPage: true });
-
-      const hasReportSurface = await previewPage
-        .locator('embed, iframe, object, [class*=preview], [class*=report]')
-        .first()
-        .isVisible({ timeout: 15_000 })
-        .catch(() => false);
-      expect(popup !== null || hasReportSurface).toBe(true);
-
-      console.log(`Report preview opened for voucher ${voucherNo}`);
-    } else {
-      console.log(`No Print dialog for the Alloy inward at this location - report preview skipped (voucher ${voucherNo})`);
-    }
+    // the post-save Print dialog is NOT previewed any more (user 04-12-2026: no Preview click after save)
 
     // ---- the saved record shows in the list view (data table on page load) ----
     await alloyInward.verifyRowInList(voucherNo);

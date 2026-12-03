@@ -134,7 +134,6 @@ test.describe('Retail UPI Invoice - Metal Inward - Lot - Barcode - Customer - No
     state.writeState({ inwardVoucherNo, lotNo: null, tagNo: null, customerName: null, customerMobile: null, invoiceDocNo: null });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-rui-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

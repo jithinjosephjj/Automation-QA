@@ -100,7 +100,6 @@ test.describe('Brand Inward - Lot - Barcode - Workflow', () => {
     state.writeState({ inwardVoucherNo });
     console.log(`Brand inward saved: ${inwardVoucherNo}`);
 
-    await brandInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-blb-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await brandInward.verifyRowInList(inwardVoucherNo);
   });

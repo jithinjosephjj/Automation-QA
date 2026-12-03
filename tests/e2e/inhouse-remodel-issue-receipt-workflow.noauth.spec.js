@@ -96,7 +96,6 @@ async function createInward(metalInward, page, screenshot) {
   expect(JSON.stringify(saved)).toMatch(/success/i);
   const voucherNo = await metalInward.voucherNumber();
   expect(voucherNo, 'generated inward voucher number').toBeTruthy();
-  await metalInward.verifyPrintPreview({ screenshot });
   await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
   await metalInward.verifyRowInList(voucherNo);
   return voucherNo;

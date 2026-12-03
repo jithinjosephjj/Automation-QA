@@ -84,7 +84,6 @@ test.describe('Metal Inward - Remodel - Workflow', () => {
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
     // print template check, then prove the record reached the list
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-rmd-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

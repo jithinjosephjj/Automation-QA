@@ -130,7 +130,6 @@ test.describe('Retail Invoice -> Item Delivery - Metal Inward - Lot - Barcode - 
     state.writeState({ inwardVoucherNo, lotNo: null, tagNo: null, invoiceDocNo: null, deliveryNo: null });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-rid-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

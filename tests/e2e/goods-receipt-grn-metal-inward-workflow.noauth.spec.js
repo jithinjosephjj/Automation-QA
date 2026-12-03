@@ -98,7 +98,6 @@ test.describe('Goods Receipt (Direct) - Metal Inward GRN - Workflow', () => {
     state.writeState({ inwardVoucherNo });
     console.log(`GRN metal inward saved: ${inwardVoucherNo} (from goods receipt ${goodsReceiptNo})`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-grgrn-02-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

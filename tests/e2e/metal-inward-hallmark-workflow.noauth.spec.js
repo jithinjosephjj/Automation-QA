@@ -76,7 +76,6 @@ test.describe('Metal Inward - Hallmark - Workflow', () => {
     state.writeState({ inwardVoucherNo });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-hlm-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

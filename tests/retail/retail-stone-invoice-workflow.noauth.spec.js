@@ -125,7 +125,6 @@ test.describe('Retail Stone Invoice - Stone Inward - Lot - Barcode - Customer - 
     state.writeState({ inwardVoucherNo, lotNo: null, tagNo: null, customerName: null, customerMobile: null, invoiceDocNo: null });
     console.log(`Stone inward saved: ${inwardVoucherNo} (invoice ${invoiceNo})`);
 
-    await stoneInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-rsd-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await stoneInward.verifyRowInList(inwardVoucherNo);
   });

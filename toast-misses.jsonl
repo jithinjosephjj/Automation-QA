@@ -371,3 +371,5 @@
 {"when":"2026-12-03T11:19:12.147Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
 {"when":"2026-12-03T11:28:48.492Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
 {"when":"2026-12-03T11:32:24.564Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-03T11:47:07.168Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
+{"when":"2026-12-03T11:50:20.404Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}

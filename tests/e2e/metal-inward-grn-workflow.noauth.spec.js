@@ -140,9 +140,6 @@ test.describe('Metal Inward - GRN workflow', () => {
     expect(rcNo).not.toBe('');
     console.log(`GRN inward created. Voucher number: ${rcNo}, entered voucher no: ${voucherNo}`);
 
-    // the Print dialog's report template must render
-    const preview = await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-mi-grn-01-report-preview.png' });
-    console.log(`print preview: ${preview}`);
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
 
     // ---- the saved record shows in the list view ----

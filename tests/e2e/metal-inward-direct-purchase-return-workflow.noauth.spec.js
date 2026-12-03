@@ -72,7 +72,6 @@ test.describe('Metal Inward - Direct Purchase Return - Workflow', () => {
     state.writeState({ inwardVoucherNo });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-pri-01-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });

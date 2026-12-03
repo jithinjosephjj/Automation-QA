@@ -146,7 +146,6 @@ test.describe('Logistics - Goods Receipt - Sales - Workflow', () => {
     state.writeState({ inwardVoucherNo, lotNo: null, tagNo: null, rfidNo: null, allocationNo: null, counterAccepted: false, invoiceDocNo: null });
     console.log(`Metal inward saved: ${inwardVoucherNo}`);
 
-    await metalInward.verifyPrintPreview({ screenshot: 'test-results/screens/tc-lgs-03-print-preview.png' });
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
     await metalInward.verifyRowInList(inwardVoucherNo);
   });
