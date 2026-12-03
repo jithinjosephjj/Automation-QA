@@ -1,4 +1,8 @@
 const { StockInwardBasePage } = require('./StockInwardBasePage');
+const { DEMO_FILES } = require('../utils/demo-files');
+
+/** The PAN card every customer carries since 03-12-2026 (user): demo number + the second demo-folder image. */
+const PAN_CARD = { type: 'Pan Card', number: process.env.CUSTOMER_PAN || 'ABCFS1234F', file: DEMO_FILES.image2 };
 
 /**
  * Customer Registration — CRM > Operations > Customer Registration.
@@ -82,11 +86,19 @@ class CustomerRegistrationPage extends StockInwardBasePage {
     if (d.dob) await this.fillDate('dob', d.dob);
     if (d.anniversary) await this.fillDate('anniversary', d.anniversary);
 
-    // Document: Type (Aadhar Card) + one demo image via Browse -> file input
-    // -> Add Document (adds the row to the document grid). The type select
-    // clears when the doc is staged, so RE-SELECT it (documentTypeID is a
-    // mandatory field on the Identity step).
-    if (d.document) {
+    // KYC Documents: each document = Type + Document No (when the type enables
+    // it) + one demo image via the hidden file input -> Add Document (a row in
+    // the dialog's grid); the type select clears when a doc is staged, so the
+    // last type is RE-SELECTED (documentTypeID is a mandatory field on the
+    // Identity step). d.document (one) or d.documents (several).
+    // 03-12-2026 (user): EVERY customer also carries a PAN card - demo number
+    // ABCFS1234F + a demo-folder image - unless d.pan === false; d.pan = {
+    // number, file } overrides. Probed 03-12: option "Pan Card", its Document
+    // No is enabled (Aadhar's stays disabled), two documents stack in the grid
+    // ("1 Pan Card ABCFS1234F Attachment", "2 Aadhar Card - Attachment").
+    const kycDocs = [...(d.documents || (d.document ? [d.document] : []))];
+    if (d.pan !== false && !kycDocs.some((x) => /pan/i.test(x.type))) kycDocs.push({ ...PAN_CARD, ...(d.pan || {}) });
+    if (kycDocs.length) {
       // 26-09-2026 redesign: the document fields live in a dialog behind the
       // KYC Documents "Attach" button (Document Type / Document No / Upload
       // File -> Add Document -> Done)
@@ -94,35 +106,12 @@ class CustomerRegistrationPage extends StockInwardBasePage {
         await this.page.getByRole('button', { name: /Attach/ }).locator('visible=true').first().click();
         await this.select('documentTypeID').waitFor({ state: 'visible', timeout: 15_000 });
       }
-      await this.pickDocType(d.document.type);
-      const docNo = this.page.locator('xpath=//label[contains(normalize-space(.),"Document No")]/following::input[1]').first();
-      if (d.document.number && (await docNo.isVisible({ timeout: 1_000 }).catch(() => false))) {
-        // Document No stays DISABLED on qa since Nov 2026 (17-11-2026: type
-        // "Aadhar Card" selected, input disabled after 15 s, three option-list
-        // re-picks changed nothing, and Add Document / CreateCustomer accept
-        // the document without a number). One re-pick through the option list
-        // in case the type pick only echoed the label, then the number goes in
-        // only when the input is enabled
-        if (!(await docNo.isEnabled().catch(() => false))) {
-          await this.page.waitForTimeout(1_500);
-          if (!(await docNo.isEnabled().catch(() => false))) {
-            await this.page.keyboard.press('Escape').catch(() => {});
-            await this.pickDocType(d.document.type, { viaList: true }).catch((e) => console.log(`customer: document type re-pick failed (${String(e).split('\n')[0].slice(0, 100)})`));
-          }
-        }
-        if (await docNo.isEnabled().catch(() => false)) await docNo.fill(String(d.document.number));
-        else console.log('customer: Document No is disabled (qa, Nov 2026) - the document goes in without a number');
-      }
-      // no Browse click - the native picker would hang; set the hidden file
-      // input directly, then Add Document
-      await this.page.locator('input[type="file"]').last().setInputFiles(d.document.file);
-      await this.settle(1_000);
-      await this.page.getByRole('button', { name: 'Add Document' }).click();
-      await this.settle(1_500);
-      console.log(`customer: document ${d.document.type} attached`);
+      for (const doc of kycDocs) await this.attachKycDocument(doc);
       // re-select the type if Add Document cleared it (mandatory validation)
       const dtVal = await this.selectValue('documentTypeID').catch(() => '');
-      if (!dtVal) await this.pickDocType(d.document.type).catch(() => {});
+      if (!dtVal) await this.pickDocType(kycDocs[kycDocs.length - 1].type).catch(() => {});
+      const staged = (await this.page.locator('.modal, [role="dialog"], ngb-modal-window, .offcanvas').locator('visible=true').last().locator('tbody tr').allInnerTexts().catch(() => [])).map((t) => t.replace(/\s+/g, ' ').trim());
+      console.log(`customer: KYC documents staged ${JSON.stringify(staged)}`);
       // close the KYC dialog
       const done = this.page.getByRole('button', { name: /^\s*Done\s*$/ }).locator('visible=true').last();
       if (await done.isVisible({ timeout: 2_000 }).catch(() => false)) {
@@ -174,6 +163,36 @@ class CustomerRegistrationPage extends StockInwardBasePage {
       }
     }
     throw new Error(`no address-line field matched ${JSON.stringify(labels)}`);
+  }
+
+  /** One KYC document inside the open "KYC Documents" dialog: type, number when the input is enabled, file, Add Document. */
+  async attachKycDocument(doc) {
+    await this.pickDocType(doc.type);
+    const docNo = this.page.locator('xpath=//label[contains(normalize-space(.),"Document No")]/following::input[1]').first();
+    if (doc.number && (await docNo.isVisible({ timeout: 1_000 }).catch(() => false))) {
+      // Document No stays DISABLED for Aadhar Card on qa since Nov 2026
+      // (17-11-2026: type selected, input disabled after 15 s, three option-list
+      // re-picks changed nothing, and Add Document / CreateCustomer accept the
+      // document without a number); it IS enabled for Pan Card (03-12-2026).
+      // One re-pick through the option list in case the type pick only echoed
+      // the label, then the number goes in only when the input is enabled
+      if (!(await docNo.isEnabled().catch(() => false))) {
+        await this.page.waitForTimeout(1_500);
+        if (!(await docNo.isEnabled().catch(() => false))) {
+          await this.page.keyboard.press('Escape').catch(() => {});
+          await this.pickDocType(doc.type, { viaList: true }).catch((e) => console.log(`customer: document type re-pick failed (${String(e).split('\n')[0].slice(0, 100)})`));
+        }
+      }
+      if (await docNo.isEnabled().catch(() => false)) { await docNo.fill(String(doc.number)); await docNo.blur().catch(() => {}); }
+      else console.log(`customer: Document No is disabled for ${doc.type} (qa, Nov 2026) - the document goes in without a number`);
+    }
+    // no Browse click - the native picker would hang; set the hidden file
+    // input directly, then Add Document
+    await this.page.locator('input[type="file"]').last().setInputFiles(doc.file);
+    await this.settle(1_000);
+    await this.page.getByRole('button', { name: 'Add Document' }).click();
+    await this.settle(1_500);
+    console.log(`customer: document ${doc.type}${doc.number ? ` ${doc.number}` : ''} attached (${String(doc.file).split(/[\\/]/).pop()})`);
   }
 
   async pickDocType(type, { viaList = false } = {}) {
