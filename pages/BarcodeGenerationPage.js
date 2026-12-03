@@ -24,6 +24,34 @@ class BarcodeGenerationPage extends StockInwardBasePage {
     await this.addBtn.waitFor({ state: 'visible', timeout: T(30_000) });
   }
 
+  /**
+   * 03-12-2026: Submit now asks instead of refusing when the tag is lighter
+   * than the lot's minimum - a "Confirmation" modal ("Lot NN365-1: Gross
+   * Weight 50.000 g is less than the minimum 98.000 g; ... Do you want to
+   * continue?") with Cancel / Ok, and the save request fires only after Ok
+   * (user 03-12: click Ok, keep the entered weight). Armed right after each
+   * Submit click; no modal within the window is a no-op.
+   */
+  async acceptSubmitConfirmation(ms = 10_000) {
+    const dialog = this.page.locator('.modal, [role="dialog"], ngb-modal-window, .swal2-popup').locator('visible=true')
+      .filter({ hasText: /Do you want to continue|Confirmation/i }).last();
+    const until = Date.now() + ms;
+    while (Date.now() < until) {
+      if (await dialog.isVisible().catch(() => false)) {
+        const text = ((await dialog.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+        const ok = dialog.getByRole('button', { name: /^\s*(Ok|OK|Yes|Continue)\s*$/i }).last();
+        if (await ok.isVisible().catch(() => false)) {
+          await ok.click({ timeout: 5_000 }).catch(() => {});
+          console.log(`barcode: Submit confirmation accepted with Ok - "${text.slice(0, 220)}"`);
+          this.lastSubmitConfirmation = text;
+          return text;
+        }
+      }
+      await this.page.waitForTimeout(250);
+    }
+    return '';
+  }
+
   /** Generate one tag from a lot. Returns the save-response body. */
   async generateTag({
     itemType = 'Metal',
@@ -208,6 +236,7 @@ class BarcodeGenerationPage extends StockInwardBasePage {
     this._lotSerialResp = this.page.waitForResponse((q) => /GetBarcodeGenerationByLotSerial\b/i.test(q.url()) && q.request().method() === 'POST', { timeout: 60_000 }).catch(() => null);
     this._lotSerialResp.catch(() => {});
     await this.submitBtn.click();
+    this.acceptSubmitConfirmation().catch(() => {}); // the minimum-weight Confirmation modal (03-12-2026) gates the save until Ok
     let r = await Promise.race([resp, refusal(T(8_000)).then((t) => (t ? { refused: t } : resp))]);
     if (r && r.refused) {
       if (!requestSent) await this.page.waitForTimeout(1_500); // the request can trail the alert by a beat
@@ -241,6 +270,7 @@ class BarcodeGenerationPage extends StockInwardBasePage {
             return '';
           };
           await this.submitBtn.click();
+          this.acceptSubmitConfirmation().catch(() => {}); // the minimum-weight Confirmation modal (03-12-2026) gates the save until Ok
           r = await Promise.race([resp2, refusal2(T(8_000)).then((t) => (t ? { refused: t } : resp2))]);
           if (r && r.refused) throw new Error(`Barcode Submit refused again by the app after the gross weight was raised to ${want} g: "${r.refused}" (lot ${lotNo}, ${lotPcs ?? '?'} pcs / ${lotWeight ?? '?'} g)`);
         } else {
@@ -263,6 +293,7 @@ class BarcodeGenerationPage extends StockInwardBasePage {
         const resp2 = this.page.waitForResponse(isSave, { timeout: 120_000 }).catch(() => null);
         toast = this.watchSaveToast(130_000);
         await this.submitBtn.click();
+        this.acceptSubmitConfirmation().catch(() => {}); // the minimum-weight Confirmation modal (03-12-2026) gates the save until Ok
         r = await resp2;
       }
     }
