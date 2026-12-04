@@ -39,6 +39,7 @@ const { RateFixWorkflowPage } = require('../pages/RateFixWorkflowPage');
 const { UnregisteredPurchasePage } = require('../pages/UnregisteredPurchasePage');
 const { AccountsPayableChequePage } = require('../pages/AccountsPayableChequePage');
 const { EmaReportPage } = require('../pages/EmaReportPage');
+const { PrintBuilderPage } = require('../pages/PrintBuilderPage');
 
 /**
  * Import { test, expect } from here instead of '@playwright/test' and page
@@ -266,6 +267,10 @@ const test = base.test.extend({
 
   emaReport: async ({ page }, use) => {
     await use(new EmaReportPage(page));
+  },
+
+  printBuilder: async ({ page }, use) => {
+    await use(new PrintBuilderPage(page));
   },
 });
 
