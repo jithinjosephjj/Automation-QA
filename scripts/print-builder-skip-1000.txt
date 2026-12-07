@@ -1,0 +1,47 @@
+Account Receivable
+AccountsPayable
+B2BMetalSalesReturn
+Cash Accept
+Cash Transfer
+Credit
+EMAEnrollment
+MeltingBarTransaction
+MeltingIssue
+MeltingReceipt
+OnlineEnrollment
+OrderEstimation
+Purchase Return
+Sales Return Registration
+Unregistered Purchase
+ADPPayment
+BarcodeRePrint
+Cheque Inward
+EMACollection
+Inhouse Remodel Receipt
+OnlineCollection
+Remodel Issue
+Sales Return Estimation
+Unregistered Purchase Estimation
+Cheque Request
+ChequeAccept
+ChequeDelivery
+ChequePrepare
+ChequeTransfer
+Bank Deposit
+Bank Transfer Accept
+BankTransfer
+Order Advance Registration
+ReserveEstimation
+SalesCreditItemDelivery
+Bandini Issue
+Sales Invoice
+InterStockAccept
+Internal Stock Accept
+Internal Stock Transfer
+LotGeneration
+InterStockTransfer
+Estimation
+Stone Assorting Issue
+Stone Assorting Receipt
+Stock Order Booking
+B2B Order Booking

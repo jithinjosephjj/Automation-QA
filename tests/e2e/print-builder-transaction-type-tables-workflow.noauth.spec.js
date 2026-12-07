@@ -56,9 +56,12 @@ const COLS = Number(process.env.PRINT_TABLE_COLS || 10);
 const SIZE = { x: process.env.PRINT_TABLE_X || '88.795', y: process.env.PRINT_TABLE_Y || '127.59', w: process.env.PRINT_TABLE_W || '616.41', h: process.env.PRINT_TABLE_H || '171', r: process.env.PRINT_TABLE_R || '0' };
 const ALL_TYPES = require(path.join(__dirname, '..', '..', 'fixtures', 'print-builder-transaction-types.json'));
 const ONLY = (process.env.PRINT_TYPES || '').split(',').map((s) => s.trim()).filter(Boolean);
-const TYPES = ONLY.length ? ALL_TYPES.filter((t) => ONLY.some((o) => o.toLowerCase() === t.toLowerCase())) : ALL_TYPES;
 // labels can be spaced differently from the list (Unregistered Purchase Estimation, 04-12-2026)
 const squeeze = (v) => String(v || '').replace(/\s+/g, '').toLowerCase();
+// PRINT_SKIP="Cash Accept,Sales Invoice" - types other people build (user 07-12-2026), matched ignoring spaces/case
+const SKIP = (process.env.PRINT_SKIP || '').split(',').map(squeeze).filter(Boolean);
+const TYPES = (ONLY.length ? ALL_TYPES.filter((t) => ONLY.some((o) => o.toLowerCase() === t.toLowerCase())) : ALL_TYPES)
+  .filter((t) => !SKIP.includes(squeeze(t)));
 const templateName = (type) => `${type}${SUFFIX}`;
 
 // Data Context, for the types that show one (Estimation: B2C | Retail | EMA) - user 04-12-2026: "it should be retail"
