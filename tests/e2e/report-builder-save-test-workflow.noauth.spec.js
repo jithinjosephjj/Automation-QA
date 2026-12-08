@@ -103,7 +103,9 @@ function csvRow(view, scenario, type, row) {
 /** Log a bug: screenshot now, a numbered entry in the state. Returns its id. */
 async function logBug(page, { title, reportType, transactionType, step, error, steps = [], expected = '', actual = '' }) {
   const bugs = state.readState().bugs || [];
-  const id = `RB-${String(bugs.length + 1).padStart(3, '0')}`;
+  // max + 1, not length + 1: a repaired state (bugs removed) must not reuse ids
+  const next = bugs.reduce((m, b) => Math.max(m, Number((String(b.id).match(/(\d+)$/) || [])[1]) || 0), 0) + 1;
+  const id = `RB-${String(next).padStart(3, '0')}`;
   fs.mkdirSync(BUG_DIR, { recursive: true });
   const file = path.join(BUG_DIR, `${id} ${safe(title)}.png`);
   await page.screenshot({ path: file, fullPage: false }).catch((e) => console.log(`bug ${id}: screenshot failed - ${firstLine(e)}`));
@@ -158,16 +160,23 @@ async function nameWidgetSave(rb, page, ctx, row, { extraWidgets = [] } = {}) {
   const name = await rb.uniqueReportName(baseName(ctx.type, row.dataset, ctx.view));
   row.reportName = name;
   const widgets = [];
-  const topW = await rb.setTopWidget(name);
-  widgets.push({ kind: 'top', ...topW });
-  for (const w of extraWidgets) {
-    const r = await rb.setCardWidget(w.index, w.name);
-    widgets.push({ kind: w.kind, ...r });
+  if (row.generateFailed) {
+    // "Action failed - Failed to generate preview": the Widget dialog never
+    // opens without a preview (ADPPayment / BarcodeRePrint, 07-12-2026) - the
+    // report is still named and saved, the widget step is reported as skipped
+    console.log(`${ctx.type}: the preview failed - widget skipped, saving the report anyway`);
+  } else {
+    const topW = await rb.setTopWidget(name);
+    widgets.push({ kind: 'top', ...topW });
+    for (const w of extraWidgets) {
+      const r = await rb.setCardWidget(w.index, w.name);
+      widgets.push({ kind: w.kind, ...r });
+    }
   }
   await rb.setReportName(name);
   const saved = await rb.save();
   row.widgets = widgets.map((w) => ({ kind: w.kind, name: w.name, checked: w.checked }));
-  row.widgetsSaved = widgets.map((w) => `${w.name}${w.checked ? '' : ' (box unticked)'}`).join(' | ');
+  row.widgetsSaved = row.generateFailed ? 'skipped (the preview failed)' : widgets.map((w) => `${w.name}${w.checked ? '' : ' (box unticked)'}`).join(' | ');
   row.saved = saved.ok;
   row.saveApi = saved.api; row.saveStatus = saved.status; row.saveMessage = saved.message; row.reportId = saved.id;
   row.saveResult = saved.ok ? `Saved (${saved.message || 'ok'})` : `FAILED (${saved.message || saved.toasts.map((t) => t.t).join(' | ') || 'no save API'})`;
@@ -178,13 +187,26 @@ async function nameWidgetSave(rb, page, ctx, row, { extraWidgets = [] } = {}) {
     throw new Error(`save failed: ${saved.message || saved.toasts.map((t) => t.t).join(' | ') || 'no save API'}`);
   }
   // settings kept after the save? (05-12-2026: widget boxes came back unticked)
-  const postTop = await rb.widgetToggle.isChecked().catch(() => null);
+  const postTop = row.generateFailed ? null : await rb.widgetToggle.isChecked().catch(() => null);
   row.postSave = { topWidgetTicked: postTop, subtitle: saved.subtitle, button: saved.button };
   if (postTop === false) {
     row.bugIds.push(await logBug(page, { title: `${VIEW_LABEL[ctx.view]} report: the Widget checkbox is unticked again after Save (${ctx.type})`, reportType: VIEW_LABEL[ctx.view], transactionType: ctx.type, step: 'after Save', error: 'top-bar Widget checkbox came back unticked', steps: ctx.steps.concat(['Tick Widget, name it, Save the report', 'Look at the Widget checkbox after the save']), expected: 'The Widget box stays ticked with "Widget ✓ – <name>"', actual: 'The Widget box is unticked after the save' }));
   }
   if (!/Published/i.test(saved.subtitle || '')) console.log(`${ctx.type}: subtitle after save reads "${saved.subtitle}"`);
   return saved;
+}
+
+// the worker's shared browser context is recycled every N built items: it
+// otherwise lives for the whole run and the browser died of memory on this
+// 8 GB laptop after ~260 reports (07-12-2026, 550 MB free)
+const CONTEXT_EVERY = Number(process.env.REPORT_CONTEXT_EVERY || 20);
+let builtSinceRecycle = 0;
+async function recycleContext(page) {
+  builtSinceRecycle++;
+  if (builtSinceRecycle < CONTEXT_EVERY) return;
+  builtSinceRecycle = 0;
+  console.log(`memory: closing the browser context after ${CONTEXT_EVERY} items - the next item opens a fresh one`);
+  await page.context().close().catch(() => {});
 }
 
 /** Shared skeleton: one report of `view` for `type`; `body` fills the row. */
@@ -221,6 +243,7 @@ async function runItem({ loginPage, reportBuilder: rb, page }, view, type, body)
       saveRow(view, type, row);
       csvRow(view, row.scenario, type, row);
       if (row.scenario2) csvRow(view, row.scenario2.scenario, type, row.scenario2);
+      await recycleContext(page);
       return;
     } catch (e) {
       lastError = e;
@@ -230,6 +253,8 @@ async function runItem({ loginPage, reportBuilder: rb, page }, view, type, body)
         row.bugIds.push(await logBug(page, { title: `${VIEW_LABEL[view]} report for ${type}: ${row.error.replace(/^report builder: /, '')}`, reportType: VIEW_LABEL[view], transactionType: type, step: ctx.step || 'build', error: e, steps: ctx.steps, expected: 'The report builds, generates, saves its widget and saves' }));
       }
       if (row.saved) break; // the report exists: no second copy
+      if (row.generateFailed) break; // the app refused the preview: a retry repeats the same refusal
+      if (/Menu Not Found|Setup required|enable the report menu/i.test(row.saveMessage || row.error || '')) break; // no report menu for this type on qa
     }
   }
   saveRow(view, type, row);
@@ -267,6 +292,7 @@ async function tabularBody(rb, page, ctx, row) {
   ctx.step = 'generate';
   const gen = await rb.generate();
   row.toasts.push(...gen.toasts.map((t) => t.t));
+  row.generateFailed = gen.toasts.some((t) => /Action failed|Load failed|Failed to generate|Failed to load/i.test(t.t));
   const grouped = new RegExp(`${section.name}\\s*:`, 'i').test(gen.text);
   const summary = /Summary\s*Count\s*:\s*\d+/i.test(gen.text) || /Count\s*:\s*\d+/i.test(gen.text);
   row.generated = grouped;
@@ -286,19 +312,24 @@ async function summaryBody(rb, page, ctx, row) {
   ctx.steps.push(`Dataset "${dataset}"`);
   ctx.step = 'fields';
   const group = pickField(fields, DEFAULT_FIELDS.org, 'dimension');
-  const measure = pickField(fields, DEFAULT_FIELDS.measure, 'measure', [group.name]);
+  // a dataset without a numeric field (CAD ProcessApproval Details, 07-12-2026)
+  // summarizes a dimension with Count Records instead
+  let measure = pickField(fields, DEFAULT_FIELDS.measure, 'measure', [group.name]);
+  const countOnly = !measure.name;
+  if (countOnly) measure = pickField(fields, ['ReceiptNo'], 'dimension', [group.name]);
   if (!group.name || !measure.name) throw new Error(`fields missing: group ${group.name}, measure ${measure.name} (${fields.filter((f) => f.kind === 'measure').length} measures)`);
   await rb.dragField(group.name, 0);
   await rb.dragField(measure.name, 1);
-  row.fieldsUsed = `Group By: ${group.name}; Summarize: ${measure.name} (Sum)${group.fallback || measure.fallback ? ' (fallback fields)' : ''}`;
+  row.fieldsUsed = `Group By: ${group.name}; Summarize: ${measure.name} (${countOnly ? 'Count Records - no measure in the dataset' : 'Sum'})${group.fallback || measure.fallback ? ' (fallback fields)' : ''}`;
   ctx.steps.push(`Drag ${row.fieldsUsed}`);
-  const fn = await rb.setChipFunction(1, 0, 'Sum');
+  const fn = await rb.setChipFunction(1, 0, countOnly ? 'Count Records' : 'Sum');
   row.functionOptions = fn.options;
   if (!fn.picked) row.bugIds.push(await logBug(page, { title: `Summary: the Summarize chip offers no Sum function (${ctx.type})`, reportType: 'Summary', transactionType: ctx.type, step: 'summarize function', error: `options ${JSON.stringify(fn.options)}`, steps: ctx.steps.concat(['Open the "Please Select" dropdown on the Summarize chip']), expected: 'Max, Std Dev, Sum, Variance, Average, Min, Count are offered and Sum can be chosen' }));
   const sparklinesBefore = await rb.switchState('Sparklines');
   ctx.step = 'generate';
   const gen = await rb.generate();
   row.toasts.push(...gen.toasts.map((t) => t.t));
+  row.generateFailed = gen.toasts.some((t) => /Action failed|Load failed|Failed to generate|Failed to load/i.test(t.t));
   const breakdown = new RegExp(`Breakdown by ${group.name}`, 'i').test(gen.text);
   const groups = (gen.text.match(/(\d+)\s*groups?/i) || [])[1];
   row.generated = breakdown;
@@ -312,7 +343,7 @@ async function summaryBody(rb, page, ctx, row) {
   const breakdownToggle = toggles.find((t) => /Breakdown/i.test(t.context)) || toggles[0];
   const name = await rb.uniqueReportName(baseName(ctx.type, dataset, ctx.view));
   const extra = breakdownToggle ? [{ index: breakdownToggle.index, name: `${name} - Summary Breakdown`, kind: 'breakdown' }] : [];
-  if (!breakdownToggle) row.bugIds.push(await logBug(page, { title: `Summary: the Breakdown table has no Widget checkbox (${ctx.type})`, reportType: 'Summary', transactionType: ctx.type, step: 'Breakdown widget', error: 'no sr-widget-toggle in the generated preview', steps: ctx.steps, expected: 'A Widget checkbox on the Breakdown table header' }));
+  if (!breakdownToggle && !row.generateFailed) row.bugIds.push(await logBug(page, { title: `Summary: the Breakdown table has no Widget checkbox (${ctx.type})`, reportType: 'Summary', transactionType: ctx.type, step: 'Breakdown widget', error: 'no sr-widget-toggle in the generated preview', steps: ctx.steps, expected: 'A Widget checkbox on the Breakdown table header' }));
   const saved = await nameWidgetSave(rb, page, ctx, row, { extraWidgets: extra });
   const after = await rb.cardWidgetToggles();
   const sparklinesAfter = await rb.switchState('Sparklines');
@@ -344,10 +375,22 @@ async function summaryScenario2(rb, page, ctx, row, groupName, measureName) {
     s2.widgetsSaved = `${mw.name}${mw.checked ? '' : ' (box unticked)'}`;
     if (!new RegExp(`_${row.reportName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`).test(mw.prefilled || '')) console.log(`${ctx.type}: metric widget pre-filled "${mw.prefilled}" (expected "<Field>_${row.reportName}")`);
     ctx.step = 'Update';
+    // the app's Update checks the report name against every saved report, its
+    // own included, and refuses "Name … Duplicated" (05-12 baseline, 07-12 run):
+    // user 07-12-2026 "summary report, name should not duplicate - save should
+    // work" -> the report gets the next free R-name before Update
+    const base0 = row.reportName.replace(/ R\d+$/, '');
+    const taken = new Set(((await rb.allReports()) || []).map((r) => squeeze(r.name)).concat(squeeze(row.reportName)));
+    let renamed = `${base0} R2`;
+    for (let i = 2; taken.has(squeeze(renamed)) && i < 100; i++) renamed = `${base0} R${i + 1}`;
+    console.log(`${ctx.type}: scenario 2 renames the report to "${renamed}" before Update (${taken.size} names known)`);
+    await rb.setReportName(renamed);
+    s2.renamedTo = renamed;
     const upd = await rb.save();
     s2.toasts.push(...upd.toasts.map((t) => t.t));
+    if (upd.ok && s2.renamedTo) { s2.reportName = renamed; row.reportName = renamed; row.renamedOnUpdate = renamed; }
     s2.saved = upd.ok; s2.saveApi = upd.api; s2.saveStatus = upd.status; s2.saveMessage = upd.message;
-    s2.saveResult = upd.ok ? `Updated (${upd.message || 'ok'})` : `UPDATE FAILED (${upd.message || upd.toasts.map((t) => t.t).join(' | ') || 'no API'})`;
+    s2.saveResult = upd.ok ? `Updated (${upd.message || 'ok'})${s2.renamedTo ? ` as "${s2.renamedTo}"` : ''}` : `UPDATE FAILED (${upd.message || upd.toasts.map((t) => t.t).join(' | ') || 'no API'})${s2.renamedTo ? ` even renamed to "${s2.renamedTo}"` : ''}`;
     if (!upd.ok) {
       s2.bugIds.push(await logBug(page, { title: `Summary scenario 2: Update after + Add Metric fails for ${ctx.type}`, reportType: 'Summary', transactionType: ctx.type, step: 'Update', error: upd.message || upd.toasts.map((t) => t.t).join(' | ') || 'no Update API answered', steps: ctx.steps.concat(['Save the report', 'Click to Generate again', '+ Add Metric', 'Tick Widget on one metric card, keep the pre-filled name, Save', 'Click Update']), expected: '"Saved successfully" and the metric widget kept' }));
       s2.error = s2.saveResult;
@@ -368,7 +411,9 @@ async function pivotBody(rb, page, ctx, row) {
   ctx.step = 'fields';
   const rowF = pickField(fields, DEFAULT_FIELDS.org, 'dimension');
   const colF = pickField(fields, DEFAULT_FIELDS.time, 'date', [rowF.name]).name ? pickField(fields, DEFAULT_FIELDS.time, 'date', [rowF.name]) : pickField(fields, DEFAULT_FIELDS.time, 'dimension', [rowF.name]);
-  const valF = pickField(fields, DEFAULT_FIELDS.measure, 'measure');
+  let valF = pickField(fields, DEFAULT_FIELDS.measure, 'measure');
+  const countOnly = !valF.name;
+  if (countOnly) valF = pickField(fields, ['ReceiptNo'], 'dimension', [rowF.name, colF.name]);
   if (!rowF.name || !colF.name || !valF.name) throw new Error(`fields missing: row ${rowF.name}, column ${colF.name}, value ${valF.name}`);
   await rb.takeToasts();
   await rb.dragField(rowF.name, 0);
@@ -376,16 +421,17 @@ async function pivotBody(rb, page, ctx, row) {
   await rb.dragField(valF.name, 2);
   const dropToasts = await rb.takeToasts();
   row.toasts.push(...dropToasts.map((t) => t.t));
-  row.fieldsUsed = `Row: ${rowF.name}; Column: ${colF.name}; Values: ${valF.name} (Sum)${rowF.fallback || colF.fallback || valF.fallback ? ' (fallback fields)' : ''}`;
+  row.fieldsUsed = `Row: ${rowF.name}; Column: ${colF.name}; Values: ${valF.name} (${countOnly ? 'Count - no measure in the dataset' : 'Sum'})${rowF.fallback || colF.fallback || valF.fallback ? ' (fallback fields)' : ''}`;
   ctx.steps.push(`Drag ${row.fieldsUsed}`);
   if (dropToasts.some((t) => /not found|error|failed/i.test(t.t))) row.bugIds.push(await logBug(page, { title: `Pivot: "${dropToasts.find((t) => /not found|error|failed/i.test(t.t)).t}" toast when fields are dropped (${ctx.type})`, reportType: 'Pivot', transactionType: ctx.type, step: 'drop fields', error: dropToasts.map((t) => t.t).join(' | '), steps: ctx.steps, expected: 'The chips land without an error toast' }));
-  const fn = await rb.setChipFunction(2, 0, 'Sum');
+  const fn = await rb.setChipFunction(2, 0, countOnly ? /Count/ : 'Sum');
   row.functionOptions = fn.options;
   if (!fn.picked && !fn.missing) row.bugIds.push(await logBug(page, { title: `Pivot: the Values chip function dropdown shows "No items found" (${ctx.type})`, reportType: 'Pivot', transactionType: ctx.type, step: 'values function', error: `options ${JSON.stringify(fn.options)}`, steps: ctx.steps.concat(['Open the "Please Select" dropdown on the Values chip']), expected: 'Sum / Average / Count / Max / Min are offered' }));
   row.aggregation = (await rb.page.locator('.rb-right-section').filter({ hasText: /Aggregation/ }).locator('.active, [class*="active"]').first().textContent().catch(() => '')) || 'Sum (default)';
   ctx.step = 'generate';
   const gen = await rb.generate();
   row.toasts.push(...gen.toasts.map((t) => t.t));
+  row.generateFailed = gen.toasts.some((t) => /Action failed|Load failed|Failed to generate|Failed to load/i.test(t.t));
   const matrix = new RegExp(`${rowF.name}\\s*×\\s*${colF.name}`, 'i').test(gen.text) || /×/.test(gen.text);
   const grand = /Grand Total/i.test(gen.text);
   row.generated = matrix && grand;
@@ -403,12 +449,15 @@ async function analyticsBody(rb, page, ctx, row, chartType) {
   ctx.steps.push(`Dataset "${dataset}"`);
   ctx.step = 'fields';
   const x = pickField(fields, DEFAULT_FIELDS.org, 'dimension');
-  const y = pickField(fields, DEFAULT_FIELDS.measure, 'measure');
+  let y = pickField(fields, DEFAULT_FIELDS.measure, 'measure');
+  const countOnly = !y.name;
+  if (countOnly) y = pickField(fields, ['ReceiptNo'], 'dimension', [x.name]);
   const drill = pickField(fields, DEFAULT_FIELDS.time, 'date', [x.name]).name ? pickField(fields, DEFAULT_FIELDS.time, 'date', [x.name]) : pickField(fields, DEFAULT_FIELDS.time, 'dimension', [x.name]);
   if (!x.name || !y.name) throw new Error(`fields missing: x ${x.name}, y ${y.name}`);
   await rb.dragField(x.name, 0);
   await rb.dragField(y.name, 1);
-  row.fieldsUsed = `X-Axis: ${x.name}; Y-Axis: ${y.name} (Sum); Drill Down: ${drill.name || '-'}${x.fallback || y.fallback || drill.fallback ? ' (fallback fields)' : ''}`;
+  if (countOnly) await rb.setChipFunction(1, 0, /Count/).catch((e) => console.log(`${ctx.type}: Y function - ${firstLine(e)}`));
+  row.fieldsUsed = `X-Axis: ${x.name}; Y-Axis: ${y.name} (${countOnly ? 'Count - no measure in the dataset' : 'Sum'}); Drill Down: ${drill.name || '-'}${x.fallback || y.fallback || drill.fallback ? ' (fallback fields)' : ''}`;
   ctx.steps.push(`Drag ${row.fieldsUsed}`);
   ctx.step = 'chart type';
   row.chartType = chartType;
@@ -422,6 +471,7 @@ async function analyticsBody(rb, page, ctx, row, chartType) {
   ctx.step = 'generate';
   const gen = await rb.generate();
   row.toasts.push(...gen.toasts.map((t) => t.t));
+  row.generateFailed = gen.toasts.some((t) => /Action failed|Load failed|Failed to generate|Failed to load/i.test(t.t));
   const info = await rb.chartInfo();
   row.generated = info.charts > 0;
   row.generateNote = `${info.charts} chart(s), ${info.points} point(s); ${info.summaryCard || 'no SUM card'}; breadcrumb "${info.breadcrumb}"`;
@@ -467,7 +517,9 @@ test.describe('Report Builder - save test per transaction type - Workflow', () =
     const insights = await rb.insightsCounts();
     const modules = await rb.insightsModules();
     console.log(`Intellegence Insights counts: ${JSON.stringify(insights)}; modules ${JSON.stringify(modules)}`);
-    state.writeState({ countsBefore: counts, insightsBefore: insights, modulesBefore: modules, liveTypes: live, liveTypesAdded: added, liveTypesGone: gone });
+    // a resumed run keeps the original baseline; its own counts go to countsAtResume
+    if (resume) state.writeState({ countsAtResume: counts, insightsAtResume: insights, liveTypes: live, liveTypesAdded: added, liveTypesGone: gone });
+    else state.writeState({ countsBefore: counts, insightsBefore: insights, modulesBefore: modules, liveTypes: live, liveTypesAdded: added, liveTypesGone: gone });
     expect(live.length, 'transaction types offered').toBeGreaterThan(0);
     expect(counts.total, 'Total Reports tile').not.toBeNull();
   });

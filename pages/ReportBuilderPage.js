@@ -102,6 +102,20 @@ class ReportBuilderPage extends BasePage {
 
   // ------------------------------------------------------------------ common
 
+  /** Set an input's value by page script with the input/change events Angular listens to (first visible match of `selector`). */
+  async setInputByScript(selector, value) {
+    await this.page.evaluate(({ selector, value }) => {
+      const el = [...document.querySelectorAll(selector)].find((e) => e.offsetParent);
+      if (!el) throw new Error(`no visible ${selector}`);
+      el.focus();
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(el, value);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.blur();
+    }, { selector, value });
+  }
+
   /** Toasts shown since the last call (and clears them). */
   async takeToasts() {
     return this.page.evaluate(() => { const t = window.__rbToasts || []; window.__rbToasts = []; return t; }).catch(() => []);
@@ -539,7 +553,12 @@ class ReportBuilderPage extends BasePage {
     await input.waitFor({ state: 'visible', timeout: T(10_000) });
     const prefilled = await input.inputValue().catch(() => '');
     if (name) {
-      await input.fill(name);
+      try {
+        await input.fill(name, { timeout: T(10_000) });
+      } catch (e) {
+        console.log(`report builder: widget name fill stalled (${firstLine(e)}) - setting it by script`);
+        await this.setInputByScript('.modal-content input[type="text"]', name);
+      }
       const got = await input.inputValue();
       if (got !== name) { await input.press('Control+a'); await input.type(name); }
     }
@@ -592,8 +611,16 @@ class ReportBuilderPage extends BasePage {
   /** Report name box (top left), verified. */
   async setReportName(name) {
     await this.reportName.waitFor({ state: 'visible', timeout: T(15_000) });
-    await this.reportName.click({ timeout: T(10_000) });
-    await this.reportName.fill(name);
+    try {
+      await this.reportName.click({ timeout: T(10_000) });
+      await this.reportName.fill(name, { timeout: T(10_000) });
+    } catch (e) {
+      // a locator action that starts under the transparent spinner overlay
+      // hands over to the fixture's overlay handler and can sit past its
+      // timeout (Credit / Pivot, 07-12-2026): set the value by page script
+      console.log(`report builder: report name box click/fill stalled (${firstLine(e)}) - setting it by script`);
+      await this.setInputByScript('input[formcontrolname="reportName"]', name);
+    }
     let got = await this.reportName.inputValue();
     if (got !== name) {
       await this.reportName.press('Control+a');
@@ -628,7 +655,9 @@ class ReportBuilderPage extends BasePage {
    */
   async save() {
     await this.takeToasts();
-    const resp = this.page.waitForResponse((r) => ['POST', 'PUT'].includes(r.request().method()) && /ReportManagement\/(Create|Update|Save)ReportManagementTemplate/i.test(r.url()), { timeout: T(120_000) }).catch(() => null);
+    // Create answers on CreateReportManagementTemplate; an Update on another
+    // ReportManagement call (its toast "Done Updated successfully!", 07-12-2026)
+    const resp = this.page.waitForResponse((r) => ['POST', 'PUT'].includes(r.request().method()) && /ReportManagement\/(Create|Update|Save|Publish)\w*/i.test(r.url()) && !/Validate/i.test(r.url()), { timeout: T(120_000) }).catch(() => null);
     const which = (await this.hasButton(/^Update$/)) ? 'Update' : 'Save';
     await this.clickButton(which === 'Update' ? /^Update$/ : /^Save$/, { what: which });
     const failed = this.page.locator('.p-toast-message').filter({ hasText: /failed|error|already exists|required|duplicat/i }).first();
@@ -650,7 +679,9 @@ class ReportBuilderPage extends BasePage {
     const subtitle = await this.subtitle();
     const id = this.savedReportId();
     const msg = body && (body.message || body.error || body.raw || '');
-    const ok = !!api && status < 400 && /saved|updated|success/i.test(String(msg)) && !toasts.some((t) => /failed|error|already exists/i.test(t.t));
+    const successToast = toasts.some((t) => /saved successfully|updated successfully/i.test(t.t));
+    const failToast = toasts.some((t) => /failed|error|already exists/i.test(t.t));
+    const ok = ((!!api && status < 400 && /saved|updated|success/i.test(String(msg))) || successToast) && !failToast;
     console.log(`report builder: ${which} -> ${api ? `${status} ${api} "${msg}"` : 'NO save API answered'}; toasts ${JSON.stringify(toasts.map((t) => t.t))}; button "${button}"; subtitle "${subtitle}"${id ? `; id ${id}` : ''}`);
     return { ok, which, api, status, body, message: String(msg || ''), toasts, button, subtitle, id };
   }
