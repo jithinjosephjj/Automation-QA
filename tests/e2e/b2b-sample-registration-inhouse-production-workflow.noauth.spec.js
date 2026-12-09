@@ -54,6 +54,7 @@ const DATA = {
     grossWeight: 50,
   },
   registration: {
+    sampleRefType: 'B2B Order',
     itemType: 'Metal',
     sample: { article: 'Tendulkar', purity: '91.6', pieces: 1, grossWeight: 12, rate: 25000 },
   },
@@ -136,6 +137,7 @@ test.describe('B2B Sample Registration - Inhouse - Production - Workflow', () =>
     // this variant registers the sample SEPARATELY against the order no
     const sampleNo = await sampleWorkflow.registerSample({
       orderNo,
+      sampleRefType: DATA.registration.sampleRefType,
       itemType: DATA.registration.itemType,
       sample: DATA.registration.sample,
       image: DEMO_FILES.image2,

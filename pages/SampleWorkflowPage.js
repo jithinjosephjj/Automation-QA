@@ -90,16 +90,22 @@ class SampleWorkflowPage extends StockInwardBasePage {
 
   /**
    * Sample Registration (/sls/app-sample-setup, "Sample Registration" tab):
-   * register a sample AGAINST an existing B2B order. Sample Ref Type is
-   * preset "B2B Order"; pick Item Type, then the order in the "RC No."
+   * register a sample AGAINST an existing B2B order. Pick Sample Ref Type
+   * ("B2B Order" - no longer preset since 09-12-2026), Item Type, then the order in the "RC No."
    * TYPEAHEAD (slow server search - open, let it load, then type and wait;
    * verified manually by the QA lead with BB50). The order's rows land in
    * a "Sample Details" grid - check the row, Next, Submit.
    * Returns the registered sample no.
    */
-  async registerSample({ orderNo, itemType = 'Metal', sample, image }) {
+  async registerSample({ orderNo, sampleRefType = 'B2B Order', itemType = 'Metal', sample, image }) {
     await this.openTab('/sls/app-sample-setup', 'Sample Registration');
     await this.clickVisibleAdd();
+
+    // Sample Ref Type is no longer preset (09-12-2026: opens "Please Select"
+    // with B2B Order / B2C Order / Retail Order) - pick it first, it scopes
+    // the RC No. list. pickByLabel skips when the value is already set.
+    await this.pickByLabel('Sample Ref Type', sampleRefType, { exact: true });
+    await this.settle(1_000);
 
     await this.pick('itemType', itemType, { exact: true });
 
