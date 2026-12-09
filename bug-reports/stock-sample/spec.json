@@ -1,0 +1,24 @@
+{
+  "navPath": "Sales & Distribution → B2B → Sample → Sample Registration",
+  "bugDesc": "Stock Sample tag lookup shows 'Not found' for every valid stock tag",
+  "alsoIn": [],
+  "steps": [
+    "1. Login as admin (Business Unit Cochin; the same happens at Kakkanad).",
+    "2. Navigate to: Sales & Distribution → B2B → Sample → Sample Registration.",
+    "3. Click Add New Record.",
+    "4. Select Sample Ref Type 'B2B Order', Item Type 'Metal' and an order in RC No. (e.g. B101, customer Luxurio).",
+    "5. Tick the order row in Sample Details to open the Add Sample panel.",
+    "6. Change Sample Type from 'Customer Sample' to 'Stock Sample'.",
+    "7. Enter a newly generated stock tag in Tag Number (2026-07-1400087: Metal Inward 1261 → Lot NN407 → Barcode at Kakkanad, not sold or issued) and press Enter."
+  ],
+  "actual": "A 'Not found' toast says 'Stock record for tag 2026-07-1400087 not found.' and the Stock Tag Item details do not load, so the stock sample cannot be added. The call POST Sample/GetStockTagForSample (sent: tagNo, item type Metal, isExt false) returns HTTP 501 with errorCode 1002. The same response comes back for every tag tried: 2026-07-1100003, 2026-07-1400001, 2026-07-0200102, 2026-07-0700010, 2026-07-0600005 and 2026-07-0200189 (counter-allocated and transferred tags included), at both Cochin and Kakkanad.",
+  "expected": "A valid tag that is in stock should be found. Its item details should load into Stock Tag Item, so the stock sample can be added with 'Add Items' and the sample registration submitted.",
+  "screenshots": [
+    {
+      "path": "D:\\OneDrive - Sioniq Tech Private Limited\\QA Automation\\Playwright Automation\\bug-reports\\stock-sample\\stock-sample-tag-not-found.png",
+      "title": "Sample Registration",
+      "caption": "Stock Sample with Tag Number 2026-07-1400087: 'Stock record for tag 2026-07-1400087 not found.'"
+    }
+  ],
+  "outDir": "D:\\OneDrive - Sioniq Tech Private Limited\\QA Automation\\Playwright Automation\\bug-reports\\stock-sample"
+}

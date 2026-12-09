@@ -97,7 +97,7 @@ class SampleWorkflowPage extends StockInwardBasePage {
    * a "Sample Details" grid - check the row, Next, Submit.
    * Returns the registered sample no.
    */
-  async registerSample({ orderNo, sampleRefType = 'B2B Order', itemType = 'Metal', sample, image }) {
+  async registerSample({ orderNo, sampleRefType = 'B2B Order', itemType = 'Metal', sample, stockTagNo, image }) {
     await this.openTab('/sls/app-sample-setup', 'Sample Registration');
     await this.clickVisibleAdd();
 
@@ -137,18 +137,11 @@ class SampleWorkflowPage extends StockInwardBasePage {
     await this.checkRow(orderNo);
     await this.settle(2_500);
 
-    await this.pickByLabel('Group Category', sample.groupCategory || 'Gold', { exact: true }).catch(() => {});
-    await this.pickByLabel('Category', sample.category || 'Ring', { exact: true }).catch(() => {});
-    await this.pickByLabel('Article', sample.article, { search: true });
-    await this.pickByLabel('Purity', sample.purity);
-    await this.fillByLabel('No. of Pcs', sample.pieces ?? 1).catch(() => {});
-    const gross = this.page.locator('#grossWeight');
-    await gross.fill(String(sample.grossWeight));
-    await gross.blur();
-    const rate = this.page.locator('#rate');
-    await rate.fill(String(sample.rate));
-    await rate.blur();
-    await this.settle(1_500);
+    if (stockTagNo) {
+      await this.fillStockSampleTag(stockTagNo);
+    } else {
+      await this.fillCustomerSampleItem(sample);
+    }
 
     // demo image via the PANEL's own Add Files control
     if (image) await this.attachFileViaAddFiles(image, { last: true });
@@ -156,10 +149,20 @@ class SampleWorkflowPage extends StockInwardBasePage {
     // panel commit: Add Items -> Items Added row -> the panel's Submit
     // closes the panel; the WIZARD then still needs Next -> Submit to save
     // (QA lead, 01-09-2026)
-    await this.page.getByRole('button', { name: 'Add Items' }).locator('visible=true').last().click();
-    const added = this.rowMatcher(sample.article).first();
-    await added.waitFor({ state: 'visible', timeout: 20_000 });
-    console.log('registration panel: sample listed under Items Added');
+    if (stockTagNo) {
+      // a stock tag lands in "Items Added" by itself once loaded ("Loaded from
+      // stock tag ... Single-piece tag, so every detail is fixed") - the panel
+      // has NO Add Items button then (09-12-2026)
+      const row = this.page.locator('h5', { hasText: 'Items Added' }).last()
+        .locator('xpath=following::table[1]//tbody/tr').first();
+      await row.waitFor({ state: 'visible', timeout: 20_000 });
+      console.log(`registration panel: stock tag listed under Items Added (${(await row.innerText()).replace(/\s+/g, ' ').trim().slice(0, 100)})`);
+    } else {
+      await this.page.getByRole('button', { name: 'Add Items' }).locator('visible=true').last().click();
+      const added = this.rowMatcher(sample.article).first();
+      await added.waitFor({ state: 'visible', timeout: 20_000 });
+      console.log('registration panel: sample listed under Items Added');
+    }
     await this.page.getByRole('button', { name: 'Submit' }).locator('visible=true').last().click();
     await this.waitForIdle();
     await this.settle(2_500);
@@ -177,6 +180,73 @@ class SampleWorkflowPage extends StockInwardBasePage {
     let sampleNo = (body && body.data && (body.data.receiptNo || body.data.sampleNo || body.data.docNo)) || '';
     if (!sampleNo) sampleNo = await this.latestSampleNo();
     return (sampleNo || '').trim();
+  }
+
+  /**
+   * Add Sample panel, Sample Type "Stock Sample" (09-12-2026): the item
+   * form is replaced by a "Tag Number" box ("Enter a Tag Number - the item
+   * details load from stock as soon as a valid tag is entered").
+   */
+  async fillStockSampleTag(tagNo, { retryMinutes = Number(process.env.STOCK_TAG_RETRY_MIN || 15) } = {}) {
+    await this.pick('sampleType', 'Stock Sample', { exact: true });
+    await this.settle(1_500);
+    const box = this.page
+      .locator('label:text-is("Tag Number")').last()
+      .locator('xpath=following::input[1]');
+    await box.waitFor({ state: 'visible', timeout: 15_000 });
+
+    // 09-12-2026: a tag looked up ~2 min after its barcode answered "Stock
+    // record ... not found" (501) while one looked up ~14 min after loaded -
+    // re-enter the tag every 60 s for up to retryMinutes before giving up
+    const started = Date.now();
+    for (let attempt = 1; ; attempt++) {
+      const lookup = this.page.waitForResponse((r) => r.request().method() !== 'OPTIONS'
+        && /GetStockTagForSample/i.test(r.url()), { timeout: 30_000 }).catch(() => null);
+      await this.page.locator('.toast-close-button').locator('visible=true').first().click({ timeout: 500 }).catch(() => {});
+      await box.fill('');
+      await box.fill(String(tagNo));
+      await box.press('Enter');
+      const res = await lookup;
+      const txt = res ? await res.text().catch(() => '') : '';
+      if (res) {
+        const sent = res.request().postData() || '';
+        console.log(`stock sample: tag lookup #${attempt} ${res.status()} ${res.url().replace(/^.*\/sioniq\//, '')}${sent ? ` sent ${sent.slice(0, 300)}` : ''} -> ${txt.slice(0, 300)}`);
+      } else {
+        await box.blur();
+      }
+      await this.waitForIdle();
+      await this.settle(2_500);
+      const alerts = (await this.page.locator('.toast, .toast-message, [role="alert"], .invalid-feedback').locator('visible=true')
+        .allTextContents().catch(() => [])).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      if (alerts.length) console.log(`stock sample: alerts after the tag ${JSON.stringify(alerts)}`);
+      const refused = alerts.find((a) => /not found|invalid|not available/i.test(a));
+      const failed = (res && res.status() >= 400) || refused;
+      if (!failed) {
+        console.log(`stock sample: tag ${tagNo} loaded after ${Math.round((Date.now() - started) / 1000)} s (attempt ${attempt})`);
+        return;
+      }
+      const notFound = /not found/i.test(`${refused || ''} ${txt}`);
+      if (!notFound || Date.now() - started > retryMinutes * 60_000) {
+        throw new Error(`Stock Sample: qa refused tag ${tagNo} after ${attempt} attempt(s) / ${Math.round((Date.now() - started) / 1000)} s - ${refused || `GetStockTagForSample ${res && res.status()}`}`);
+      }
+      console.log(`stock sample: tag ${tagNo} not in stock yet - retrying in 60 s`);
+      await this.page.waitForTimeout(60_000);
+    }
+  }
+
+  async fillCustomerSampleItem(sample) {
+    await this.pickByLabel('Group Category', sample.groupCategory || 'Gold', { exact: true }).catch(() => {});
+    await this.pickByLabel('Category', sample.category || 'Ring', { exact: true }).catch(() => {});
+    await this.pickByLabel('Article', sample.article, { search: true });
+    await this.pickByLabel('Purity', sample.purity);
+    await this.fillByLabel('No. of Pcs', sample.pieces ?? 1).catch(() => {});
+    const gross = this.page.locator('#grossWeight');
+    await gross.fill(String(sample.grossWeight));
+    await gross.blur();
+    const rate = this.page.locator('#rate');
+    await rate.fill(String(sample.rate));
+    await rate.blur();
+    await this.settle(1_500);
   }
 
   /**

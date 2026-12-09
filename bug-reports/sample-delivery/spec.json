@@ -1,0 +1,29 @@
+{
+  "navPath": "Sales & Distribution → B2B → Sample → Sample Delivery",
+  "bugDesc": "B2B Customer dropdown missing RAJA although RAJA's sample is received back",
+  "alsoIn": [],
+  "steps": [
+    "1. Login as admin (Business Unit Cochin).",
+    "2. Create a B2B Order for customer RAJA (Sales & Distribution → B2B → Order); order B416 was used.",
+    "3. Navigate to: Sales & Distribution → B2B → Sample → Sample Registration and register a sample against B416 (Sample Ref Type 'B2B Order', Item Type 'Metal', Sample Type 'Stock Sample', tag 2026-07-1400096); sample XZ2IKV is saved.",
+    "4. Complete the sample's production: Sample Issue (Inhouse) → Job Assignment to Casting Process (J764) → Process Movement Accept → Worker Issue → Worker Receipt with 'Finalize Sample'.",
+    "5. Save the Sample Receipt for XZ2IKV (receipt 16).",
+    "6. Open the Sample Delivery tab and click Add New Record.",
+    "7. Keep Sample Ref Type 'B2B Order', select Item Type 'Metal' and open the B2B Customer dropdown."
+  ],
+  "actual": "The B2B Customer dropdown lists only 7 customers: AP Vendor, Bhina Jewelery, Celestia Jewels, Luxurio, PR Jewllers, Vendor Jithu and Vendor Nithyananth. RAJA is not listed, so sample XZ2IKV cannot be delivered. The list comes from POST SampleDelivery/GetDeliverableB2BCustomers, which returns totalRecords 7 without RAJA. The same happened for RAJA's earlier received sample F1908Y (order B413, receipt 15).",
+  "expected": "Once its sample is received back, RAJA should be listed in the B2B Customer dropdown on Sample Delivery, so the received sample (XZ2IKV) can be delivered to the customer.",
+  "screenshots": [
+    {
+      "path": "D:\\OneDrive - Sioniq Tech Private Limited\\QA Automation\\Playwright Automation\\bug-reports\\sample-delivery\\sample-delivery-customer-list.png",
+      "title": "Sample Delivery",
+      "caption": "B2B Customer dropdown: 7 customers, RAJA missing"
+    },
+    {
+      "path": "D:\\OneDrive - Sioniq Tech Private Limited\\QA Automation\\Playwright Automation\\bug-reports\\sample-delivery\\sample-registration-xz2ikv.png",
+      "title": "Sample Registration",
+      "caption": "RAJA's samples XZ2IKV (order B416) and F1908Y (order B413) in the Sample Registration list"
+    }
+  ],
+  "outDir": "D:\\OneDrive - Sioniq Tech Private Limited\\QA Automation\\Playwright Automation\\bug-reports\\sample-delivery"
+}

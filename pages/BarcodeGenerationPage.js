@@ -546,9 +546,15 @@ class BarcodeGenerationPage extends StockInwardBasePage {
     const counter = this.visibleSelect('counterID');
     if (!(await counter.count())) { console.log('barcode: no Counter select on this form'); return; }
     const valueOf = async (sel) => ((await sel.locator('.ng-value').first().textContent({ timeout: 1_000 }).catch(() => '')) || '').trim();
-    if (await valueOf(counter)) return; // prefilled (stock / B2B lots)
-
     const norm = (s) => String(s).replace(/\s+/g, '').toLowerCase(); // "Sub Counter 1" == "Sub Counter1" (the app's spelling)
+    const current = await valueOf(counter);
+    // prefilled (stock / B2B lots): keep it unless the caller named ANOTHER counter
+    if (current && (!wantCounter || norm(current).includes(norm(wantCounter)))) {
+      if (wantCounter) console.log(`barcode: Counter already "${current}"`);
+      return;
+    }
+    if (current) console.log(`barcode: Counter prefilled "${current}" - replacing with "${wantCounter}"`);
+
     const indexOf = (labels, want) => {
       let i = labels.findIndex((l) => norm(l) === norm(want));
       if (i < 0) i = labels.findIndex((l) => norm(l).includes(norm(want)));
@@ -574,12 +580,26 @@ class BarcodeGenerationPage extends StockInwardBasePage {
     if (!options) throw new Error('barcode: the Counter select is mandatory here but offered no option (3 attempts)');
 
     if (wantCounter) {
-      const i = indexOf(labels, wantCounter);
+      let i = indexOf(labels, wantCounter);
+      let opts = options;
+      if (i < 0) {
+        // the list is virtual-scrolled (only ~12 rendered): type to bring the
+        // wanted counter into the rendered window ("General Counter COK" at
+        // Cochin, 09-12-2026)
+        const input = counter.locator('input[role="combobox"], input').first();
+        await input.fill(String(wantCounter)).catch(() => {});
+        await this.settle(1_500);
+        opts = this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasNotText: /No items found/i });
+        const typed = (await opts.allTextContents().catch(() => [])).map((t) => t.trim());
+        i = indexOf(typed, wantCounter);
+        if (i >= 0) labels.splice(0, labels.length, ...typed);
+        else console.log(`barcode: typing "${wantCounter}" offered ${JSON.stringify(typed.slice(0, 12))}`);
+      }
       if (i < 0) {
         await this.page.keyboard.press('Escape').catch(() => {});
         throw new Error(`barcode: Counter "${wantCounter}" is not offered - the list has ${labels.length} counters: ${JSON.stringify(labels.slice(0, 12))}`);
       }
-      await options.nth(i).click();
+      await opts.nth(i).click();
       await this.settle(1_500);
       console.log(`barcode: Counter picked "${labels[i]}"`);
       // 22-10-2026: Kakkanad's only counter ("Gold Counter") has no sub
