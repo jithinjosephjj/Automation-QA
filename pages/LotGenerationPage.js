@@ -67,7 +67,12 @@ class LotGenerationPage extends StockInwardBasePage {
     // Kakkanad and pick `location` (QA lead 22-10-2026: Employee Ubaid,
     // Location Kakkanad); a locked select is reported, not forced.
     const locationSel = this.select('refLocationID');
-    if (await locationSel.count()) {
+    // 14-12-2026: the add form became a 3-step wizard (Lot Configuration ->
+    // Product & Weight Details -> Review & Submit) and Location is still in
+    // the DOM but HIDDEN - the app no longer offers it (login unit applies).
+    if ((await locationSel.count()) && !(await locationSel.isVisible().catch(() => false))) {
+      console.log(`lot: Location select is hidden on the item panel - not offered, login unit applies (wanted "${location}")`);
+    } else if (await locationSel.count()) {
       const locked = await locationSel.evaluate((el) => el.classList.contains('ng-select-disabled')).catch(() => false);
       if (locked) {
         const current = await this.selectValue('refLocationID').catch(() => '');
