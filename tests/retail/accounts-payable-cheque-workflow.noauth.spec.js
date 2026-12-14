@@ -52,6 +52,12 @@ const state = makeState('e2e-accounts-payable-cheque-state.json');
  * MUST run headed - see README (Device Radar gate + Local Network Access).
  */
 
+// Since Dec 2026 qa saves Accounts Payable with receiptNo "NA" (no number
+// series) - every payable then carries the same "NA" source document, so it
+// cannot key a list row. docKey() gives '' for such numbers: the chain then
+// keys its rows by the cheque Request No (RE-RRnn) instead.
+const docKey = (no) => (no && !/^\s*NA\s*$/i.test(no) ? no : '');
+
 const HEAD_OFFICE = 'Kakkanad';
 const PREPARE_BRANCH = process.env.CHEQUE_PREPARE_BU || 'Cochin';
 
@@ -98,6 +104,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
     state.writeState({ vendor: DATA.payable.vendor, amount: DATA.payable.amount, chequeNumber, payableNo });
     console.log(`Accounts payable saved: ${payableNo || '(no number in the save body)'} - ${DATA.payable.vendor} advance ${DATA.payable.amount} by cheque ${chequeNumber}`);
     expect(payableNo, 'payable document number').toBeTruthy();
+    if (!docKey(payableNo)) console.log(`WARNING: the payable saved as "${payableNo}" (no Accounts Payable number series on qa) - later steps key rows by the cheque Request No`);
   });
 
   test('TC-APC-02 Kakkanad: cheque request for the payable (Bank Management > Cheque Request)', async ({ loginPage, accountsPayableCheque: ap }) => {
@@ -109,7 +116,8 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
     await ap.openBankManagementTab('Cheque Request');
     // a request already sent for this payable (by hand, or by an earlier run
     // that died after the save) is reused - the payable can be requested once
-    let existing = await ap.requestRowFor(payableNo, 15_000, { widen: false }); // a fresh payable is dated today - no date widening needed here
+    // an "NA" payable number matches every earlier "NA" request - no reuse then
+    let existing = docKey(payableNo) ? await ap.requestRowFor(payableNo, 15_000, { widen: false }) : null; // a fresh payable is dated today - no date widening needed here
     let requestNo;
     if (existing) {
       requestNo = existing.requestNo;
@@ -120,7 +128,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
       requestNo = sent;
       console.log(`Cheque request sent: ${requestNo} for ${payableNo} (${vendor}), prepare at ${DATA.request.prepareAt}`);
       await ap.openBankManagementTab('Cheque Request');
-      existing = await ap.requestRowFor(payableNo);
+      existing = await ap.requestRowFor(docKey(payableNo) || requestNo);
     }
     expect(requestNo, 'cheque request number').toMatch(/^RE-/i);
     expect(existing, `${requestNo} listed`).toBeTruthy();
@@ -222,7 +230,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
     console.log(`Cheque Accept list: ${listed ? listed.slice(0, 220) : '(no row for the accepted transfer)'}`);
     if (listed) expect(listed, `${transferNo} no longer pending`).not.toMatch(/Pending For Accept/i);
     const { payableNo, vendor } = state.readState();
-    const ready = await ap.readyChequesForDelivery({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: payableNo });
+    const ready = await ap.readyChequesForDelivery({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: docKey(payableNo) });
     const mine = ready.find((r) => r.includes(requestNo) || r.includes(preparedChequeNumber));
     expect(mine, `cheque ${preparedChequeNumber} (${requestNo}) ready for delivery at ${HEAD_OFFICE} after the accept - rows ${JSON.stringify(ready.slice(0, 4))}`).toBeTruthy();
   });
@@ -242,7 +250,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
       console.log(`Cheque ${preparedChequeNumber} (${requestNo}) already delivered: ${deliveryNo} - reused`);
       state.writeState({ deliveryNo, deliveredRow: done.row });
     } else {
-      const fresh = await ap.deliverCheque({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: payableNo, requestNo, chequeNumber: preparedChequeNumber });
+      const fresh = await ap.deliverCheque({ payeeType: 'Vendor', payee: vendor || DATA.payable.vendor, sourceDocument: docKey(payableNo), requestNo, chequeNumber: preparedChequeNumber });
       expect(JSON.stringify(fresh.body)).toMatch(AccountsPayableChequePage.SAVED);
       deliveryNo = fresh.deliveryNo;
       state.writeState({ deliveryNo, deliveredRow: fresh.row });
@@ -256,7 +264,7 @@ test.describe('Accounts Payable - Cheque Mode - Cheque Request - Prepare - Trans
 
     // the request now reads Delivered
     await ap.openBankManagementTab('Cheque Request');
-    const req = await ap.requestRowFor(payableNo);
+    const req = await ap.requestRowFor(docKey(payableNo) || requestNo);
     console.log(`request row: ${req ? req.row.slice(0, 220) : '(not listed)'}`);
     expect(req && req.stage, `${requestNo} stage`).toMatch(/Delivered/i);
   });

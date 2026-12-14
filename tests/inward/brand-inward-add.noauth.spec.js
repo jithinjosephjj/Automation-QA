@@ -88,6 +88,9 @@ test.describe('Brand Inward - add record', () => {
     expect(payable).toBeCloseTo(taxable + (await brandInward.numberOf('Tax Collection')) + (await brandInward.numberOf('Additional Charges Value')), 1);
     expect(await brandInward.numberOf('Net Payable Value')).toBeCloseTo(payable - (await brandInward.numberOf('Tax Deduction')), 1);
 
+    // Add Files: upload a demo-folder image on this page (user 08-12-2026)
+    expect(await brandInward.attachDemoImageOnPage('Brand Items')).toBeGreaterThan(0);
+
     // ---- Add Item: the summary panel is the proof it was accepted ----
     // (a rejected Add Item just flags fields ng-invalid with no toast)
     await brandInward.addItem();

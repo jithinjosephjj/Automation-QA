@@ -373,3 +373,28 @@
 {"when":"2026-12-03T11:32:24.564Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
 {"when":"2026-12-03T11:47:07.168Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
 {"when":"2026-12-03T11:50:20.404Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-03T12:02:00.709Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
+{"when":"2026-12-03T12:04:50.382Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
+{"when":"2026-12-03T12:36:13.832Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
+{"when":"2026-12-03T12:39:04.855Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}
+{"when":"2026-12-03T12:43:02.647Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-03T12:46:37.226Z","action":"barcode tag generation","url":"https://qa.sioniq.com/inv/view-barcode-generation"}
+{"when":"2026-12-04T07:26:33.447Z","action":"Stone submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-04T07:57:13.673Z","action":"barcode tag generation","url":"https://qa.sioniq.com/inv/view-barcode-generation"}
+{"when":"2026-12-04T08:03:26.515Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-07T09:26:46.015Z","action":"lot generation","url":"https://qa.sioniq.com/inv/view-lot-generation"}
+{"when":"2026-12-08T08:11:49.025Z","action":"Bullion Inward submit","url":"https://qa.sioniq.com/prc/app-bullion-list"}
+{"when":"2026-12-08T14:19:20.076Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-09T07:48:48.913Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-09T09:06:02.325Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-09T10:03:52.678Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-10T07:08:18.145Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-10T07:18:53.566Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-10T07:45:25.416Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-10T14:31:18.863Z","action":"repair estimation (delivery)","url":"https://qa.sioniq.com/pos/app-order-estimation-setup"}
+{"when":"2026-12-10T14:40:48.353Z","action":"repair estimation (booking)","url":"https://qa.sioniq.com/pos/app-order-estimation-setup"}
+{"when":"2026-12-12T07:19:41.279Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-12T10:24:02.543Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-12T10:28:21.594Z","action":"barcode tag generation","url":"https://qa.sioniq.com/inv/view-barcode-generation"}
+{"when":"2026-12-12T10:31:29.971Z","action":"Metal submit","url":"https://qa.sioniq.com/prc/stock-inward-setup"}
+{"when":"2026-12-12T12:31:36.732Z","action":"EMA submit","url":"https://qa.sioniq.com/ema/app-enrollment-collection-setup"}

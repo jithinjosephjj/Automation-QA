@@ -1,10 +1,11 @@
 {
-  "startedAt": "2026-12-02T07:45:51.457Z",
-  "inwardVoucherNo": "1208",
-  "issueNo": null,
-  "inwardVoucherNoB": null,
-  "lotNo": null,
-  "tagNo": null,
-  "tagIssueNo": null,
-  "updatedAt": "2026-12-02T07:47:21.018Z"
+  "startedAt": "2026-12-12T10:30:42.381Z",
+  "inwardVoucherNo": "1294",
+  "issueNo": "dd41",
+  "inwardVoucherNoB": "1295",
+  "lotNo": "NN437",
+  "tagNo": "2026-07-1600019",
+  "tagIssueNo": "dd42",
+  "updatedAt": "2026-12-12T10:35:32.069Z",
+  "receiptNo": "10"
 }

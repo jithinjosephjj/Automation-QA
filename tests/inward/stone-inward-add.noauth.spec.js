@@ -94,6 +94,9 @@ test.describe('Stone Inward - add record', () => {
     const stoneAmount = await stoneInward.numberOf('Stone Amount');
     expect(stoneAmount).toBeCloseTo(rateWeight * rate, 1);
 
+    // Add Files: upload a demo-folder image on this page (user 08-12-2026)
+    expect(await stoneInward.attachDemoImageOnPage('Stone Items')).toBeGreaterThan(0);
+
     // ---- Step 31: Add Items ----
     await stoneInward.addItem();
     // (the Stone summary prints "Vendor Name :RAJA" - colon spacing varies per tab)

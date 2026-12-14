@@ -167,6 +167,16 @@ class CustomerRegistrationPage extends StockInwardBasePage {
     throw new Error(`no address-line field matched ${JSON.stringify(labels)}`);
   }
 
+  /** Cancel a "Profile Preview" (profile-photo crop) dialog a stray upload opened. */
+  async closeProfilePreviewIfOpen() {
+    const preview = this.page.locator('.modal, [role="dialog"], ngb-modal-window').filter({ has: this.page.getByRole('heading', { name: 'Profile Preview' }) }).locator('visible=true');
+    if (await preview.count().catch(() => 0)) {
+      await preview.last().getByRole('button', { name: 'Cancel' }).click().catch(() => {});
+      await this.settle(800);
+      console.log('customer: a Profile Preview dialog opened over the KYC dialog - cancelled');
+    }
+  }
+
   /** One KYC document inside the open "KYC Documents" dialog: type, number when the input is enabled, file, Add Document. */
   async attachKycDocument(doc) {
     if (/aadha?r/i.test(doc.type) && !doc.number) doc = { ...doc, number: AADHAR_NUMBER };
@@ -187,15 +197,32 @@ class CustomerRegistrationPage extends StockInwardBasePage {
           await this.pickDocType(doc.type, { viaList: true }).catch((e) => console.log(`customer: document type re-pick failed (${String(e).split('\n')[0].slice(0, 100)})`));
         }
       }
-      if (await docNo.isEnabled().catch(() => false)) { await docNo.fill(String(doc.number)); await docNo.blur().catch(() => {}); numberEntered = true; }
+      // 12-12-2026: the box is now ENABLED for Aadhar with a 12-character limit
+      // ("Document No must not exceed 12 characters") - "6622 2350 9284" is 14
+      // with its spaces and Add Document silently refused it, so Aadhar goes in
+      // as digits only
+      const number = /aadha?r/i.test(doc.type) ? String(doc.number).replace(/\s+/g, '') : String(doc.number);
+      if (await docNo.isEnabled().catch(() => false)) { await docNo.fill(number); await docNo.blur().catch(() => {}); numberEntered = true; }
       else console.log(`customer: Document No is disabled for ${doc.type} on qa (03-12-2026: still disabled after the pick, a re-pick and the file upload; Pan Card's is enabled) - ${doc.number} could not be entered, the document goes in without a number`);
     }
     // no Browse click - the native picker would hang; set the hidden file
-    // input directly, then Add Document
-    await this.page.locator('input[type="file"]').last().setInputFiles(doc.file);
+    // input directly, then Add Document. 12-12-2026: the KYC dialog's own input
+    // (.media-drop-area input.hiddeninput) - input[type=file].last() can be the
+    // customer's profile-photo input (accept image/*), whose upload opens a
+    // "Profile Preview" dialog over the KYC dialog and blocks Add Document
+    const kycInput = this.page.locator('.media-drop-area input[type="file"]').last();
+    const fileInput = (await kycInput.count().catch(() => 0)) ? kycInput : this.page.locator('input[type="file"]:not([accept="image/*"])').last();
+    await fileInput.setInputFiles(doc.file);
     await this.settle(1_000);
+    await this.closeProfilePreviewIfOpen();
+    const rows = this.page.locator('.modal, [role="dialog"], ngb-modal-window').filter({ hasText: 'KYC Documents' }).locator('tbody tr').filter({ hasText: new RegExp(doc.type.replace(/\s+/g, '\\s*'), 'i') });
+    const before = await rows.count().catch(() => 0);
     await this.page.getByRole('button', { name: 'Add Document' }).click();
     await this.settle(1_500);
+    if ((await rows.count().catch(() => 0)) <= before) {
+      const msgs = (await this.page.locator('.invalid-feedback').locator('visible=true').allInnerTexts().catch(() => [])).map((t) => t.trim()).filter(Boolean);
+      throw new Error(`KYC document ${doc.type} was not added to the grid after Add Document${msgs.length ? ` - ${msgs.join('; ')}` : ''}`);
+    }
     console.log(`customer: document ${doc.type}${doc.number ? ` ${doc.number}${numberEntered ? '' : ' (number NOT entered - box disabled)'}` : ''} attached (${String(doc.file).split(/[\\/]/).pop()})`);
   }
 

@@ -95,6 +95,9 @@ test.describe('Metal Inward - add record', () => {
     expect(await metalInward.numberOf('Wastage')).toBeGreaterThan(0);
     expect(await metalInward.numberOf('Making Charges')).toBeGreaterThan(0);
 
+    // Add Files: upload a demo-folder image on this page (user 08-12-2026)
+    expect(await metalInward.attachDemoImageOnPage('Inward Metal Items')).toBeGreaterThan(0);
+
     // ---- Step 47: Add Item ----
     await metalInward.addItem();
     await expect

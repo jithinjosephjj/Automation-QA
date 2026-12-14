@@ -1,6 +1,6 @@
 {
-  "runStartedAt": "2026-12-03T16:00:55.701Z",
-  "updatedAt": "2026-12-03T19:10:36.712Z",
+  "runStartedAt": "2026-12-07T10:44:05.730Z",
+  "updatedAt": "2026-12-07T12:59:18.706Z",
   "liveTypes": [
     "Account Receivable",
     "AccountsPayable",
@@ -63,6 +63,8 @@
     "MeltingReceipt",
     "Metal",
     "Metal Inward",
+    "OnlineCollection",
+    "OnlineEnrollment",
     "Order Advance Registration",
     "OrderEstimation",
     "Process",
@@ -100,17 +102,18 @@
     "Worker Receipt",
     "Worker Settlement"
   ],
-  "liveTypesAt": "2026-12-03T19:02:04.577Z",
-  "suffix": "1204",
+  "liveTypesAt": "2026-12-07T12:09:23.105Z",
+  "suffix": "1000",
   "results": {
     "Account Receivable": {
       "saved": true,
-      "name": "Account Receivable1204",
-      "id": "593fd20d-ccf8-46b7-90b3-d307346fd288",
+      "name": "Account Receivable1000",
+      "id": "4c5068dd-e6aa-4188-b0b4-0d1e3ee95c7d",
       "dataContext": "",
       "dataset": "Invoice Header",
-      "columns": 70,
+      "columns": 158,
       "cells": 50,
+      "missedCells": [],
       "rows": 5,
       "transform": {
         "X": "88.795",
@@ -119,16 +122,17 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:03:56.243Z"
+      "at": "2026-12-07T10:49:37.309Z"
     },
     "AccountsPayable": {
       "saved": true,
-      "name": "AccountsPayable1204",
-      "id": "58d5c003-120f-4c8a-8067-2605acf3a256",
+      "name": "AccountsPayable1000",
+      "id": "03d0b647-e35f-4aa2-87e7-5c94f1b39f00",
       "dataContext": "",
       "dataset": "Accounts Payable Invoice Header",
-      "columns": 67,
+      "columns": 155,
       "cells": 50,
+      "missedCells": [],
       "rows": 5,
       "transform": {
         "X": "88.795",
@@ -137,16 +141,17 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:07:23.387Z"
+      "at": "2026-12-07T10:55:14.979Z"
     },
     "ADP Closing": {
       "saved": true,
-      "name": "ADP Closing1204",
-      "id": "97d60a50-cbca-4aca-92aa-023ad8fde73f",
+      "name": "ADP Closing1000",
+      "id": "5edbe75a-514c-43cd-b529-4e0d17545216",
       "dataContext": "",
       "dataset": "ADP Closing Voucher Header",
-      "columns": 48,
+      "columns": 136,
       "cells": 50,
+      "missedCells": [],
       "rows": 5,
       "transform": {
         "X": "88.795",
@@ -155,7 +160,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:08:46.300Z"
+      "at": "2026-12-07T11:00:10.149Z"
     },
     "ADPPayment": {
       "saved": true,
@@ -178,11 +183,11 @@
     },
     "Alloy Inward": {
       "saved": true,
-      "name": "Alloy Inward1204",
-      "id": "13a0eaa8-35f7-4992-bfc3-6dc06e461280",
+      "name": "Alloy Inward1000",
+      "id": "56f5342d-dba6-49a0-a025-67d09ab4c1bc",
       "dataContext": "",
       "dataset": "Item Details",
-      "columns": 38,
+      "columns": 179,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -193,15 +198,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:15:08.727Z"
+      "at": "2026-12-07T11:30:28.752Z"
     },
     "B2B Metal Approval Receipt": {
       "saved": true,
-      "name": "B2B Metal Approval Receipt1204",
-      "id": "9853b14f-598c-4968-88af-6b53d193261e",
+      "name": "B2B Metal Approval Receipt1000",
+      "id": "7400bcd4-a1ab-480c-b69a-48de745534e3",
       "dataContext": "Metal",
       "dataset": "Print Metal Item Details",
-      "columns": 156,
+      "columns": 344,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -212,15 +217,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:16:29.232Z"
+      "at": "2026-12-07T11:35:01.045Z"
     },
     "B2B Metal Sales Invoice": {
       "saved": true,
-      "name": "B2B Metal Sales Invoice1204",
-      "id": "d34c1fe5-13ea-4cbc-a9cc-8f646da44f86",
+      "name": "B2B Metal Sales Invoice1000",
+      "id": "1d034e36-fc53-462b-be46-58b714853d3f",
       "dataContext": "Metal",
       "dataset": "B2B Metal Sales Invoice Invoice Header",
-      "columns": 161,
+      "columns": 263,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -231,15 +236,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:17:45.439Z"
+      "at": "2026-12-07T11:39:34.914Z"
     },
     "B2B Order Booking": {
       "saved": true,
-      "name": "B2B Order Booking1204",
-      "id": "c8639bb7-6742-461e-b89d-c44001560030",
+      "name": "B2B Order Booking1000",
+      "id": "f97b3c8a-2c7d-48c9-922d-13e01677377b",
       "dataContext": "Metal",
       "dataset": "Metal Item Details",
-      "columns": 94,
+      "columns": 182,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -250,15 +255,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:19:01.911Z"
+      "at": "2026-12-07T11:47:20.724Z"
     },
     "B2BMetalApprovalIssue": {
       "saved": true,
-      "name": "B2BMetalApprovalIssue1204",
-      "id": "aeb83780-253b-4658-8595-64bd5975492e",
+      "name": "B2BMetalApprovalIssue1000",
+      "id": "b6e21a84-3901-4822-a8ff-af51340810b6",
       "dataContext": "Metal",
       "dataset": "Print Metal Item Details",
-      "columns": 144,
+      "columns": 345,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -269,15 +274,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:21:16.010Z"
+      "at": "2026-12-07T11:50:32.826Z"
     },
     "B2BMetalSalesReturn": {
       "saved": true,
-      "name": "B2BMetalSalesReturn1204",
-      "id": "c49d1862-4394-41d5-8e85-38103feebbca",
+      "name": "B2BMetalSalesReturn1000",
+      "id": "0314bc6e-58fd-4327-84c6-1fff457af0dd",
       "dataContext": "Metal",
       "dataset": "B2BSalesReturnMetalItemDetails",
-      "columns": 168,
+      "columns": 370,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -288,15 +293,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:22:42.190Z"
+      "at": "2026-12-07T11:54:13.771Z"
     },
     "Bandini Issue": {
       "saved": true,
-      "name": "Bandini Issue1204",
-      "id": "514e8398-9d71-43aa-800b-29444170f9b1",
+      "name": "Bandini Issue1000",
+      "id": "7aaa0b72-54a3-431f-8e0c-b19d4ec6094f",
       "dataContext": "",
       "dataset": "Bandini Issue Invoice Header",
-      "columns": 65,
+      "columns": 154,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -307,15 +312,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:23:45.710Z"
+      "at": "2026-12-07T12:00:42.965Z"
     },
     "Bank Deposit": {
       "saved": true,
-      "name": "Bank Deposit1204",
-      "id": "44003a2f-da76-4900-b629-4888811acf2e",
+      "name": "Bank Deposit1000",
+      "id": "362e8663-8684-4746-b4da-fca1c799d338",
       "dataContext": "",
       "dataset": "Bank Deposit Invoice Header",
-      "columns": 41,
+      "columns": 128,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -326,15 +331,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:24:47.467Z"
+      "at": "2026-12-07T12:31:15.952Z"
     },
     "Bank Transfer Accept": {
       "saved": true,
-      "name": "Bank Transfer Accept1204",
-      "id": "c4da246e-86d9-4df3-9b91-8aa59d9c81c5",
+      "name": "Bank Transfer Accept1000",
+      "id": "bed1d067-ccf3-472e-91c2-9ed8cee59c8d",
       "dataContext": "",
       "dataset": "Bank Transfer Accept Invoice Header",
-      "columns": 47,
+      "columns": 134,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -345,15 +350,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:25:50.507Z"
+      "at": "2026-12-07T12:36:10.991Z"
     },
     "BankTransfer": {
       "saved": true,
-      "name": "BankTransfer1204",
-      "id": "3492b80b-d7e6-4eee-a47f-2ea8a87638b7",
+      "name": "BankTransfer1000",
+      "id": "cef70154-112d-4753-8c90-e9ed54807a39",
       "dataContext": "",
       "dataset": "Bank Transfer Invoice Header",
-      "columns": 49,
+      "columns": 136,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -364,15 +369,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:26:55.184Z"
+      "at": "2026-12-07T12:41:16.422Z"
     },
     "Barcode Generation": {
       "saved": true,
-      "name": "Barcode Generation1204",
-      "id": "9346e8c1-b162-4b5d-95cc-5bf5e09d7354",
-      "dataContext": "Brand",
-      "dataset": "Brand Item Details",
-      "columns": 210,
+      "name": "Barcode Generation1000",
+      "id": "0e7551b2-5c06-46d7-b35c-5876f1199d4f",
+      "dataContext": "Metal",
+      "dataset": "Metal Item Details",
+      "columns": 347,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -383,12 +388,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:28:59.995Z"
+      "at": "2026-12-07T12:12:28.885Z"
     },
     "BarcodeRePrint": {
       "saved": true,
-      "name": "BarcodeRePrint1204",
-      "id": "9c5776bb-badd-46c2-ba82-8a2ab93dcc8e",
+      "name": "BarcodeRePrint1000",
+      "id": "41844b62-5cb9-4788-a410-6d2bc20cae7d",
       "dataContext": "",
       "dataset": "Metal Barcode Reprint Invoice Header",
       "columns": 19,
@@ -402,15 +407,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:30:56.740Z"
+      "at": "2026-12-07T12:45:19.264Z"
     },
     "Brand Inward": {
       "saved": true,
-      "name": "Brand Inward1204",
-      "id": "15c05802-faee-4dda-bd16-ca44add74f18",
+      "name": "Brand Inward1000",
+      "id": "1693aaee-c0f0-40d1-8b38-bd9fb41d018e",
       "dataContext": "",
       "dataset": "Brand Invoice Details",
-      "columns": 136,
+      "columns": 226,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -421,15 +426,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:32:24.548Z"
+      "at": "2026-12-07T12:15:33.204Z"
     },
     "Bullion Booking": {
       "saved": true,
-      "name": "Bullion Booking1204",
-      "id": "3ef5fc3f-e6f3-4b68-a0f7-044a95e89426",
+      "name": "Bullion Booking1000",
+      "id": "11fa49b8-08b4-4744-a9a3-cdec75f7cb3e",
       "dataContext": "",
       "dataset": "Item Details",
-      "columns": 50,
+      "columns": 233,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -440,15 +445,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:33:56.769Z"
+      "at": "2026-12-07T12:19:39.977Z"
     },
     "Bullion Inward": {
       "saved": true,
-      "name": "Bullion Inward1204",
-      "id": "4661342d-dead-45dd-bdf0-f3e05bcc0c63",
+      "name": "Bullion Inward1000",
+      "id": "553e55ea-e135-4663-a7c2-1f442e601f74",
       "dataContext": "",
       "dataset": "Item Details",
-      "columns": 74,
+      "columns": 257,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -459,15 +464,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:35:22.435Z"
+      "at": "2026-12-07T12:21:58.461Z"
     },
     "Bullion Issue": {
       "saved": true,
-      "name": "Bullion Issue1204",
-      "id": "3e7e2256-c7dd-4f70-bf0b-67b88c88993b",
+      "name": "Bullion Issue1000",
+      "id": "afd47e23-8640-4027-bd74-157725b1ac7d",
       "dataContext": "",
       "dataset": "Item Details",
-      "columns": 132,
+      "columns": 259,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -478,15 +483,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:36:58.127Z"
+      "at": "2026-12-07T12:27:22.577Z"
     },
     "CAD Approvals": {
       "saved": true,
-      "name": "CAD Approvals1204",
-      "id": "7b8e14be-74b4-4e9e-b36f-0f2d4d0d2e94",
+      "name": "CAD Approvals1000",
+      "id": "3d425563-566e-4a10-a216-5011d8d1daf9",
       "dataContext": "",
       "dataset": "CAD Process Approval Details",
-      "columns": 46,
+      "columns": 148,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -497,15 +502,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:39:17.740Z"
+      "at": "2026-12-07T12:32:46.045Z"
     },
     "CAD Upload": {
       "saved": true,
-      "name": "CAD Upload1204",
-      "id": "da11fb95-663f-4eaf-bc57-4ec640817ef0",
+      "name": "CAD Upload1000",
+      "id": "c40189eb-2c1c-4763-b779-d7df0075cac4",
       "dataContext": "",
       "dataset": "CAD Process Upload Invoice Details",
-      "columns": 27,
+      "columns": 154,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -516,15 +521,16 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:40:37.958Z"
+      "rebuilt": true,
+      "at": "2026-12-07T12:43:33.278Z"
     },
     "Cash Accept": {
       "saved": true,
-      "name": "Cash Accept1204",
-      "id": "43361165-df81-49b7-af54-4d2a69951e47",
+      "name": "Cash Accept1000",
+      "id": "0d0b231d-d4d8-494f-acd9-82386b8897a0",
       "dataContext": "",
       "dataset": "Cash Accept Invoice Header",
-      "columns": 39,
+      "columns": 126,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -535,15 +541,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:42:31.887Z"
+      "at": "2026-12-07T12:49:24.269Z"
     },
     "Cash Transfer": {
       "saved": true,
-      "name": "Cash Transfer1204",
-      "id": "68ad74a8-c869-4254-b7ed-fcb732dbcf58",
+      "name": "Cash Transfer1000",
+      "id": "49583a8d-0c81-402c-b661-e3643b87fa76",
       "dataContext": "",
       "dataset": "Cash Transfer Print Invoice Header",
-      "columns": 35,
+      "columns": 123,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -554,12 +560,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:43:56.738Z"
+      "at": "2026-12-07T12:54:09.137Z"
     },
     "Certification Issue": {
       "saved": true,
-      "name": "Certification Issue1204",
-      "id": "3ad7f3d6-203e-4355-a70b-7de5a34fb0cb",
+      "name": "Certification Issue1000",
+      "id": "4d045f4a-962d-46fa-b325-56594063985d",
       "dataContext": "Metal Certification",
       "dataset": "Metal Component Stone Details",
       "columns": 5,
@@ -573,15 +579,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:45:54.406Z"
+      "at": "2026-12-07T12:47:45.215Z"
     },
     "CertificationReceipt": {
       "saved": true,
-      "name": "CertificationReceipt1204",
-      "id": "62a07d45-1fcd-44b0-814a-6cbb1986de7a",
-      "dataContext": "Brand",
-      "dataset": "Invoice Details",
-      "columns": 108,
+      "name": "CertificationReceipt1000",
+      "id": "e044299f-be6d-4772-86d4-80594eb03160",
+      "dataContext": "Metal",
+      "dataset": "Metal Item Details",
+      "columns": 192,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -592,7 +598,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T16:48:10.269Z"
+      "at": "2026-12-07T12:55:08.820Z"
     },
     "Cheque Inward": {
       "saved": true,
@@ -710,11 +716,11 @@
     },
     "Concept For": {
       "saved": true,
-      "name": "Concept For1204",
-      "id": "89f20f94-5770-4496-92b6-6a8d0971e7ee",
+      "name": "Concept For1000",
+      "id": "2ca408cc-17f1-477a-bdfa-6e99c6312ef4",
       "dataContext": "",
       "dataset": "Invoice Details",
-      "columns": 68,
+      "columns": 157,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -725,12 +731,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:01:03.699Z"
+      "at": "2026-12-07T12:59:18.688Z"
     },
     "CounterAccept": {
       "saved": true,
       "name": "CounterAccept1204",
-      "id": "35336d6b-e816-48f0-9496-07ac1372b915",
+      "id": "52c471df-817e-4fd4-9b96-9ac50bcde8ab",
       "dataContext": "",
       "dataset": "Internal Counter Accept Print Invoice Header",
       "columns": 40,
@@ -744,15 +750,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:02:36.166Z"
+      "at": "2026-12-04T05:00:55.789Z"
     },
     "CounterAllocation": {
       "saved": true,
       "name": "CounterAllocation1204",
-      "id": "4ee80d78-4b92-4579-91ce-8b11e9c64286",
+      "id": "6e7c6832-c875-4d94-9b6a-dc0b7db58622",
       "dataContext": "",
       "dataset": "Internal Counter Allocation Invoice Details",
-      "columns": 46,
+      "columns": 45,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -763,15 +769,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:04:42.155Z"
+      "at": "2026-12-04T05:01:49.757Z"
     },
     "CounterTransfer": {
       "saved": true,
       "name": "CounterTransfer1204",
-      "id": "0e897791-2768-473f-8a58-3606d7d85e6f",
+      "id": "a0d98e18-709e-4129-91b7-dd7b0e64e4c9",
       "dataContext": "",
       "dataset": "Internal Counter Transfer Item Details",
-      "columns": 107,
+      "columns": 125,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -782,7 +788,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:06:41.765Z"
+      "at": "2026-12-04T05:02:46.819Z"
     },
     "Credit": {
       "saved": true,
@@ -806,10 +812,10 @@
     "EMACollection": {
       "saved": true,
       "name": "EMACollection1204",
-      "id": "732d3a32-914c-467b-ad82-ee90c2ba7a65",
+      "id": "4426fda9-e395-4a80-b29a-db231c1d83ad",
       "dataContext": "",
       "dataset": "ADP Collection Invoice Header",
-      "columns": 145,
+      "columns": 138,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -820,12 +826,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:10:33.480Z"
+      "at": "2026-12-04T05:05:02.591Z"
     },
     "EMAEnrollment": {
       "saved": true,
       "name": "EMAEnrollment1204",
-      "id": "148e8e91-07a7-43c0-bf1c-418f561f13c0",
+      "id": "5f4cd05e-e430-458b-8e05-a4baabca35a5",
       "dataContext": "",
       "dataset": "ADP Enrolment Account Header",
       "columns": 164,
@@ -839,7 +845,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:12:05.452Z"
+      "at": "2026-12-04T05:06:30.221Z"
     },
     "EMAPassBookPrint": {
       "saved": true,
@@ -863,10 +869,10 @@
     "Estimation": {
       "saved": true,
       "name": "Estimation1204",
-      "id": "ecd56715-58c7-4c90-8d14-c8d4d0ef99f8",
+      "id": "cf8076ff-7673-482f-afa2-fe145ba2843b",
       "dataContext": "Retail",
       "dataset": "Estimation Invoice Header",
-      "columns": 224,
+      "columns": 234,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -877,15 +883,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:15:07.385Z"
+      "at": "2026-12-04T05:09:02.565Z"
     },
     "Generated Tags": {
       "saved": true,
       "name": "Generated Tags1204",
-      "id": "220f848e-f152-459c-ab58-c33c80933b0f",
+      "id": "299d49b2-4a27-4fd5-b855-44fd347b9260",
       "dataContext": "",
       "dataset": "ProductionJobFinalizeMetalDetails",
-      "columns": 71,
+      "columns": 119,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -896,13 +902,13 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:16:29.599Z"
+      "at": "2026-12-04T05:10:01.747Z"
     },
     "Goods Receipt": {
       "saved": true,
       "name": "Goods Receipt1204",
-      "id": "20d10c23-c95c-477e-b025-5bcaaff2c39e",
-      "dataContext": "Brand",
+      "id": "bf57cd5b-40ee-45ed-b25c-d3006210a1e4",
+      "dataContext": "Metal",
       "dataset": "Invoice Details",
       "columns": 62,
       "cells": 50,
@@ -915,15 +921,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:18:05.906Z"
+      "at": "2026-12-04T05:11:43.816Z"
     },
     "Hallmark Issue": {
       "saved": true,
       "name": "Hallmark Issue1204",
-      "id": "c670a4f5-fa52-4338-a960-efd9dae15a24",
+      "id": "561d9b52-35e0-4728-a013-aef0272be931",
       "dataContext": "",
       "dataset": "Metal Details",
-      "columns": 151,
+      "columns": 213,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -934,15 +940,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:19:37.256Z"
+      "at": "2026-12-04T05:12:42.022Z"
     },
     "HallmarkReceipt": {
       "saved": true,
       "name": "HallmarkReceipt1204",
-      "id": "636bc6d7-5c54-4679-aaae-bd6f182b2602",
+      "id": "eb75e8ad-0d36-4722-8853-11344d612719",
       "dataContext": "",
       "dataset": "Metal Item Details",
-      "columns": 179,
+      "columns": 253,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -953,7 +959,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:21:31.119Z"
+      "at": "2026-12-04T05:13:40.596Z"
     },
     "Inhouse Remodel Receipt": {
       "saved": true,
@@ -977,10 +983,10 @@
     "Internal Stock Accept": {
       "saved": true,
       "name": "Internal Stock Accept1204",
-      "id": "1b304934-c54b-40ed-a9fd-77ce2022f288",
-      "dataContext": "Alloy",
-      "dataset": "Reject Locker Invoice Details",
-      "columns": 27,
+      "id": "73f49ea8-5625-4e4a-9f1a-2fe2d50f1fa9",
+      "dataContext": "Metal",
+      "dataset": "Reject Locker Metal Details",
+      "columns": 150,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -991,90 +997,14 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:26:12.251Z"
+      "at": "2026-12-04T05:16:12.996Z"
     },
     "Internal Stock Transfer": {
       "saved": true,
       "name": "Internal Stock Transfer1204",
-      "id": "4b23d703-c63a-4015-8653-d9d6e48e6368",
-      "dataContext": "Alloy",
-      "dataset": "Locker Alloy Item Details",
-      "columns": 24,
-      "cells": 50,
-      "missedCells": [],
-      "rows": 5,
-      "transform": {
-        "X": "88.795",
-        "Y": "127.59",
-        "W": "616",
-        "H": "171",
-        "R°": "0"
-      },
-      "at": "2026-12-03T17:28:08.502Z"
-    },
-    "InterStockAccept": {
-      "saved": true,
-      "name": "InterStockAccept1204",
-      "id": "7d6fcea5-d579-4e87-8f15-db08ea0966d0",
-      "dataContext": "Order",
-      "dataset": "Order Print Invoice Header",
-      "columns": 33,
-      "cells": 50,
-      "missedCells": [],
-      "rows": 5,
-      "transform": {
-        "X": "88.795",
-        "Y": "127.59",
-        "W": "616",
-        "H": "171",
-        "R°": "0"
-      },
-      "at": "2026-12-03T17:29:56.474Z"
-    },
-    "InterStockTransfer": {
-      "saved": true,
-      "name": "InterStockTransfer1204",
-      "id": "48dd829b-a118-41ef-b3eb-17c947d356ef",
-      "dataContext": "Order",
-      "dataset": "Order Invoice Header",
-      "columns": 54,
-      "cells": 50,
-      "missedCells": [],
-      "rows": 5,
-      "transform": {
-        "X": "88.795",
-        "Y": "127.59",
-        "W": "616",
-        "H": "171",
-        "R°": "0"
-      },
-      "at": "2026-12-03T17:31:31.336Z"
-    },
-    "Job Assignment": {
-      "saved": true,
-      "name": "Job Assignment1204",
-      "id": "90c9bd65-05aa-406d-b126-b9deab04ed1e",
-      "dataContext": "Brand",
-      "dataset": "Invoice Details",
-      "columns": 68,
-      "cells": 50,
-      "missedCells": [],
-      "rows": 5,
-      "transform": {
-        "X": "88.795",
-        "Y": "127.59",
-        "W": "616",
-        "H": "171",
-        "R°": "0"
-      },
-      "at": "2026-12-03T17:33:22.085Z"
-    },
-    "Job Work": {
-      "saved": true,
-      "name": "Job Work1204",
-      "id": "db5cc139-ab92-4d24-a8bc-43ca8b009b66",
-      "dataContext": "Master Design",
-      "dataset": "Invoice Details",
+      "id": "26636ea6-3f9b-418f-b176-9182b581547a",
+      "dataContext": "Metal",
+      "dataset": "Locker Metal Item Details",
       "columns": 109,
       "cells": 50,
       "missedCells": [],
@@ -1086,15 +1016,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:35:46.055Z"
+      "at": "2026-12-04T05:18:13.901Z"
     },
-    "JobFinalize": {
+    "InterStockAccept": {
       "saved": true,
-      "name": "JobFinalize1204",
-      "id": "70380ef6-86e2-4629-a325-3ce0dc4e89d8",
-      "dataContext": "",
-      "dataset": "Metal Details",
-      "columns": 71,
+      "name": "InterStockAccept1204",
+      "id": "6f10e254-d895-49c8-b7d1-8a8734823c3e",
+      "dataContext": "Order",
+      "dataset": "Order Print Invoice Header",
+      "columns": 43,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1105,12 +1035,88 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:37:19.141Z"
+      "at": "2026-12-04T05:20:27.690Z"
+    },
+    "InterStockTransfer": {
+      "saved": true,
+      "name": "InterStockTransfer1204",
+      "id": "fc1c0295-1241-47b3-af22-375a17ae3d24",
+      "dataContext": "Order",
+      "dataset": "Order Invoice Header",
+      "columns": 48,
+      "cells": 50,
+      "missedCells": [],
+      "rows": 5,
+      "transform": {
+        "X": "88.795",
+        "Y": "127.59",
+        "W": "616",
+        "H": "171",
+        "R°": "0"
+      },
+      "at": "2026-12-04T05:21:43.459Z"
+    },
+    "Job Assignment": {
+      "saved": true,
+      "name": "Job Assignment1204",
+      "id": "a50f9854-0ead-43e2-a9bd-ee314576ee60",
+      "dataContext": "Metal",
+      "dataset": "ProductionInvoiceDetails",
+      "columns": 68,
+      "cells": 50,
+      "missedCells": [],
+      "rows": 5,
+      "transform": {
+        "X": "88.795",
+        "Y": "127.59",
+        "W": "616",
+        "H": "171",
+        "R°": "0"
+      },
+      "at": "2026-12-04T05:22:57.460Z"
+    },
+    "Job Work": {
+      "saved": true,
+      "name": "Job Work1204",
+      "id": "ac24f7ed-79aa-4ef1-aedc-45c4bcc1910c",
+      "dataContext": "Master Design",
+      "dataset": "Invoice Details",
+      "columns": 123,
+      "cells": 50,
+      "missedCells": [],
+      "rows": 5,
+      "transform": {
+        "X": "88.795",
+        "Y": "127.59",
+        "W": "616",
+        "H": "171",
+        "R°": "0"
+      },
+      "at": "2026-12-04T05:24:40.532Z"
+    },
+    "JobFinalize": {
+      "saved": true,
+      "name": "JobFinalize1204",
+      "id": "384d8d75-6776-4c0a-b94a-bef9c3da81a6",
+      "dataContext": "",
+      "dataset": "Metal Details",
+      "columns": 119,
+      "cells": 50,
+      "missedCells": [],
+      "rows": 5,
+      "transform": {
+        "X": "88.795",
+        "Y": "127.59",
+        "W": "616",
+        "H": "171",
+        "R°": "0"
+      },
+      "at": "2026-12-04T05:26:07.558Z"
     },
     "Logistics Inward": {
       "saved": true,
       "name": "Logistics Inward1204",
-      "id": "5faea627-615e-4e96-8aa4-0bd2c3ec4ab6",
+      "id": "99b2f7c4-807d-4099-bdfe-29b374d99f3a",
       "dataContext": "Metal",
       "dataset": "Invoice Details",
       "columns": 72,
@@ -1124,15 +1130,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:38:57.053Z"
+      "at": "2026-12-04T05:27:21.761Z"
     },
     "LotGeneration": {
       "saved": true,
       "name": "LotGeneration1204",
-      "id": "ac34e68a-72cd-43e9-b5f6-849385189662",
+      "id": "89cb9ae8-340d-4e43-9afe-71a1cc096623",
       "dataContext": "Metal",
       "dataset": "Metal Details",
-      "columns": 122,
+      "columns": 182,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1143,15 +1149,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:45:28.613Z"
+      "at": "2026-12-04T05:28:36.650Z"
     },
     "Material Clearance": {
       "saved": true,
       "name": "Material Clearance1204",
-      "id": "848b732c-6f27-49bb-a351-81bbe2e51673",
+      "id": "ba078eb6-c3e3-4c2d-b999-3747ec0af2e2",
       "dataContext": "Bullion",
       "dataset": "Bullion Details",
-      "columns": 31,
+      "columns": 125,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1162,7 +1168,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:47:02.719Z"
+      "at": "2026-12-04T05:30:52.485Z"
     },
     "MeltingBarTransaction": {
       "saved": true,
@@ -1224,10 +1230,10 @@
     "Metal": {
       "saved": true,
       "name": "Metal1204",
-      "id": "c5847f7a-f970-4883-a37b-db70024615d7",
+      "id": "e184f7ec-f6f5-4116-83a8-e83292a6d664",
       "dataContext": "",
       "dataset": "DeparmentMetalItemDetails",
-      "columns": 68,
+      "columns": 114,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1238,15 +1244,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:57:48.852Z"
+      "at": "2026-12-04T05:35:37.058Z"
     },
     "Metal Inward": {
       "saved": true,
       "name": "Metal Inward1204",
-      "id": "d9a188f3-0c72-4ed3-9729-aaf6a3de7f69",
+      "id": "49393787-2082-4311-b392-fdd65449fed4",
       "dataContext": "",
-      "dataset": "Department Metal Item Details",
-      "columns": 68,
+      "dataset": "Metal Inward Invoice Details",
+      "columns": 159,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1257,12 +1263,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T17:59:37.396Z"
+      "at": "2026-12-04T05:37:03.798Z"
     },
     "Order Advance Registration": {
       "saved": true,
       "name": "Order Advance Registration1204",
-      "id": "d8386141-bb23-4a23-bd27-274e27bd8377",
+      "id": "0fa770bf-6e87-4a00-81c3-4022c1a5cdaa",
       "dataContext": "Order Advance Registration",
       "dataset": "Order Advance Registration Invoice Header",
       "columns": 162,
@@ -1276,15 +1282,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:01:42.395Z"
+      "at": "2026-12-04T05:38:20.998Z"
     },
     "OrderEstimation": {
       "saved": true,
       "name": "OrderEstimation1204",
-      "id": "ba39f5dc-05d8-47db-a24e-719e3d6ac678",
+      "id": "9597e9e6-399a-43b4-8b54-15087d46c656",
       "dataContext": "Retail",
       "dataset": "Order Estimation Retail Invoice Header",
-      "columns": 200,
+      "columns": 213,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1295,12 +1301,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:04:14.516Z"
+      "at": "2026-12-04T05:40:09.037Z"
     },
     "Process": {
       "saved": true,
       "name": "Process1204",
-      "id": "32fe801f-6ecb-4624-9487-39bfcc972356",
+      "id": "b178a296-367c-4296-8703-0c137e485fcc",
       "dataContext": "",
       "dataset": "ProductionProcessTransferAcceptDetails",
       "columns": 23,
@@ -1314,15 +1320,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:06:02.648Z"
+      "at": "2026-12-04T05:41:02.988Z"
     },
     "Process Movement Accept": {
       "saved": true,
       "name": "Process Movement Accept1204",
-      "id": "e7fbd0e7-c661-48f5-9179-f944498fc483",
+      "id": "5509a491-f98d-4d5d-95c9-23d6dfc503b2",
       "dataContext": "Job Work",
       "dataset": "Job Work Metal Details",
-      "columns": 95,
+      "columns": 138,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1333,15 +1339,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:08:53.217Z"
+      "at": "2026-12-04T05:42:16.439Z"
     },
     "Process Movement Transfer": {
       "saved": true,
       "name": "Process Movement Transfer1204",
-      "id": "48de4cc1-c2ee-425b-a7b4-779ce2862c79",
+      "id": "d719064e-34d4-4272-a011-7c0ed8a17910",
       "dataContext": "Job Work",
       "dataset": "Job Work Metal Details",
-      "columns": 95,
+      "columns": 138,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1352,15 +1358,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:10:28.585Z"
+      "at": "2026-12-04T05:44:01.272Z"
     },
     "Procurement Job Work": {
       "saved": true,
       "name": "Procurement Job Work1204",
-      "id": "f4fa3b67-f28f-49b3-b8d1-ffe4c5457844",
+      "id": "08c67741-daf0-4b13-93ab-c27c11a4a98c",
       "dataContext": "Metal",
       "dataset": "Metal Item Details",
-      "columns": 96,
+      "columns": 152,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1371,12 +1377,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:12:05.536Z"
+      "at": "2026-12-04T05:46:30.071Z"
     },
     "Production Concept Approval": {
       "saved": true,
       "name": "Production Concept Approval1204",
-      "id": "7151633d-8bda-4980-a9d9-adda8fd7adaa",
+      "id": "97ac55a9-ac8e-4bb7-883c-a087f390847f",
       "dataContext": "",
       "dataset": "Approval Stone Details",
       "columns": 16,
@@ -1390,12 +1396,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:13:51.159Z"
+      "at": "2026-12-04T05:47:24.388Z"
     },
     "Production Concept Upload": {
       "saved": true,
       "name": "Production Concept Upload1204",
-      "id": "89b5775d-8d75-48b2-ac15-02af1774bfea",
+      "id": "771cef7b-1ad7-49db-b8bd-9a43f93cde3e",
       "dataContext": "",
       "dataset": "Production Concept Upload Invoice Header",
       "columns": 60,
@@ -1409,15 +1415,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:15:06.276Z"
+      "at": "2026-12-04T05:48:19.165Z"
     },
     "Production Material Issue": {
       "saved": true,
       "name": "Production Material Issue1204",
-      "id": "934c69e8-3e94-4134-b1c2-21f523c556be",
+      "id": "e8b6510f-f49d-4e4f-81f6-f62517c188dc",
       "dataContext": "Bullion JobWork Stock",
       "dataset": "Bullion Job Work Details",
-      "columns": 5,
+      "columns": 57,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1428,15 +1434,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:16:36.526Z"
+      "at": "2026-12-04T05:49:35.417Z"
     },
     "Production Material Receipt": {
       "saved": true,
       "name": "Production Material Receipt1204",
-      "id": "43890771-c819-4f19-8a6d-be206186d80d",
+      "id": "f545a8e1-e749-4f40-9956-e12e6a5e13d5",
       "dataContext": "Bullion Stock",
       "dataset": "Bullion Details",
-      "columns": 86,
+      "columns": 99,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1447,12 +1453,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:18:54.902Z"
+      "at": "2026-12-04T05:50:45.896Z"
     },
     "Purchase Return": {
       "saved": true,
       "name": "Purchase Return1204",
-      "id": "35dc8a7f-9690-4ac1-80a9-9602bba73db7",
+      "id": "5cd488ab-db8c-4689-add8-4eed4ed34fb2",
       "dataContext": "Metal",
       "dataset": "Stock Return Metal Item Details",
       "columns": 243,
@@ -1466,15 +1472,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:20:33.487Z"
+      "at": "2026-12-04T05:52:00.095Z"
     },
     "Remodel Issue": {
       "saved": true,
       "name": "Remodel Issue1204",
-      "id": "33f01057-c4f4-438a-bd05-6dc2c9e91966",
+      "id": "4a4df14f-7b48-4d73-bd8f-c72c4bb756aa",
       "dataContext": "",
       "dataset": "Metal Details",
-      "columns": 162,
+      "columns": 211,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1485,15 +1491,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:22:25.153Z"
+      "at": "2026-12-04T05:53:58.307Z"
     },
     "RemodelReceipt": {
       "saved": true,
       "name": "RemodelReceipt1204",
-      "id": "0a1a0bdc-fca3-4cb9-aea0-e384a2e55fc4",
+      "id": "9a4a7802-2f3e-4fae-9988-897fe5a57cbe",
       "dataContext": "",
       "dataset": "Metal Item Details",
-      "columns": 240,
+      "columns": 340,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1504,15 +1510,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:24:16.080Z"
+      "at": "2026-12-04T05:54:58.842Z"
     },
     "Repair Delivery": {
       "saved": true,
       "name": "Repair Delivery1204",
-      "id": "09aa4ed7-e989-43dc-ba6a-064459d4bd40",
+      "id": "8026b96a-3a10-4d30-a7dc-ca87fefac399",
       "dataContext": "",
       "dataset": "Invoice Details",
-      "columns": 118,
+      "columns": 144,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1523,15 +1529,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:25:39.419Z"
+      "at": "2026-12-04T05:55:54.639Z"
     },
     "Repair Issue": {
       "saved": true,
       "name": "Repair Issue1204",
-      "id": "61786f6c-b05d-4e92-b533-e9035c4062ae",
+      "id": "67a227ae-375f-48f8-b0a2-4f620866996e",
       "dataContext": "",
       "dataset": "Metal details",
-      "columns": 91,
+      "columns": 173,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1542,7 +1548,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:27:08.036Z"
+      "at": "2026-12-04T05:56:50.946Z"
     },
     "Repair Receipt": {
       "saved": true,
@@ -1566,10 +1572,10 @@
     "Repair Registration": {
       "saved": true,
       "name": "Repair Registration1204",
-      "id": "3e599495-9f3d-4556-88c4-2fdf8f5c7674",
+      "id": "cdf9d548-6104-44c7-bd3a-f08298e78536",
       "dataContext": "",
       "dataset": "Metal Details",
-      "columns": 58,
+      "columns": 140,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1580,15 +1586,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:30:45.765Z"
+      "at": "2026-12-04T05:59:09.158Z"
     },
     "ReserveEstimation": {
       "saved": true,
       "name": "ReserveEstimation1204",
-      "id": "db8aba8d-a28c-4586-9178-810258d42148",
+      "id": "3161ddf6-48a1-4be8-9b26-9024c8edddf7",
       "dataContext": "Retail",
       "dataset": "Reserve Estimation Retail Invoice Header",
-      "columns": 191,
+      "columns": 204,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1599,15 +1605,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:33:12.613Z"
+      "at": "2026-12-04T06:00:24.219Z"
     },
     "Sales Invoice": {
       "saved": true,
       "name": "Sales Invoice1204",
-      "id": "d1c2bd02-3cb1-4cff-8506-92be28a9d368",
+      "id": "b39043cf-2800-4f6b-8b20-632060930fe0",
       "dataContext": "Retail",
       "dataset": "Sales Invoice Invoice Header",
-      "columns": 330,
+      "columns": 329,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1618,7 +1624,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:35:09.460Z"
+      "at": "2026-12-04T06:01:40.899Z"
     },
     "Sales Return Estimation": {
       "saved": true,
@@ -1680,7 +1686,7 @@
     "Sample Delivery": {
       "saved": true,
       "name": "Sample Delivery1204",
-      "id": "546d5272-bc91-40cb-a572-5f4cd7d7ab7c",
+      "id": "f075593e-3721-432a-8251-9874e37da049",
       "dataContext": "Metal",
       "dataset": "B2B Sample Delivery Delivery Header",
       "columns": 49,
@@ -1694,15 +1700,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:43:37.546Z"
+      "at": "2026-12-04T06:06:36.297Z"
     },
     "Sample Registration": {
       "saved": true,
       "name": "Sample Registration1204",
-      "id": "4f00dbae-c903-431a-a37b-89928eeefc03",
+      "id": "33255af1-c6f4-4024-b107-ce73c7d50514",
       "dataContext": "Metal",
       "dataset": "Metal Invoice Header",
-      "columns": 76,
+      "columns": 77,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1713,12 +1719,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:45:54.517Z"
+      "at": "2026-12-04T06:07:48.437Z"
     },
     "Stock Order Booking": {
       "saved": true,
       "name": "Stock Order Booking1204",
-      "id": "790b42d1-d428-4b6c-bcf5-827232caf832",
+      "id": "d50e4ec1-4367-4fd3-b30f-7791d94fe9f6",
       "dataContext": "Metal",
       "dataset": "Stock Metal Item Details",
       "columns": 94,
@@ -1732,12 +1738,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:48:35.679Z"
+      "at": "2026-12-04T06:09:01.507Z"
     },
     "Stone Assorting Issue": {
       "saved": true,
       "name": "Stone Assorting Issue1204",
-      "id": "65c7284a-c12d-4c6e-b228-04dc7c4dfc69",
+      "id": "6d2fcfab-48cc-4744-9a63-4ac42b8126df",
       "dataContext": "",
       "dataset": "Stone Assorting Issue Print Stone Item Details",
       "columns": 74,
@@ -1751,12 +1757,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:50:48.008Z"
+      "at": "2026-12-04T06:09:57.548Z"
     },
     "Stone Assorting Receipt": {
       "saved": true,
       "name": "Stone Assorting Receipt1204",
-      "id": "0efdfb6c-2c04-4aeb-bb55-bca1715535ce",
+      "id": "f5bee068-2211-4829-868e-47a16a08908e",
       "dataContext": "",
       "dataset": "Stone Assorting Receipt Invoice Header",
       "columns": 42,
@@ -1770,15 +1776,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:52:21.314Z"
+      "at": "2026-12-04T06:10:50.177Z"
     },
     "Stone Clearance": {
       "saved": true,
       "name": "Stone Clearance1204",
-      "id": "112230f7-3076-42d6-b22e-cc6b1abdf289",
+      "id": "020d938e-388c-45ec-9158-767b15e6f4dd",
       "dataContext": "",
       "dataset": "Stone Clearance Remodel Details",
-      "columns": 60,
+      "columns": 61,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1789,15 +1795,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:53:54.487Z"
+      "at": "2026-12-04T06:11:42.614Z"
     },
     "Stone Inward": {
       "saved": true,
       "name": "Stone Inward1204",
-      "id": "7bb4fb45-1762-4c4f-8eda-2d542d32679a",
+      "id": "edb5f4a3-7112-4e30-bd3a-19ea2a0681ed",
       "dataContext": "",
       "dataset": "Stone Item Details",
-      "columns": 128,
+      "columns": 133,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1808,15 +1814,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:55:32.185Z"
+      "at": "2026-12-04T06:12:39.203Z"
     },
     "Stone Issue": {
       "saved": true,
       "name": "Stone Issue1204",
-      "id": "8824deb1-37e5-4538-98e3-ef182716f720",
+      "id": "957c6e09-6f3d-4713-86e0-d4404cec848c",
       "dataContext": "",
       "dataset": "Remodel Details",
-      "columns": 60,
+      "columns": 61,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1827,12 +1833,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:57:56.891Z"
+      "at": "2026-12-04T06:13:33.525Z"
     },
     "Unregistered Purchase": {
       "saved": true,
       "name": "Unregistered Purchase1204",
-      "id": "3aca905c-4ac9-4a94-9dad-2997b355571a",
+      "id": "fee8c28c-4081-451c-b42c-ccd099786a15",
       "dataContext": "Retail",
       "dataset": "Unregister Purchase Print Invoice Header",
       "columns": 217,
@@ -1846,12 +1852,12 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T18:59:59.885Z"
+      "at": "2026-12-04T06:14:48.611Z"
     },
     "Unregistered Purchase Estimation": {
       "saved": true,
       "name": "Unregistered Purchase Estimation1204",
-      "id": "e1d488ff-519c-40c1-bd52-26ae1bb2c990",
+      "id": "9872811d-dbf1-4c6d-a12b-501a2040db16",
       "dataContext": "Metal",
       "dataset": "Unregistered Purchase Estimation Invoice Header",
       "columns": 216,
@@ -1865,7 +1871,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T19:03:58.773Z"
+      "at": "2026-12-04T06:16:02.723Z"
     },
     "WayBill": {
       "saved": true,
@@ -1889,10 +1895,10 @@
     "Worker Issue": {
       "saved": true,
       "name": "Worker Issue1204",
-      "id": "c24300c3-261a-42b1-bfa8-9b9f10731f57",
-      "dataContext": "Job Work",
-      "dataset": "Worker IssueJob Work Metal Details",
-      "columns": 154,
+      "id": "ed22b476-8216-4f09-90f2-0005dcf1542c",
+      "dataContext": "Jobwork",
+      "dataset": "Job Work Metal Details",
+      "columns": 180,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1903,15 +1909,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T19:07:25.128Z"
+      "at": "2026-12-04T06:18:33.951Z"
     },
     "Worker Receipt": {
       "saved": true,
       "name": "Worker Receipt1204",
-      "id": "7cecb093-a0fa-4b30-8230-10a08b969da9",
+      "id": "49296dd0-82ab-49cf-b977-9c207326a0c3",
       "dataContext": "JobWork",
       "dataset": "JobWork Metal Details",
-      "columns": 85,
+      "columns": 137,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1922,15 +1928,15 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T19:09:09.162Z"
+      "at": "2026-12-04T06:20:18.149Z"
     },
     "Worker Settlement": {
       "saved": true,
       "name": "Worker Settlement1204",
-      "id": "6d6be5c8-3648-450b-aebe-3090d6a3cb13",
+      "id": "02048f21-4453-4fda-9c0f-55cb5225585a",
       "dataContext": "",
       "dataset": "Method RecoverMetal Details",
-      "columns": 34,
+      "columns": 128,
       "cells": 50,
       "missedCells": [],
       "rows": 5,
@@ -1941,7 +1947,7 @@
         "H": "171",
         "R°": "0"
       },
-      "at": "2026-12-03T19:10:36.711Z"
+      "at": "2026-12-04T06:22:46.429Z"
     }
   }
 }

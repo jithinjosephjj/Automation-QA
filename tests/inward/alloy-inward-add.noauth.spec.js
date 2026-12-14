@@ -72,6 +72,9 @@ test.describe('Alloy Inward - add record', () => {
       }, { timeout: 60_000, message: 'pricing chain never settled into a consistent Taxable/Payable/Net Payable state' })
       .toBeLessThan(0.05);
 
+    // Add Files: upload a demo-folder image on this page (user 08-12-2026)
+    expect(await alloyInward.attachDemoImageOnPage('Alloy Inward entry')).toBeGreaterThan(0);
+
     // ---- Add Item ----
     await alloyInward.addItemBtn.click();
     await alloyInward.waitForIdle();

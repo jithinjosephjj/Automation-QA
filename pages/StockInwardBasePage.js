@@ -1,5 +1,6 @@
 const { BasePage } = require('./BasePage');
 const { T } = require('../utils/timeouts');
+const { DEMO_FILES } = require('../utils/demo-files');
 
 /**
  * Shared machinery for the Stock Inward wizards (Metal / Brand / Stone tabs
@@ -1300,9 +1301,9 @@ class StockInwardBasePage extends BasePage {
    * Files controls at once (order form + a sample/item panel) - last:true
    * targets the newest visible one.
    */
-  async attachFileViaAddFiles(filePath, { last = false } = {}) {
+  async attachFileViaAddFiles(filePath, { last = false, nth = null } = {}) {
     const btns = this.page.getByRole('button', { name: 'Add Files' }).locator('visible=true');
-    const btn = last ? btns.last() : btns.first();
+    const btn = nth !== null ? btns.nth(nth) : last ? btns.last() : btns.first();
     await btn.scrollIntoViewIfNeeded();
     await btn.click();
     const dlg = this.page
@@ -1322,6 +1323,76 @@ class StockInwardBasePage extends BasePage {
     await dlg.getByRole('button', { name: 'Close' }).last().click();
     await dlg.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {});
     console.log('Add Files: image attached and dialog closed');
+  }
+
+  /**
+   * The inward forms' Add Files panel (08-12-2026). Two variants, neither a
+   * role=dialog / .modal:
+   * - "Upload Documents" (Metal, Brand, Stone): choosing the file shows a
+   *   preview + "Add Image"; Add Image moves it under "Uploaded Files:"
+   *   ("No images available" goes away); then Close.
+   * - "Upload Files" (Alloy, Bullion): choose the file, then "Save".
+   * The panel is found by its heading; the container is the nearest ancestor
+   * holding the file input.
+   */
+  async uploadViaInwardAddFiles(filePath, nth = 0) {
+    const name = require('path').basename(filePath);
+    const btn = this.page.getByRole('button', { name: 'Add Files' }).locator('visible=true').nth(nth);
+    await btn.scrollIntoViewIfNeeded();
+    await btn.click();
+    const heading = this.page.getByRole('heading', { name: /^Upload (Files|Documents)$/ }).locator('visible=true').last();
+    await heading.waitFor({ state: 'visible', timeout: 15_000 });
+    const variant = ((await heading.innerText()) || '').trim();
+    // the panel = nearest ancestor holding the footer "Close" text button (the
+    // file input is NOT a stable anchor: it disappears once the preview shows)
+    const panel = heading.locator('xpath=ancestor::*[.//button[normalize-space(.)="Close"]][1]');
+
+    await panel.locator('input[type="file"]').first().setInputFiles(filePath);
+    await this.settle(1_500);
+
+    // "Add Image" (Metal/Brand/Stone), "Add File" (Bullion)
+    const addImage = panel.getByRole('button', { name: /^Add (Image|File)$/i });
+    const save = panel.getByRole('button', { name: /^Save$/ });
+    // the preview + Add Image render a moment after the file is chosen
+    await addImage.first().or(save).first().waitFor({ state: 'visible', timeout: 20_000 }).catch(() => {});
+    if (await addImage.first().isVisible().catch(() => false)) {
+      await addImage.first().click();
+      await this.settle(1_500);
+      const empty = panel.getByText('No images available');
+      await empty.waitFor({ state: 'hidden', timeout: 30_000 });
+    } else if (await save.isVisible().catch(() => false)) {
+      await panel.getByText(name).first().waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {
+        console.log(`Add Files: "${name}" not shown in the ${variant} panel before Save`);
+      });
+      await save.click();
+      await this.waitForIdle().catch(() => {});
+      await this.settle(1_500);
+    } else {
+      throw new Error(`Add Files (${variant}): neither Add Image nor Save offered after choosing ${name}`);
+    }
+
+    // close the panel when Save did not already
+    if (await heading.isVisible().catch(() => false)) {
+      await panel.getByRole('button', { name: 'Close' }).last().click().catch(() => {});
+      await heading.waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {});
+    }
+    console.log(`Add Files (${variant}): ${name} uploaded`);
+  }
+
+  /**
+   * 08-12-2026 (user): every inward page that offers "Add Files" gets a demo
+   * image uploaded before the page is left / saved. Uploads one image through
+   * EACH visible Add Files control on the current page (header block, item
+   * block, ...) and returns how many it filled. `where` only labels the log.
+   */
+  async attachDemoImageOnPage(where = 'page', filePath = DEMO_FILES.image1) {
+    const btns = this.page.getByRole('button', { name: 'Add Files' }).locator('visible=true');
+    const count = await btns.count();
+    for (let i = 0; i < count; i++) {
+      await this.uploadViaInwardAddFiles(filePath, i);
+    }
+    console.log(`Add Files on ${where}: ${count} control(s) filled with ${require('path').basename(filePath)}`);
+    return count;
   }
 
   /**

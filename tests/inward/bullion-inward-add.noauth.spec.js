@@ -107,6 +107,9 @@ test.describe('Bullion Inward - add record', () => {
       amount: 33,
     });
 
+    // Add Files: upload a demo-folder image on this page (user 08-12-2026)
+    expect(await bullionInward.attachDemoImageOnPage('Bullion Inward entry')).toBeGreaterThan(0);
+
     // ---- Add Items (verified - the click is a silent no-op on invalid forms) ----
     await bullionInward.addItemsAndVerify('Gross Weight : 100.000');
 

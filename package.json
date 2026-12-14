@@ -19,6 +19,7 @@
     "test:load": "playwright test tests/load --headed --project=no-auth",
     "test:cadm": "playwright test tests/masters/master-add-operations.noauth.spec.js --project=no-auth && playwright test tests/e2e/production-cad-material-workflow.noauth.spec.js --project=no-auth",
     "test:mds": "playwright test tests/masters/master-add-operations.noauth.spec.js --project=no-auth && playwright test tests/e2e/production-master-design-settlement-workflow.noauth.spec.js --project=no-auth",
+    "test:retail-repair": "playwright test tests/retail/retail-repair-estimation-inhouse-delivery-workflow.noauth.spec.js --project=no-auth",
     "test:retail-reserve": "playwright test tests/retail/retail-reserve-estimation-advance-workflow.noauth.spec.js --project=no-auth",
     "test:retail-bank": "playwright test tests/retail/retail-bank-invoice-workflow.noauth.spec.js --project=no-auth",
     "test:retail-upi": "playwright test tests/retail/retail-upi-invoice-workflow.noauth.spec.js --project=no-auth",

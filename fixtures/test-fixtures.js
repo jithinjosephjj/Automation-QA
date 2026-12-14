@@ -16,6 +16,7 @@ const { LotGenerationPage } = require('../pages/LotGenerationPage');
 const { BarcodeGenerationPage } = require('../pages/BarcodeGenerationPage');
 const { SampleWorkflowPage } = require('../pages/SampleWorkflowPage');
 const { RepairWorkflowPage } = require('../pages/RepairWorkflowPage');
+const { RetailRepairPage } = require('../pages/RetailRepairPage');
 const { RemodelWorkflowPage } = require('../pages/RemodelWorkflowPage');
 const { InhouseRemodelPage } = require('../pages/InhouseRemodelPage');
 const { HallmarkWorkflowPage } = require('../pages/HallmarkWorkflowPage');
@@ -156,6 +157,10 @@ const test = base.test.extend({
 
   orderBooking: async ({ page }, use) => {
     await use(new OrderBookingPage(page));
+  },
+
+  retailRepair: async ({ page }, use) => {
+    await use(new RetailRepairPage(page));
   },
 
   orderEstimation: async ({ page }, use) => {
