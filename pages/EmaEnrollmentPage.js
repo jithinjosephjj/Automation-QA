@@ -79,9 +79,14 @@ class EmaEnrollmentPage extends StockInwardBasePage {
 
   /** The "+" of the current tab's list; `ready` is the form control that marks the form open. */
   async openAddForm(ready) {
+    const add = this.page.locator('button:has(i.ri-add-fill)').locator('visible=true').first();
     for (let i = 0; i < 3; i++) {
       await this.waitForSpinner().catch(() => {});
-      await this.page.locator('button:has(i.ri-add-fill)').locator('visible=true').first().click({ timeout: T(60_000) });
+      // 23-12-2026: on a slow qa the form can open after the 15 s wait below; the
+      // list's "+" is gone by then, so a retry takes whichever of the two shows
+      await add.or(ready).first().waitFor({ state: 'visible', timeout: T(60_000) });
+      if (await ready.isVisible().catch(() => false)) { await this.settle(1_500); return; }
+      await add.click({ timeout: T(60_000) });
       if (await ready.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true).catch(() => false)) { await this.settle(1_500); return; }
       console.log(`${this.tabName}: Add form not open after click ${i + 1}`);
     }

@@ -133,8 +133,16 @@ class CustomerRegistrationPage extends StockInwardBasePage {
       .locator('textarea, input[type="text"]')
       .filter({ hasNot: this.page.locator('[formcontrolname]') })
       .locator('visible=true');
-    await this.fillByLabelLoose(['Door No', 'Full Address', 'Address', 'Street'], line)
-      .catch(async () => { await addrLine.first().fill(line).catch(() => {}); });
+    // 23-12-2026: the address is now three boxes, Address Line 1 (mandatory) / 2 / 3;
+    // the loose "Address" match takes the last one (Line 3), so Line 1 goes first
+    const line1 = this.page.locator('xpath=//label[starts-with(normalize-space(.),"Address Line 1")]/following::input[1]').locator('visible=true').first();
+    if (await line1.isVisible({ timeout: 1_500 }).catch(() => false)) {
+      await line1.fill(line);
+      await line1.blur();
+    } else {
+      await this.fillByLabelLoose(['Door No', 'Full Address', 'Address', 'Street'], line)
+        .catch(async () => { await addrLine.first().fill(line).catch(() => {}); });
+    }
     await this.pickAddress('zipCode', addr.zipCode, { firstIfMissing: true });
     await this.waitForIdle();
     await this.settle(2_000); // let the cascade populate
