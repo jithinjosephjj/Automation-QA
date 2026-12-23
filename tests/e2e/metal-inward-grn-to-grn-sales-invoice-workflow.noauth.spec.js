@@ -167,7 +167,16 @@ test.describe('Metal Inward GRN - GRN Sales Invoice - Workflow', () => {
 
     const body = await logisticsSales.counterAccept({ itemType: DATA.counter.itemType, tagNo, rfidNo, requiresAcceptance: state.readState().requiresAcceptance }); // false since 03-11-2026: nothing pending, step skipped
     expect(body, 'counter accept save response').toBeTruthy();
-    state.writeState({ counterAccepted: true });
+    let counterTransferNo = null;
+    if (body.skipped) {
+      // no acceptance: the allocation parked the tag on the Default Stock Accept
+      // Counter, which the invoice refuses ("belongs to the default stock
+      // counter") - Return to Counter moves it off (23-12-2026, CC59 -> SS100)
+      const transfer = await logisticsSales.returnToCounter({ tagNo, optional: true });
+      counterTransferNo = (transfer && transfer.data && transfer.data.receiptNo) || null;
+      console.log(`Counter transfer (Return to Counter): ${counterTransferNo || 'not needed - tag already off the default stock counter'}`);
+    }
+    state.writeState({ counterAccepted: true, counterTransferNo });
     console.log('Counter accept saved');
     expect(logisticsSales.printPreviewError, 'print template preview').toBeFalsy();
   });
