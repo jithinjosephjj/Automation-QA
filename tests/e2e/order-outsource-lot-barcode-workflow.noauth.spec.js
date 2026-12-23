@@ -21,6 +21,8 @@ const state = makeState('e2e-order-lot-state.json');
 
 // VENDOR=<name> runs the chain against another vendor (21-10-2026: "Coral" for the new Coral Jewellery vendor); substring match
 const VENDOR = process.env.VENDOR || 'RAJA';
+// 23-12-2026 (user): the whole chain runs at Cochin, whatever SIONIQ_BU says; CHAIN_BU=<name> overrides
+const CHAIN_BU = process.env.CHAIN_BU || 'Cochin';
 
 const DATA = {
   order: {
@@ -36,20 +38,20 @@ const DATA = {
     grossWeight: 350,
   },
   issue: { mode: 'Outsource', vendor: VENDOR, itemType: 'Metal', vendorMakingType: 'Job work' }, // Job work (user 21-11-2026): the Regular pick issued P511 but the jobwork-return inward lists Job Work job works only; with Job work the Issue grid must offer the stock order
-  lot: { employee: 'Ubaid', location: 'Kakkanad', businessUnit: 'Kakkanad' },
+  lot: { employee: 'Ubaid', location: CHAIN_BU, businessUnit: CHAIN_BU },
   barcode: {
-    user: { user: 'suja', pwd: '123', bu: 'Kakkanad' }, // recording switches users here
+    user: { user: 'suja', pwd: '123', bu: CHAIN_BU }, // recording switches users here
     stockIdentityType: 'Jobwork Stock',
     grossWeight: 50,
     descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' },
     // a jobwork-return lot's Counter is empty + mandatory and must be an ORDER-type counter (QA lead 06-10-2026)
-    counter: 'Chain Counter KKD', // Kakkanad's Order-type counter (QA lead 22-10-2026); Cochin's was "Counter 1"
+    counter: CHAIN_BU === 'Kakkanad' ? 'Chain Counter KKD' : 'Counter 1', // each unit's own Order-type counter (QA lead 22-10-2026)
     subCounter: 'Sub Counter1',
   },
 };
 
 async function login(loginPage, page) {
-  await loginPage.ensureLoggedIn();
+  await loginPage.ensureLoggedIn({ bu: CHAIN_BU });
 }
 
 test.describe('Order - Outsource - Lot - Barcode - Workflow', () => {
@@ -123,7 +125,7 @@ test.describe('Order - Outsource - Lot - Barcode - Workflow', () => {
     await metalInward.open();
     await metalInward.openAddWizard();
     await metalInward.fillJobworkBasicDetails({
-      businessUnit: 'Kakkanad',
+      businessUnit: CHAIN_BU,
       vendor: DATA.issue.vendor,
       invoiceNo: uniqueInvoiceNo(), // duplicates are blocked - always random
       invoiceDate: businessDate(0).replace(/-/g, '/'),
@@ -158,7 +160,7 @@ test.describe('Order - Outsource - Lot - Barcode - Workflow', () => {
     test.setTimeout(600_000);
     const { inwardVoucherNo } = state.readState();
     expect(inwardVoucherNo, 'run TC-OLG-03 first').toBeTruthy();
-    await loginPage.ensureLoggedIn({ bu: DATA.lot.location }); // lot step at the head office: Location Kakkanad (QA lead 22-10-2026)
+    await loginPage.ensureLoggedIn({ bu: DATA.lot.location }); // the lot's Location is locked to the login unit
 
     const lotNo = await lotGeneration.generateLot({
       vendor: DATA.issue.vendor,
