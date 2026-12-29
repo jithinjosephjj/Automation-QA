@@ -1,5 +1,6 @@
 const { test, expect } = require('../../fixtures/test-fixtures');
 const { uniqueRef } = require('../../utils/unique');
+const { VENDOR } = require('../../utils/inward-vendor');
 
 /**
  * TC-AI-001 — Alloy Inward: add record on the single-screen form through
@@ -29,12 +30,12 @@ test.describe('Alloy Inward - add record', () => {
     // ---- fill the entry ----
     const invoiceNo = uniqueRef('AI-E2E');
     const picked = await alloyInward.fillEntry({
-      vendor: 'RAJA',
+      vendor: VENDOR,
       alloy: 'Alloy Text',
       invoiceNo,
       weight: 100,
     });
-    expect(picked.vendor).toContain('RAJA');
+    expect(picked.vendor).toContain(VENDOR);
     expect(picked.alloy).toContain('Alloy Text');
 
     // Credit Days auto-populates from the vendor; Due Date calculated + locked

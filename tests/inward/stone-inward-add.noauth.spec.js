@@ -1,5 +1,6 @@
 const { test, expect } = require('../../fixtures/test-fixtures');
 const { uniqueRef, businessDate } = require('../../utils/unique');
+const { VENDOR } = require('../../utils/inward-vendor');
 const { STONE_ARTICLE } = require('../../utils/stone-article');
 
 /**
@@ -38,7 +39,7 @@ test.describe('Stone Inward - add record', () => {
     const picked = await stoneInward.fillBasicDetails({
       inwardType: 'Stock',
       purchaseType: 'Direct',
-      vendor: 'RAJA',
+      vendor: VENDOR,
       invoiceNo,
       invoiceDate: businessDate().replace(/-/g, '/'), // DD/MM/YYYY
     });
@@ -46,7 +47,7 @@ test.describe('Stone Inward - add record', () => {
     // Dropdown option-set verifications from the test case (steps 3-4)
     expect(picked.inwardType).toEqual(['Stock', 'Order']);
     expect(picked.purchaseType).toEqual(['Direct', 'Goods Receipt']);
-    expect(picked.vendor).toContain('RAJA');
+    expect(picked.vendor).toContain(VENDOR);
 
     // Step 10: Credit Days pre-fills from the vendor master
     await expect
@@ -102,7 +103,7 @@ test.describe('Stone Inward - add record', () => {
     // (the Stone summary prints "Vendor Name :RAJA" - colon spacing varies per tab)
     await expect
       .poll(async () => stoneInward.summaryText(), { timeout: 20_000 })
-      .toMatch(/Vendor Name\s*:\s*RAJA/);
+      .toMatch(new RegExp(String.raw`Vendor Name\s*:\s*${VENDOR}`));
     const summary = await stoneInward.summaryText();
     expect(summary).toContain('Stone Gross Weight : 50.000');
     expect(summary).toContain('Stone Net Weight : 50.000');

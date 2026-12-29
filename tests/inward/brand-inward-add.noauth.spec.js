@@ -1,5 +1,6 @@
 const { test, expect } = require('../../fixtures/test-fixtures');
 const { uniqueRef } = require('../../utils/unique');
+const { VENDOR, COST_CENTER, ARTICLE, GROUP, CATEGORY } = require('../../utils/inward-vendor');
 
 /**
  * TC-BRIN-001 — Brand Inward: add record end-to-end through the 2-step wizard
@@ -40,18 +41,18 @@ test.describe('Brand Inward - add record', () => {
     // ---- step 1: Basic Details ----
     const invoiceNo = uniqueRef('BI-E2E');
     const picked = await brandInward.fillBasicDetails({
-      vendor: 'RAJA',
+      vendor: VENDOR,
       purchaseType: 'Direct',
-      costCenter: 'Cochin',
+      costCenter: COST_CENTER,
       inwardType: 'Stock',
       purchaser: 'Ajin G',
       invoiceNo,
     });
 
-    expect(picked.vendor).toContain('RAJA');
+    expect(picked.vendor).toContain(VENDOR);
     expect(picked.purchaseType).toEqual(['Direct', 'Goods Receipt']);
     expect(picked.inwardType).toEqual(['Stock', 'Order']);
-    expect(picked.costCenter).toContain('Cochin');
+    expect(picked.costCenter).toContain(COST_CENTER);
 
     // Credit Days auto-populates from the vendor; Due Date calculated + locked
     await expect(brandInward.creditDays).not.toHaveValue('');
@@ -65,10 +66,10 @@ test.describe('Brand Inward - add record', () => {
     // Hierarchy is manual and mandatory on Brand (article does not back-fill)
     await brandInward.fillItem({
       referenceType: 'Combination',
-      groupCategory: 'Gold',
-      category: 'Ring',
+      groupCategory: GROUP,
+      category: CATEGORY,
       brand: 'Amraa',
-      article: 'Tendulkar',
+      article: ARTICLE,
       purity: '91.60',
       noOfPcs: 10,
       grossWeight: 20,
@@ -99,7 +100,7 @@ test.describe('Brand Inward - add record', () => {
       .toContain('No. of Pieces : 10');
     const summary = await brandInward.summaryText();
     expect(summary).toContain('Gross Weight : 20.000');
-    expect(summary).toContain('Vendor Name : RAJA');
+    expect(summary).toContain(`Vendor Name : ${VENDOR}`);
 
     // ---- Submit ----
     // Add Item clears the form for the next item; Submit lives on the

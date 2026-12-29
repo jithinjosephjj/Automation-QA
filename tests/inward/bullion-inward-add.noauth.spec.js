@@ -1,5 +1,6 @@
 const { test, expect } = require('../../fixtures/test-fixtures');
 const { uniqueRef, businessDate } = require('../../utils/unique');
+const { VENDOR, ARTICLE, ARTICLE_RE, GROUP, CATEGORY } = require('../../utils/inward-vendor');
 
 /**
  * TC-BUI-001 — Bullion Inward: add record on the single-screen form through
@@ -44,12 +45,12 @@ test.describe('Bullion Inward - add record', () => {
     const invoiceNo = uniqueRef('BUI-E2E');
     const picked = await bullionInward.fillEntry({
       generationType: 'Direct',
-      vendor: 'RAJA',
+      vendor: VENDOR,
       invoiceNo,
       invoiceDate: businessDate().replace(/-/g, '/'), // DD/MM/YYYY
-      groupCategory: 'Gold',
-      category: 'Ring',
-      article: 'Tendulkar',
+      groupCategory: GROUP,
+      category: CATEGORY,
+      article: ARTICLE,
       rateFixationType: 'Fix',
       purity: '91.6',
       grossWeight: 100,
@@ -58,10 +59,19 @@ test.describe('Bullion Inward - add record', () => {
 
     expect(picked.generationType).toEqual(['Direct', 'Bullion Booking']);
     expect(picked.rateFixationType).toEqual(['Fix', 'UnFix']);
-    expect(picked.groupCategory).toContain('Gold');
+    expect(picked.groupCategory).toContain(GROUP);
 
     // Credit Days auto-populates from the vendor (no id on this form - read
     // it by label); Due Date is calculated + locked
+    // An overridden vendor (INWARD_VENDOR) can have no Credit Days in its master
+    // (SS Rajaa Jewelry HYD, 28-12-2026: creditDays null) - type 20, as the booking flow does.
+    if (VENDOR !== 'RAJA') {
+      await bullionInward.settle(3_000);
+      if (!(await bullionInward.numberOf('Credit Days'))) {
+        console.log(`SETUP-GAP: vendor "${VENDOR}" has no Credit Days in its master - typing 20`);
+        await bullionInward.fillByLabel('Credit Days', '20');
+      }
+    }
     await expect
       .poll(async () => bullionInward.numberOf('Credit Days'), { timeout: 20_000 })
       .toBeGreaterThan(0);
@@ -123,7 +133,7 @@ test.describe('Bullion Inward - add record', () => {
     expect(summary).toContain('Pure Weight : 91.600');
 
     // The item grid row carries the article and the agreed numbers
-    await expect(bullionInward.gridRows.first()).toContainText('Tendulkar');
+    await expect(bullionInward.gridRows.first()).toContainText(ARTICLE_RE);
     await expect(bullionInward.gridRows.first()).toContainText('50000');
 
     // ---- bill-level charge, only AFTER the item is in the grid ----

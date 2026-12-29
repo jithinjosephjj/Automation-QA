@@ -22,17 +22,18 @@ const state = makeState('e2e-multi-barcode-metal-state.json');
  * Numbers chain through e2e-multi-barcode-metal-state.json. MUST run headed.
  */
 
-const HEAD_OFFICE = 'Kakkanad';
+// another location: CHAIN_BU=Hyderabad SIONIQ_USER=<login> SIONIQ_PWD=<pwd> - that login then does all three steps
+const HEAD_OFFICE = process.env.CHAIN_BU || 'Kakkanad';
 const VENDOR = process.env.VENDOR || 'RAJA';
 
 const DATA = {
   inward: {
-    subTransactionType: 'Invoice', inwardType: 'Stock', purchaseType: 'Direct', vendor: VENDOR, purchaser: 'Abc',
-    item: { entryMode: 'SINGLE TAG', referenceType: 'Combination', article: 'Tendulkar', purity: '91.60', noOfPcs: 100, grossWeightWithTare: 1000, rate: 6000 },
+    subTransactionType: 'Invoice', inwardType: 'Stock', purchaseType: 'Direct', vendor: VENDOR, purchaser: process.env.PURCHASER || 'Abc',
+    item: { entryMode: 'SINGLE TAG', referenceType: 'Combination', article: process.env.INWARD_ARTICLE || 'Tendulkar', purity: '91.60', noOfPcs: 100, grossWeightWithTare: 1000, rate: 6000 },
   },
-  lot: { employee: 'Ubaid', location: HEAD_OFFICE, businessUnit: HEAD_OFFICE },
+  lot: { employee: process.env.LOT_EMPLOYEE || 'Ubaid', location: HEAD_OFFICE, businessUnit: HEAD_OFFICE },
   barcode: {
-    user: { user: 'suja', pwd: '123', bu: HEAD_OFFICE },
+    user: process.env.CHAIN_BU ? { bu: HEAD_OFFICE } : { user: 'suja', pwd: '123', bu: HEAD_OFFICE },
     stockIdentityType: 'Stock',
     pieces: 10,
     grossWeight: 100,
@@ -58,7 +59,7 @@ test.describe('Multi Barcode - Metal Inward (100 pcs) - Lot - 10 tags - Workflow
     await metalInward.waitForIdle();
     await metalInward.clickNext();
     await metalInward.waitForIdle();
-    await expect(metalInward.gridRows.filter({ hasText: DATA.inward.item.article })).toHaveCount(1, { timeout: 30_000 });
+    await expect(metalInward.gridRows.filter({ hasText: new RegExp(DATA.inward.item.article, 'i') })).toHaveCount(1, { timeout: 30_000 });
     const saved = await metalInward.submit();
     expect(JSON.stringify(saved)).toMatch(/success/i);
     const inwardVoucherNo = await metalInward.voucherNumber();

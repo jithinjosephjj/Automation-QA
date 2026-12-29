@@ -27,17 +27,19 @@ const { nextSioniqKkdUser, commitKkd, currentKkdN, setNextKkd } = require('../..
  * exists, the same N when the chain was cut short. MUST run headed.
  */
 
-const BU = 'Kakkanad';
+const BU = 'Kakkanad'; // login unit
+// where the employee, user, locker and mapping are created: KKD_LOCATION=Hyderabad npm run test:masters-kakkanad
+const LOCATION = process.env.KKD_LOCATION || BU;
 
 async function createEmployee(employeePage, u) {
   await employeePage.open();
   await employeePage.openAddWizard();
   // Kakkanad offers [Concept Process | KKD Process] (16-11-2026) - the KKD one (user: 'process kkd process'); the sub-process is the first under it
-  await employeePage.fillEmployee(u, { bu: BU, process: process.env.KKD_PROCESS || 'KKD Process', subprocess: process.env.KKD_SUBPROCESS || null });
+  await employeePage.fillEmployee(u, { bu: LOCATION, process: process.env.KKD_PROCESS || 'KKD Process', subprocess: process.env.KKD_SUBPROCESS || null });
   const response = await employeePage.submit();
   expect(response).toBeTruthy();
   expect(response.message).toMatch(/saved successfully/i);
-  console.log(`Employee saved: ${u.displayName} at ${BU} (code ${response.data && response.data.employeeCode})`);
+  console.log(`Employee saved: ${u.displayName} at ${LOCATION} (code ${response.data && response.data.employeeCode})`);
   return response;
 }
 
@@ -87,11 +89,11 @@ test.describe('Masters at Kakkanad - Employee, User, Locker, Mapping', () => {
     if (!(await userPage.employeeExists(u.displayName))) { console.log(`Prerequisite: employee ${u.displayName} missing - creating it first`); await createEmployee(employeePage, u); }
     await userPage.open();
     await userPage.openAddWizard();
-    await userPage.fillUser(u, { location: BU });
+    await userPage.fillUser(u, { location: LOCATION });
     const response = await userPage.submit();
     expect(response).toBeTruthy();
     expect(JSON.stringify(response)).toMatch(/success/i);
-    console.log(`User saved: login "${u.displayName}" at ${BU}, password 123, role Admin (default)`);
+    console.log(`User saved: login "${u.displayName}" at ${LOCATION}, password 123, role Admin (default)`);
     await userPage.verifyRowInList(u.displayName);
   });
 
@@ -105,11 +107,11 @@ test.describe('Masters at Kakkanad - Employee, User, Locker, Mapping', () => {
     await counterPage.selectTab();
     if ((await counterPage.gridRows.filter({ hasText: counterName }).count()) > 0) { console.log(`Counter "${counterName}" already exists - nothing to create`); return; }
     await counterPage.openAddWizard();
-    await counterPage.fillLockerCounter(u, { location: BU, floor: process.env.KKD_FLOOR || null, shortName: `k${u.n}` });
+    await counterPage.fillLockerCounter(u, { location: LOCATION, floor: process.env.KKD_FLOOR || null, shortName: `k${u.n}` });
     const response = await counterPage.submit();
     expect(response).toBeTruthy();
     expect(JSON.stringify(response)).toMatch(/success/i);
-    console.log(`Counter saved: "${counterName}" (Locker at ${BU}, Production, all locker types)`);
+    console.log(`Counter saved: "${counterName}" (Locker at ${LOCATION}, Production, all locker types)`);
     await counterPage.verifyRowInList(counterName);
   });
 
@@ -123,12 +125,12 @@ test.describe('Masters at Kakkanad - Employee, User, Locker, Mapping', () => {
     await counterPage.selectAssignmentTab();
     if ((await counterPage.gridRows.filter({ hasText: u.displayName }).count()) > 0) { console.log(`Assignment for ${u.displayName} already exists - completing iteration ${u.n}`); commitKkd(u.n); return; }
     await counterPage.openAssignmentAdd();
-    await counterPage.fillAssignment(u, { location: BU, floor: process.env.KKD_FLOOR || null });
+    await counterPage.fillAssignment(u, { location: LOCATION, floor: process.env.KKD_FLOOR || null });
     expect(await counterPage.selectValue('countertype')).toContain('Locker');
     const response = await counterPage.submit();
     expect(response).toBeTruthy();
     expect(JSON.stringify(response)).toMatch(/success/i);
-    console.log(`Assignment saved: ${u.displayName} -> "${counterName}" at ${BU}`);
+    console.log(`Assignment saved: ${u.displayName} -> "${counterName}" at ${LOCATION}`);
     await counterPage.verifyRowInList(u.displayName, { prepare: async () => { await counterPage.open(); await counterPage.selectAssignmentTab(); } });
     commitKkd(u.n);
     console.log(`Iteration ${u.n} complete; next run will use SioniqKkd${u.n + 1}`);

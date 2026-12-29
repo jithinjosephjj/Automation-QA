@@ -1,5 +1,6 @@
 const { test, expect } = require('../../fixtures/test-fixtures');
 const { uniqueRef } = require('../../utils/unique');
+const { VENDOR, ARTICLE, ARTICLE_RE, GROUP, CATEGORY } = require('../../utils/inward-vendor');
 const env = require('../../utils/env');
 
 /**
@@ -46,7 +47,7 @@ test.describe('Metal Inward - add record', () => {
       businessUnit: env.BU,
       inwardType: 'Stock',
       purchaseType: 'Direct',
-      vendor: 'RAJA',
+      vendor: VENDOR,
       purchaser: 'Ajin G',
       invoiceNo,
       hallmark: true,
@@ -56,7 +57,7 @@ test.describe('Metal Inward - add record', () => {
     expect(picked.inwardType).toEqual(['Stock', 'Order']);
     expect(picked.purchaseType).toEqual(['Direct', 'Goods Receipt']);
     expect(picked.subTransactionType.sort()).toEqual(['GRN', 'Invoice', 'Jobwork']);
-    expect(picked.vendor).toContain('RAJA');
+    expect(picked.vendor).toContain(VENDOR);
 
     // Steps 14-15: Credit Days auto-populates from the vendor; Due Date is
     // calculated and locked against direct entry.
@@ -75,7 +76,7 @@ test.describe('Metal Inward - add record', () => {
     await metalInward.fillItem({
       entryMode: 'SINGLE TAG',
       referenceType: 'Combination',
-      article: 'Tendulkar',
+      article: ARTICLE,
       purity: '91.60',
       noOfPcs: 10,
       grossWeightWithTare: 50,
@@ -83,8 +84,8 @@ test.describe('Metal Inward - add record', () => {
     });
 
     // Article search back-fills the hierarchy (Gold / Ring for Tendulkar)
-    expect(await metalInward.selectValue('groupCategory')).toBe('Gold');
-    expect(await metalInward.selectValue('category')).toBe('Ring');
+    expect(await metalInward.selectValue('groupCategory')).toBe(GROUP);
+    expect(await metalInward.selectValue('category')).toBe(CATEGORY);
 
     // Step 32: Net Weight is calculated - gross with no deductions stays 50.000
     expect(await metalInward.numberOf('Gross Weight')).toBeCloseTo(50, 3);
@@ -129,7 +130,7 @@ test.describe('Metal Inward - add record', () => {
     // Step 51: the review grid holds exactly the one inserted item
     const reviewRow = metalInward.gridRows.first();
     await expect(reviewRow).toContainText('SINGLE TAG');
-    await expect(reviewRow).toContainText('Tendulkar');
+    await expect(reviewRow).toContainText(ARTICLE_RE);
     await expect(reviewRow).toContainText('50.000');
 
     // ---- Step 53: Submit ----
