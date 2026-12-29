@@ -12,7 +12,9 @@ const state = makeState('e2e-metal-stone-barcode-state.json');
  *              and a Black Diamond added in "Add Stone Details", and a
  *              Tendulkar component (10 g) in "Add Component Details"
  *   TC-MSB-02  admin: Lot Generation (employee Ubaid)
- *   TC-MSB-03  suja:  Barcode Generation, one tag for the whole lot
+ *   TC-MSB-03  suja:  Barcode Generation, one tag for the whole lot,
+ *              with the component and both stones added on the tag form (needs a retail stone
+ *              rate at Kakkanad: retail-stone-rate-add.noauth.spec.js)
  *
  * The vendor's stone rate list decides which stones are offered: RAJA has no
  * Topaz, Celestia has both. Env: VENDOR. MUST run headed.
@@ -26,6 +28,9 @@ const STONES = [
   { article: 'Topaz Blue', pcs: 1, weight: 1 },
   { article: 'Black Diamond', pcs: 1, weight: 0.2 },
 ];
+
+// per gram (user 29-12-2026); typed on the tag because the page fetches Global rates only
+const RETAIL_RATES = { 'Topaz Blue': 500, 'Black Diamond': 50000 };
 
 /** Log the stone and component fields a save request sends. */
 function logStonesSent(page, what) {
@@ -89,7 +94,8 @@ test.describe('Metal inward with stones - Lot - Barcode - Workflow', () => {
     await loginPage.ensureLoggedIn({ user: 'suja', pwd: '123', bu: BU });
     logStonesSent(page, 'barcode');
     const saved = await barcodeGeneration.generateTag({
-      stockIdentityType: 'Stock', vendor: VENDOR, lotNo, grossWeight: GROSS, pieces: 1, additionalCharges: true, counter: null,
+      stockIdentityType: 'Stock', vendor: VENDOR, lotNo, grossWeight: GROSS, pieces: 1, additionalCharges: true, counter: null, components: COMPONENTS,
+      stones: STONES.map((x) => ({ ...x, rate: RETAIL_RATES[x.article] })),
     });
     expect(JSON.stringify(saved)).toMatch(/success/i);
     const tagNo = barcodeGeneration.tagNoFromSave(saved) || await barcodeGeneration.verifyGeneratedTag(ARTICLE);

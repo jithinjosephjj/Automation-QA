@@ -67,6 +67,8 @@ class BarcodeGenerationPage extends StockInwardBasePage {
     multiBarcode, // a number: tick "Multi Barcode" and generate that many tags of `pieces` / `grossWeight` each (14-11-2026)
     print, // { destination, copies, template }: drive the post-save "Barcode Print" dialog (pick the printer, set Copies, Print) instead of closing it (14-11-2026)
     counter, // jobwork-return lots: the Counter is empty + mandatory and must be an ORDER-type counter (QA lead 06-10-2026: "Counter 1")
+    stones, // [{ article, pcs, weight, rate }]: put these stones on the tag in "Stone Details" (29-12-2026) - the lot's stones are not carried over
+    components, // [{ article, purity, pcs, grossWeight }]: "Component Details" of the tag (29-12-2026)
     subCounter, // its Sub Counter (QA lead: "Sub Counter 1"); first offered when omitted
   }) {
     await this.open();
@@ -175,6 +177,8 @@ class BarcodeGenerationPage extends StockInwardBasePage {
         await this.fillByLabel('Gross Weight', grossWeight);
       }
     }
+    if (components && components.length) await this.addComponents(components);
+    if (stones && stones.length) await this.addStones(stones);
     if (amount !== undefined) await this.fillByLabel('Amount', amount);
     await this.settle(1_500);
     if (multiBarcode !== undefined && multiBarcode !== null && multiBarcode !== false) await this.setMultiBarcode(multiBarcode);
@@ -326,6 +330,134 @@ class BarcodeGenerationPage extends StockInwardBasePage {
       console.log(`barcode: the lot now holds ${this.lastLotTags.length} tag(s) ${JSON.stringify(this.lastLotTags.slice(0, 12))}`);
     }
     return body;
+  }
+
+  /** Open a "+" detail dialog of the tag form. The spinner can make a click that worked report a timeout. */
+  async openDetailDialog(role, title) {
+    await this.waitForIdle();
+    await this.page.locator(`button[data-role="${role}"]`).click({ timeout: 8_000 }).catch(() => {});
+    const dlg = this.page.locator('[role="dialog"], .modal, ngb-modal-window, .offcanvas').filter({ hasText: title }).locator('visible=true').last();
+    await dlg.waitFor({ state: 'visible', timeout: 60_000 });
+    await this.settle(2_500);
+    return dlg;
+  }
+
+  /**
+   * "Add Component Details" dialog of the tag form (Component Weight "+"). Its
+   * selects reuse the form's controlnames, so everything is scoped to the
+   * dialog. The article pick loads the purity list late - reopened until it
+   * offers the purity. Throws before the tag is submitted.
+   */
+  async addComponents(components) {
+    const dlg = await this.openDetailDialog('component-weight', 'Add Component Details');
+    const options = this.page.locator('.ng-dropdown-panel .ng-option');
+    const pickIn = async (controlname, text, { type = true } = {}) => {
+      const host = dlg.locator(`[controlname="${controlname}"] ng-select`).first();
+      let offered = [];
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        await host.locator('.ng-select-container').click({ timeout: 10_000 });
+        await this.settle(1_500);
+        await host.locator('input').fill(type && attempt < 3 ? text : '');
+        await this.settle(1_500);
+        offered = (await options.allTextContents()).map((t) => t.trim());
+        const wanted = options.filter({ hasText: text }).first();
+        if (await wanted.isVisible().catch(() => false)) {
+          await wanted.click({ timeout: 10_000 });
+          await this.settle(2_500);
+          if (await this.valueLanded(host, new RegExp(text.replace('.', '\\.')))) return;
+        } else {
+          await host.locator('.ng-select-container').click({ timeout: 5_000 }).catch(() => {});
+        }
+        await this.settle(1_500);
+      }
+      throw new Error(`component dialog: "${text}" never landed in ${controlname} - offered ${JSON.stringify(offered)}`);
+    };
+    const rows = [];
+    for (const { article, purity = '91.60', pcs = 1, grossWeight } of components) {
+      await pickIn('productArticleID', article);
+      await pickIn('purityID', String(Number(purity)), { type: false }); // typing "91.60" filters the list empty
+      await dlg.locator('input#compNoOfPcs').fill(String(pcs));
+      const gross = dlg.locator('xpath=.//input[@id="compNoOfPcs"]/following::input[not(@type="checkbox") and not(@role="combobox")]').locator('visible=true').first();
+      await gross.fill(String(grossWeight));
+      await gross.blur();
+      await this.settle(1_500);
+      // mandatory description selects of the dialog: first option each
+      for (let i = 0; i < 6; i++) {
+        const empty = dlg.locator('ng-select.ng-invalid').locator('visible=true').first();
+        if (!(await empty.count())) break;
+        await empty.locator('.ng-select-container').click({ timeout: 5_000 }).catch(() => {});
+        await this.settle(1_200);
+        const label = ((await options.first().textContent({ timeout: 3_000 }).catch(() => '')) || '').trim();
+        await options.first().click({ timeout: 5_000 }).catch(() => {});
+        console.log(`barcode component: mandatory select -> ${label}`);
+        await this.settle(1_000);
+      }
+      const row = dlg.locator('table tbody tr').filter({ hasText: article });
+      const before = await row.count();
+      await dlg.locator('button').filter({ hasText: /^\s*Add\s*$/ }).click();
+      await row.nth(before).waitFor({ state: 'visible', timeout: 15_000 }).catch(async () => {
+        await this.page.screenshot({ path: 'logs/barcode-component-refused.png' }).catch(() => {});
+        const alerts = (await this.page.getByRole('alert').allTextContents()).map((t) => t.trim()).filter(Boolean);
+        throw new Error(`component "${article}" was not added to the tag - alerts ${JSON.stringify(alerts)}, invalid ${JSON.stringify(await this.invalidControls())}`);
+      });
+      const text = (await row.nth(before).innerText()).replace(/\s+/g, ' ').trim();
+      console.log(`barcode component added: ${text}`);
+      rows.push(text);
+      await this.settle(1_000);
+    }
+    await this.page.screenshot({ path: 'logs/barcode-components.png' }).catch(() => {});
+    await dlg.locator('button').filter({ hasText: /^\s*Close\s*$/ }).click();
+    await dlg.waitFor({ state: 'hidden', timeout: 15_000 });
+    await this.settle(1_500);
+    return rows;
+  }
+
+  /**
+   * "Stone Details" dialog of the tag form (the orange "+"). Its article list
+   * holds the stones with a RETAIL stone rate at the login unit (Retail
+   * Operations > Stone Rates), not the lot's stones (29-12-2026). Throws before
+   * the tag is submitted when a stone is not offered or not added.
+   */
+  async addStones(stones) {
+    const dlg = await this.openDetailDialog('stone-weight', 'Stone Details');
+    const rows = [];
+    for (const { article, pcs = 1, weight, rate } of stones) {
+      await this.pick('stoneArticleID', article, { search: true });
+      await dlg.locator('input#stonePcs').fill(String(pcs));
+      const boxes = dlg.locator('xpath=.//input[@id="weightLess"]/following::input[not(@type="checkbox") and not(@role="combobox")]').locator('visible=true');
+      await boxes.first().fill(String(weight));
+      await boxes.first().blur();
+      await this.settle(1_500);
+      // the page auto-fetches GLOBAL retail stone rates only: a Business Unit rate
+      // answers "Configuration ... Not Found" and leaves the rate box open at 0
+      const rateBox = boxes.nth(1);
+      if (rate !== undefined && !Number(await rateBox.inputValue()) && await rateBox.isEditable()) {
+        await rateBox.fill(String(rate));
+        await rateBox.blur();
+        console.log(`barcode stone ${article}: no rate fetched - typed ${rate}`);
+      }
+      await this.fillMandatoryEmptySelects({ skip: /counter|^stone(Article|Group|Category|SubCategory)/i });
+      await this.settle(1_200);
+      const row = dlg.locator('table tbody tr').filter({ hasText: article });
+      const before = await row.count();
+      await dlg.locator('button').filter({ hasText: /^\s*Add\s*$/ }).click();
+      await row.nth(before).waitFor({ state: 'visible', timeout: 15_000 }).catch(async () => {
+        await this.page.screenshot({ path: 'logs/barcode-stone-refused.png' }).catch(() => {});
+        const alerts = (await this.page.getByRole('alert').allTextContents()).map((t) => t.trim()).filter(Boolean);
+        throw new Error(`stone "${article}" was not added to the tag - alerts ${JSON.stringify(alerts)}, invalid ${JSON.stringify(await this.invalidControls())}`);
+      });
+      const text = (await row.nth(before).innerText()).replace(/\s+/g, ' ').trim();
+      console.log(`barcode stone added: ${text}`);
+      rows.push(text);
+      await this.settle(1_000);
+    }
+    await this.page.screenshot({ path: 'logs/barcode-stones.png' }).catch(() => {});
+    await dlg.locator('button').filter({ hasText: /^\s*Close\s*$/ }).click();
+    await dlg.waitFor({ state: 'hidden', timeout: 15_000 });
+    await this.settle(1_500);
+    console.log(`barcode: Net Weight after the stones = ${await this.numberOf('Net Weight').catch(() => '?')}`);
+    await this.page.screenshot({ path: 'logs/barcode-form-with-stones.png' }).catch(() => {});
+    return rows;
   }
 
   /**
