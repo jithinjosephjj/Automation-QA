@@ -200,6 +200,95 @@ class MetalInwardPage extends StockInwardBasePage {
     // silently does nothing while any of them is empty
     await this.fillMandatoryEmptySelects();
   }
+
+  /**
+   * "Add Stone Details" dialog of the item form (Gemstones, the orange "+"):
+   * adds each stone / diamond to the metal item, BEFORE Add Item. The article
+   * list holds only what the VENDOR's stone rate list has (29-12-2026: RAJA =
+   * Black Diamond only, Celestia = Topaz Blue, Black Diamond and more); the
+   * pick fills group / category / attributes and the rate. Diamonds land in
+   * the left table, other stones in the right one. Nothing is sent to the
+   * server until the inward itself is submitted. Returns the added rows.
+   */
+  async addStones(stones) {
+    await this.page.locator('button[data-role="stone-weight"]').click();
+    const dlg = this.page.locator('[role="dialog"], .modal, ngb-modal-window, .offcanvas').filter({ hasText: 'Add Stone Details' }).locator('visible=true').last();
+    await dlg.waitFor({ state: 'visible', timeout: 60_000 });
+    await this.settle(2_500);
+    const rows = [];
+    for (const { article, uom = 'Gram', pcs = 1, weight, rate } of stones) {
+      await this.pick('stoneArticle', article, { search: true });
+      await this.pick('uom', uom, { exact: true });
+      await dlg.locator('input#stonePcs').fill(String(pcs));
+      // the weight and rate boxes carry no id: they follow the "Weight Less" tick
+      const boxes = dlg.locator('xpath=.//input[@id="weightLess"]/following::input[not(@type="checkbox") and not(@role="combobox")]').locator('visible=true');
+      await boxes.first().fill(String(weight));
+      await boxes.first().blur();
+      if (rate !== undefined && await boxes.nth(1).isEnabled().catch(() => false)) {
+        await boxes.nth(1).fill(String(rate));
+        await boxes.nth(1).blur();
+      }
+      await this.fillMandatoryEmptySelects({ skip: /^(article|stoneGroup|stoneCategory|stoneSubCategory)$/ });
+      await this.settle(1_200);
+      const row = dlg.locator('table tbody tr').filter({ hasText: article });
+      const before = await row.count();
+      await dlg.locator('button.add-btn').click();
+      await row.nth(before).waitFor({ state: 'visible', timeout: 15_000 }).catch(async () => {
+        const alerts = (await this.page.getByRole('alert').allTextContents()).map((t) => t.trim()).filter(Boolean);
+        throw new Error(`stone "${article}" was not added to the item - alerts ${JSON.stringify(alerts)}, invalid ${JSON.stringify(await this.invalidControls())}`);
+      });
+      const text = (await row.nth(before).innerText()).replace(/\s+/g, ' ').trim();
+      console.log(`metal inward stone added: ${text}`);
+      rows.push(text);
+      await this.settle(1_000);
+    }
+    await this.page.screenshot({ path: 'logs/metal-inward-stones.png' }).catch(() => {});
+    await dlg.locator('button.close-btn').click();
+    await dlg.waitFor({ state: 'hidden', timeout: 15_000 });
+    await this.settle(1_500);
+    return rows;
+  }
+
+  /**
+   * "Add Component Details" dialog of the item form (Component Weight "+"),
+   * BEFORE Add Item. The article pick fills the group chain, wastage, making
+   * type and charges; Pcs and Gross Weight (grams) are typed. Returns the
+   * added summary rows (29-12-2026).
+   */
+  async addComponents(components) {
+    await this.page.locator('button[data-role="component-weight"]').click();
+    const dlg = this.page.locator('[role="dialog"], .modal, ngb-modal-window, .offcanvas').filter({ hasText: 'Add Component Details' }).locator('visible=true').last();
+    await dlg.waitFor({ state: 'visible', timeout: 60_000 });
+    await this.settle(2_500);
+    const rows = [];
+    for (const { article, purity = '91.60', pcs = 1, grossWeight } of components) {
+      await this.pick('componentArticle', article, { search: true });
+      await this.pick('componentPurity', purity);
+      await dlg.locator('input#componentNoOfPcs').fill(String(pcs));
+      const gross = dlg.locator('xpath=.//input[@id="componentNoOfPcs"]/following::input[not(@type="checkbox") and not(@role="combobox")]').locator('visible=true').first();
+      await gross.fill(String(grossWeight));
+      await gross.blur();
+      await this.fillMandatoryEmptySelects({ skip: /^(article|component)/ });
+      await this.settle(1_200);
+      const row = dlg.locator('table tbody tr').filter({ hasText: article });
+      const before = await row.count();
+      await dlg.locator('button.add-btn').click();
+      await row.nth(before).waitFor({ state: 'visible', timeout: 15_000 }).catch(async () => {
+        await this.page.screenshot({ path: 'logs/metal-inward-component-refused.png' }).catch(() => {});
+        const alerts = (await this.page.getByRole('alert').allTextContents()).map((t) => t.trim()).filter(Boolean);
+        throw new Error(`component "${article}" was not added to the item - alerts ${JSON.stringify(alerts)}, invalid ${JSON.stringify(await this.invalidControls())}`);
+      });
+      const text = (await row.nth(before).innerText()).replace(/\s+/g, ' ').trim();
+      console.log(`metal inward component added: ${text}`);
+      rows.push(text);
+      await this.settle(1_000);
+    }
+    await this.page.screenshot({ path: 'logs/metal-inward-components.png' }).catch(() => {});
+    await dlg.locator('button.close-btn').click();
+    await dlg.waitFor({ state: 'hidden', timeout: 15_000 });
+    await this.settle(1_500);
+    return rows;
+  }
 }
 
 module.exports = { MetalInwardPage };
