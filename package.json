@@ -37,6 +37,7 @@
     "test:multi-barcode-brand": "playwright test tests/retail/multi-barcode-brand-workflow.noauth.spec.js --project=no-auth",
     "test:multi-barcode-stone": "playwright test tests/retail/multi-barcode-stone-workflow.noauth.spec.js --project=no-auth",
     "test:multi-barcode-metal": "playwright test tests/retail/multi-barcode-metal-workflow.noauth.spec.js --project=no-auth",
+    "test:multi-barcode-metal-hyderabad": "playwright test tests/retail/multi-barcode-metal-hyderabad-workflow.noauth.spec.js --project=no-auth",
     "test:retail-invoice-sales-return-estimation": "playwright test tests/retail/retail-invoice-sales-return-estimation-workflow.noauth.spec.js --project=no-auth",
     "test:retail-sales-return-registration": "playwright test tests/retail/retail-sales-return-estimation-registration-workflow.noauth.spec.js --project=no-auth",
     "test:ema-retail-tag-estimation": "playwright test tests/retail/ema-retail-tag-estimation-workflow.noauth.spec.js --project=no-auth",
