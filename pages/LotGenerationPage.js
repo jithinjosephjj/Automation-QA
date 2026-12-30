@@ -20,7 +20,9 @@ class LotGenerationPage extends StockInwardBasePage {
 
   async open() {
     await this.goto('/inv/view-lot-generation');
-    await this.addBtn.waitFor({ state: 'visible', timeout: T(30_000) });
+    // 90 s: on 30-12-2026 one app script chunk took 23.8 s to download and the
+    // page appeared just as the old 30 s wait expired (TC-HHT-02)
+    await this.addBtn.waitFor({ state: 'visible', timeout: T(90_000) });
   }
 
   rowMatcher(rowText) {
