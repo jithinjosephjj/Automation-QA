@@ -1,10 +1,28 @@
 {
-  "startedAt": "2026-11-23T13:08:47.556Z",
-  "inwardNo": "ee41",
-  "invoiceNo": "BUI-BRF-MWTA5XA8-3",
+  "startedAt": "2026-12-30T10:20:05.859Z",
+  "inwardNo": "ee57",
+  "invoiceNo": "BUI-BRF-MY9ZHFG3-1",
   "vendor": "RAJA",
-  "updatedAt": "2026-11-23T13:09:51.592Z",
-  "rateFixNo": "12",
+  "updatedAt": "2026-12-30T10:21:41.739Z",
+  "rateFixNo": "14",
   "rateFixPureWeight": 45.8,
-  "rateFixNetPayable": 320600
+  "rateFixNetPayable": 320799,
+  "rateFixRow": {
+    "Sl No": "1",
+    "Vendor": "RAJA",
+    "RC Number": "ee57",
+    "Receipt Number": "14",
+    "Transaction Date": "21/07/2026",
+    "Group Category": "Gold",
+    "Pure Weight": "45.800",
+    "Rate": "7000.00",
+    "Metal Amount": "320600.00",
+    "Taxable Value": "320799.00",
+    "Tax Collection": "16039.95",
+    "Net Payable Value": "320799.00",
+    "Difference Value": "366400.00",
+    "Voucher Type": "Credit",
+    "Status": "Approved"
+  },
+  "pendingAfterFix": []
 }

@@ -1,4 +1,5 @@
 const { StockInwardBasePage } = require('./StockInwardBasePage');
+const { T } = require('../utils/timeouts');
 
 /**
  * Bullion Inward — Procurement > Operations > Bullion Booking, "Bullion
@@ -165,12 +166,29 @@ class BullionInwardPage extends StockInwardBasePage {
    * charge was not offered) so the caller knows what the totals should show.
    */
   async addAdditionalChargeIfOffered({ buttonIndex = 0, chargeType, chargeName, amount = 0 }) {
-    await this.page.getByRole('button', { name: 'Additional Charges' }).nth(buttonIndex).click();
+    const openBtn = this.page.getByRole('button', { name: 'Additional Charges' }).nth(buttonIndex);
     const dlg = this.page
       .locator('[role="dialog"], .modal, ngb-modal-window')
       .filter({ hasText: 'Additional Charges' })
       .first();
-    await dlg.waitFor({ state: 'visible', timeout: 15_000 });
+    // The dialog keeps its spinner up until GetAllAdditionalChargesKey answers,
+    // and qa sometimes never answers it (30-12-2026: the dialog was open, but a
+    // 15 s wait expired behind the overlay). Same handling as the base page's
+    // addAdditionalCharges: wait for the list, else close and open once more.
+    const listArmed = () => this.page.waitForResponse((r) => /GetAllAdditionalChargesKey/i.test(r.url()), { timeout: T(45_000) })
+      .then(() => true).catch(() => false);
+    let list = listArmed();
+    await openBtn.click({ timeout: T(60_000) });
+    if (!(await list)) {
+      console.log(`${this.tabName}: the Charge Type list (GetAllAdditionalChargesKey) did not answer within 45 s - closing the dialog and opening it again`);
+      // DOM click: the spinner overlay covers the dialog's own Close button
+      await dlg.locator('button').filter({ hasText: /Close/ }).last().evaluate((b) => b.click(), null, { timeout: 5_000 }).catch(() => {});
+      await this.settle(1_000);
+      list = listArmed();
+      await openBtn.click({ timeout: T(60_000) });
+      console.log(`${this.tabName}: second open - the Charge Type list ${(await list) ? 'answered' : 'still did not answer'}`);
+    }
+    await dlg.waitFor({ state: 'visible', timeout: T(60_000) });
     await this.waitForIdle();
 
     const host = this.select('additionalCharges');

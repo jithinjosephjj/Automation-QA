@@ -252,6 +252,72 @@ class RateFixWorkflowPage extends StockInwardBasePage {
     return { receiptNo, body, pureWeight, netPayable, records };
   }
 
+  /**
+   * The Bullion list row of a saved rate fix as { caption: text } (Vendor / RC
+   * Number / Receipt Number / Pure Weight / Rate / Metal Amount / Taxable Value /
+   * Net Payable Value / Difference Value / Status, 30-12-2026), or null. The
+   * list shows the current business date only.
+   */
+  async bullionFixRow(rcNumber) {
+    await this.openRateFix(/^Bullion( Vendor)?$/);
+    await this.waitForSpinner();
+    const row = this.page.locator('tbody tr').locator('visible=true')
+      .filter({ has: this.page.getByText(rcNumber, { exact: true }) }).first();
+    if (!(await row.waitFor({ state: 'visible', timeout: T(30_000) }).then(() => true).catch(() => false))) return null;
+    return row.evaluate((tr) => {
+      const text = (n) => (n.innerText || '').replace(/\s+/g, ' ').trim();
+      const heads = [...tr.closest('table').querySelectorAll('thead tr')][0].querySelectorAll('th');
+      const out = {};
+      [...tr.children].forEach((td, i) => { if (heads[i] && text(heads[i])) out[text(heads[i])] = text(td); });
+      return out;
+    });
+  }
+
+  /**
+   * RC numbers of the vendor's bullion inwards still waiting for a rate fix, as
+   * the Bullion form offers them; [] when the vendor itself is no longer
+   * offered (nothing unfixed left). Opens the form and leaves it unsaved.
+   */
+  async pendingBullionInwards({ vendor, groupCategory = 'Gold' }) {
+    await this.openRateFix(/^Bullion( Vendor)?$/);
+    await this.clickVisibleAdd();
+    const optionsOf = async (ctl, api, typed) => {
+      // the typed search refreshes the list from the server - read it only after that answer
+      const answered = this.page.waitForResponse((r) => api.test(r.url())
+        && (!typed || (r.request().postData() || '').includes(typed)), { timeout: T(30_000) }).catch(() => null);
+      const host = this.select(ctl);
+      await host.locator('.ng-select-container').click({ timeout: T(15_000) });
+      if (typed) await host.locator('input[role="combobox"]').fill(typed);
+      const resp = await answered;
+      if (!resp || !resp.ok()) throw new Error(`pending bullion inwards: the ${ctl} list never answered (${resp ? resp.status() : 'no response'})`);
+      await this.settle(1_500);
+      const texts = (await this.page.locator('.ng-dropdown-panel .ng-option').allTextContents())
+        .map((t) => t.trim()).filter((t) => t && !/No items found|Type to search|Loading/i.test(t));
+      await this.closeStalePanels();
+      return texts;
+    };
+    const vendors = await optionsOf('vendor', /GetAllBullionVendorRateFixVendorWithPagination/i, vendor);
+    if (!vendors.includes(vendor)) return [];
+    // RC numbers are loaded by the vendor + group category picks
+    const seen = [];
+    const onResp = (r) => { if (/BullionVendorRateFix\//i.test(r.url()) && !/VendorWithPagination|FixWithPagination/i.test(r.url())) seen.push(`${r.status()} ${r.url().split('?')[0].split('/').slice(-2).join('/')}`); };
+    this.page.on('response', onResp);
+    await this.pick('vendor', vendor, { search: true });
+    await this.waitForIdle();
+    await this.settle(2_000);
+    await this.pick('groupCategory', groupCategory, { exact: true });
+    await this.waitForIdle();
+    await this.settle(2_000);
+    await this.select('rcNumber').locator('.ng-select-container').click({ timeout: T(15_000) });
+    await this.settle(3_000);
+    const rcs = (await this.page.locator('.ng-dropdown-panel .ng-option').allTextContents())
+      .map((t) => t.trim()).filter((t) => t && !/No items found|Type to search|Loading/i.test(t));
+    await this.closeStalePanels();
+    this.page.off('response', onResp);
+    console.log(`pending bullion inwards of ${vendor}: ${JSON.stringify(rcs)} (${seen.join(', ')})`);
+    return rcs;
+  }
+
   /** Every visible input with its control name and value - for the run log. */
   async visibleInputs() {
     return this.page.locator('input:not([type=checkbox]):not([role=combobox])').locator('visible=true')
