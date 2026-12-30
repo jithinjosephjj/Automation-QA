@@ -213,11 +213,14 @@ class RateFixWorkflowPage extends StockInwardBasePage {
    * Number (the bullion inward) -> records + Rate -> Submit. Returns
    * { receiptNo, body, pureWeight }.
    */
-  async bullionRateFix({ vendor, rcNumber, rate, groupCategory = 'Gold', what = 'bullion rate fix' }) {
-    await this.openRateFix(/^Bullion( Vendor)?$/);
+  async bullionRateFix({ vendor, rcNumber, rate, groupCategory = 'Gold', what = 'bullion rate fix', tab = /^Bullion( Vendor)?$/, subType }) {
+    await this.openRateFix(tab);
     await this.clickVisibleAdd();
-    const subType = await this.selectValue('transactionSubType').catch(() => '');
-    console.log(`${what}: Sub Transaction Type "${subType}" (read-only)`);
+    if (subType) {
+      await this.pick('transactionSubType', subType, { exact: true });
+      await this.settle(1_500);
+    }
+    console.log(`${what}: Sub Transaction Type "${await this.selectValue('transactionSubType').catch(() => '')}"${subType ? '' : ' (read-only)'}`);
     await this.pick('vendor', vendor, { search: true });
     await this.waitForIdle();
     await this.settle(2_000);
@@ -234,6 +237,7 @@ class RateFixWorkflowPage extends StockInwardBasePage {
     await this.tickAllRecordRows(what);
     // the rate box: metalRate when the form has one, else the first enabled input captioned Rate
     const rateInput = this.page.locator('input[formcontrolname="metalRate"], input#metalRate, input[formcontrolname*="Rate"], input[id*="Rate"]').locator('visible=true').first();
+    const provisionalRate = Number(await rateInput.inputValue({ timeout: 5_000 }).catch(() => '')) || 0; // the inward's own rate, pre-filled
     if (await rateInput.isVisible({ timeout: 5_000 }).catch(() => false) && !(await rateInput.isDisabled().catch(() => true))) {
       await rateInput.fill(String(rate));
       await rateInput.blur();
@@ -249,17 +253,52 @@ class RateFixWorkflowPage extends StockInwardBasePage {
     const body = await this.clickAndCaptureSave(this.page.getByRole('button', { name: 'Submit' }).locator('visible=true').last(), { what });
     await this.closeAfterSave();
     const receiptNo = (body && body.data && (body.data.receiptNo || body.data.docNo || body.data.voucherNo)) || '';
-    return { receiptNo, body, pureWeight, netPayable, records };
+    return { receiptNo, body, pureWeight, netPayable, provisionalRate, records };
+  }
+
+  /**
+   * Fix the rate of an UNFIX metal inward: Vendor tab, Sub Transaction Type
+   * UnFixInvoice (30-12-2026). The inward is Sub Transaction Type Invoice saved
+   * with the "Rate Fix" checkbox UNTICKED (rateFixationType "UnFix"); a ticked
+   * one is saved "Fix" and never offered here. Same fields as the Bullion form.
+   */
+  async vendorUnfixInvoiceRateFix(opts) {
+    return this.bullionRateFix({ what: 'vendor rate fix (UnFixInvoice)', ...opts, tab: /^Vendor$/, subType: 'UnFixInvoice' });
+  }
+
+  /** Is the metal inward still offered as an unfixed RC Number (Vendor tab, UnFixInvoice)? Saves nothing. */
+  async unfixInvoiceOffered({ vendor, rcNumber, groupCategory = 'Gold' }) {
+    await this.openRateFix(/^Vendor$/);
+    await this.clickVisibleAdd();
+    await this.pick('transactionSubType', 'UnFixInvoice', { exact: true });
+    await this.settle(1_500);
+    await this.pick('vendor', vendor, { search: true });
+    await this.waitForIdle();
+    await this.settle(2_000);
+    await this.pick('groupCategory', groupCategory, { exact: true });
+    await this.waitForIdle();
+    await this.settle(2_000);
+    // the server search answers for this very number - judge by that answer, not by an empty panel
+    const answered = this.page.waitForResponse((r) => /VendorRateFixRCNumberWithPagination/i.test(r.url())
+      && (r.request().postData() || '').includes(`"${rcNumber}"`), { timeout: T(30_000) });
+    answered.catch(() => {});
+    const host = this.select('rcNumber');
+    await host.locator('.ng-select-container').click({ timeout: T(15_000) });
+    await host.locator('input[role="combobox"]').fill(String(rcNumber));
+    const body = await (await answered).json();
+    if (!Array.isArray(body.data)) throw new Error(`RC Number search for ${rcNumber}: unexpected answer ${JSON.stringify(body).slice(0, 200)}`);
+    await this.closeStalePanels();
+    return body.data.some((d) => String(d.transactionRefVoucherNO) === String(rcNumber));
   }
 
   /**
    * The Bullion list row of a saved rate fix as { caption: text } (Vendor / RC
    * Number / Receipt Number / Pure Weight / Rate / Metal Amount / Taxable Value /
    * Net Payable Value / Difference Value / Status, 30-12-2026), or null. The
-   * list shows the current business date only.
+   * list shows the current business date only. `tab` /^Vendor$/ reads the Vendor list.
    */
-  async bullionFixRow(rcNumber) {
-    await this.openRateFix(/^Bullion( Vendor)?$/);
+  async bullionFixRow(rcNumber, tab = /^Bullion( Vendor)?$/) {
+    await this.openRateFix(tab);
     await this.waitForSpinner();
     const row = this.page.locator('tbody tr').locator('visible=true')
       .filter({ has: this.page.getByText(rcNumber, { exact: true }) }).first();

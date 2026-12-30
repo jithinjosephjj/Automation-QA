@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-12-30T10:32:22.941Z",
+  "inwardNo": "1405",
+  "invoiceNo": "MI-MRF-MY9ZX77D-1",
+  "vendor": "Celestia Jewels",
+  "pureWeight": 1.5,
+  "updatedAt": "2026-12-30T10:35:11.308Z",
+  "rateFixNo": "27",
+  "provisionalRate": 15000,
+  "rateFixNetPayable": 60500,
+  "rateFixRow": {
+    "Sl No": "1",
+    "Vendor": "Celestia Jewels",
+    "RC Number": "1405",
+    "Receipt Number": "27",
+    "Transaction Date": "21/07/2026",
+    "Group Category": "Gold",
+    "Pure Weight": "1.500",
+    "Rate": "7000.00",
+    "Metal Amount": "10500.00",
+    "Stone Amount": "0.00",
+    "Making Amount": "50000.00",
+    "Additional Charges": "0.00",
+    "Taxable Value": "60500.00",
+    "Tax Collection": "0.00",
+    "Payable Value": "60500.00",
+    "Tax Deduction": "0.00",
+    "Net Payable Value": "60500.00",
+    "Difference Value": "12000.00",
+    "Status": "Approved"
+  },
+  "pendingAfterFix": false
+}
