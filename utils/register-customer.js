@@ -15,7 +15,7 @@ const DEFAULT_CUSTOMER = {
   title: 'Mr.', // options carry the dot
   gender: 'Male',
   dob: '01/12/1996',
-  document: { type: 'Aadhar Card', file: DEMO_FILES.image1 }, // one demo image; the Aadhar number is the page-object default 6622 2350 9284
+  document: { type: 'Aadhar Card', file: DEMO_FILES.image1 }, // one demo image; the Aadhar number is the page-object default
   address: {}, // zip code first (it cascades the rest); remaining fields fall back to the first option
 };
 

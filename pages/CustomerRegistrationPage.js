@@ -1,8 +1,8 @@
 const { StockInwardBasePage } = require('./StockInwardBasePage');
 const { DEMO_FILES } = require('../utils/demo-files');
 
-/** The Aadhar number every customer's Aadhar Card carries (user 03-12-2026: "add aadhar number as 6622 2350 9284"); typed whenever qa enables the Document No box (disabled for Aadhar on qa since Nov 2026). */
-const AADHAR_NUMBER = process.env.CUSTOMER_AADHAR || '6622 2350 9284';
+/** The Aadhar number every customer's Aadhar Card carries: a dummy UIDAI publishes for developer testing (uidai.gov.in, Testing Data and License Keys), not a real person's. Since 31-12-2026 qa checks the check digit, so the old 6622 2350 9284 is refused. */
+const AADHAR_NUMBER = process.env.CUSTOMER_AADHAR || '9999 4105 7058';
 /** The PAN card every customer carries since 03-12-2026 (user): demo number + the second demo-folder image. */
 const PAN_CARD = { type: 'Pan Card', number: process.env.CUSTOMER_PAN || 'ABCFS1234F', file: DEMO_FILES.image2 };
 
@@ -83,11 +83,37 @@ class CustomerRegistrationPage extends StockInwardBasePage {
     if (shown.type !== type || !shown.mobile.endsWith(String(mobile)) || shown.shareLoyalty !== shareLoyalty) throw new Error(`Customer group info did not take: ${JSON.stringify(shown)}`);
   }
 
+  /**
+   * Group Info > "Link to Existing" (31-12-2026): the customer joins the group
+   * `code`. The search button fetches the group (type, mobile, loyalty flag and
+   * the Existing Members box); Relationship to Primary is picked here. Returns
+   * the group as GetCustomerGroupByCode answered it.
+   */
+  async lookupGroup(code) {
+    await this.page.locator('button, label, a').filter({ hasText: /Link to Existing/ }).locator('visible=true').first().click({ timeout: 15_000 });
+    const codeBox = this.page.locator('[formcontrolname="groupCode"], [controlname="groupCode"] input').locator('visible=true').first();
+    await codeBox.fill(code);
+    const fetched = this.page.waitForResponse((r) => /GetCustomerGroupByCode/i.test(r.url()), { timeout: 30_000 });
+    await this.page.locator('xpath=//label[normalize-space(.)="Group Type"]/preceding::button[1]').click({ timeout: 15_000 });
+    const res = await fetched;
+    const group = await res.json().catch(() => null);
+    if (!group || !group.customerGroupID) throw new Error(`Customer group ${code} not found: ${res.status()} ${JSON.stringify(group).slice(0, 200)}`);
+    await this.settle(1_500);
+    return group;
+  }
+
+  async fillLinkedGroup({ code, relationship }) {
+    const group = await this.lookupGroup(code);
+    await this.pick('masterDataValueID_GroupRelationship', relationship, { exact: true });
+    console.log(`customer: linked to group ${group.groupCode} (${group.customerGroupType}, primary ${group.primaryCustomerName}, ${group.members.length} member(s)) as ${relationship}`);
+  }
+
   async fillCustomer(d) {
     // kind selector (Individual is the default; click to be sure). Customer
     // Type is NOT touched in the recording - it defaults, so leave it unless
     // a value is explicitly provided.
-    if (d.group) await this.fillNewGroup(d.group);
+    if (d.group && d.group.code) await this.fillLinkedGroup(d.group);
+    else if (d.group) await this.fillNewGroup(d.group);
     else if (d.kind) {
       await this.page.getByRole('button', { name: d.kind, exact: true }).click({ timeout: 3_000 }).catch(() => {});
       await this.settle(1_000);
