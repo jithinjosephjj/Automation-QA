@@ -6,7 +6,9 @@ const { uniqueInvoiceNo } = require('../../utils/unique');
 const sessionCache = require('../../utils/session-cache');
 const { registerNewCustomer } = require('../../utils/register-customer');
 
-const state = makeState('e2e-ema-enrollment-state.json');
+const HEAD_OFFICE = process.env.CHAIN_BU || 'Kakkanad';
+// another location keeps its own numbers
+const state = makeState(HEAD_OFFICE === 'Kakkanad' ? 'e2e-ema-enrollment-state.json' : `e2e-ema-enrollment-${HEAD_OFFICE.toLowerCase()}-state.json`);
 
 /**
  * E2E WORKFLOW — LAYAWAY / EMA PLANS: EMA ENROLLMENT -> EMA COLLECTION at
@@ -55,9 +57,10 @@ const state = makeState('e2e-ema-enrollment-state.json');
  *              payable -> Save & Disburse -> Disburse Confirmation (payment no).
  *
  * Numbers chain through e2e-ema-enrollment-state.json.
+ * EMA_GROUP_TYPE=Family registers the customer as the primary of a new group;
+ * EMA_GROUP_MOBILE / EMA_NEW_MOBILE set the group's and the new customer's mobile numbers.
+ * Another location: SIONIQ_USER / SIONIQ_PWD (login), CHAIN_BU, VENDOR, INWARD_ARTICLE, LOT_EMPLOYEE, EMA_SALESMAN.
  */
-
-const HEAD_OFFICE = 'Kakkanad';
 
 const DATA = {
   enrollment: {
@@ -67,8 +70,8 @@ const DATA = {
     planType: 'Weight-Based Plan',
     plan: process.env.EMA_PLAN || '2LAKH PLAN', // e.g. EMA_PLAN="5 Lakh Plan" (closure types configured on qa)
     groupAmount: Number(process.env.EMA_GROUP_AMOUNT || 100000), // falls back to the plan's first offered group
-    salesman: 'Chandu',
-    expectedSalesmanCode: '2',
+    salesman: process.env.EMA_SALESMAN || 'Chandu',
+    expectedSalesmanCode: process.env.EMA_SALESMAN ? null : '2', // another salesman: any id, it only has to back-fill
     discountPct: 2, // "Auto - 2% plan discount"
     payment: { mode: 'Cash' }, // Kakkanad offers "Cash Test Mode" / "Cash Test Mode 2", no plain Cash
   },
@@ -77,11 +80,11 @@ const DATA = {
   },
   inward: {
     subTransactionType: 'Invoice', inwardType: 'Stock', purchaseType: 'Direct', vendor: process.env.VENDOR || 'RAJA', purchaser: 'Abc',
-    item: { entryMode: 'SINGLE TAG', referenceType: 'Combination', article: 'Tendulkar', purity: '91.60', noOfPcs: 1, grossWeightWithTare: 100, rate: 6000 },
+    item: { entryMode: 'SINGLE TAG', referenceType: 'Combination', article: process.env.INWARD_ARTICLE || 'Tendulkar', purity: '91.60', noOfPcs: 1, grossWeightWithTare: 100, rate: 6000 },
   },
-  lot: { employee: 'Ubaid', location: HEAD_OFFICE, businessUnit: HEAD_OFFICE },
-  barcode: { user: { user: 'suja', pwd: '123', bu: HEAD_OFFICE }, stockIdentityType: 'Stock', grossWeight: 50, descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' }, counter: null },
-  estimation: { businessType: 'Retail', salesExecutive: 'Chandu', closureType: process.env.EMA_CLOSURE || undefined },
+  lot: { employee: process.env.LOT_EMPLOYEE || 'Ubaid', location: HEAD_OFFICE, businessUnit: HEAD_OFFICE },
+  barcode: { user: !['Kakkanad', 'Cochin'].includes(HEAD_OFFICE) ? { bu: HEAD_OFFICE } : { user: 'suja', pwd: '123', bu: HEAD_OFFICE }, stockIdentityType: 'Stock', grossWeight: 50, descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' }, counter: null },
+  estimation: { businessType: 'Retail', salesExecutive: process.env.EMA_SALESMAN || 'Chandu', closureType: process.env.EMA_CLOSURE || undefined },
   closing: { subType: 'Closing', template: process.env.ADP_TEMPLATE || 'UAT Benefit Template' }, // user's choice (screenshot 03-12-2026); qa also offers "BT-E2E-03 Collection Diamond Discount"
   payment: { mode: 'Cash' }, // ADP payment of the closing: the first cash mode ("Cash Test Mode" at Kakkanad) for the payable
 };
@@ -94,7 +97,7 @@ async function freshPosLogin(loginPage, page) {
 }
 
 test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
-  test('TC-EMA-00 Kakkanad: register a new customer for the enrollment (CRM > Customer Registration)', async ({ loginPage, customerRegistration }) => {
+  test(`TC-EMA-00 ${HEAD_OFFICE}: register a new customer for the enrollment (CRM > Customer Registration)`, async ({ loginPage, customerRegistration }) => {
     test.setTimeout(600_000);
     state.reset();
     if (DATA.enrollment.customer.name && DATA.enrollment.mobile) {
@@ -102,12 +105,15 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
       test.skip(true, `EMA_CUSTOMER / EMA_MOBILE pin the existing customer ${DATA.enrollment.customer.name}`);
     }
     await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
-    const { customerName, customerMobile, customerCode } = await registerNewCustomer(customerRegistration);
+    const { customerName, customerMobile, customerCode } = await registerNewCustomer(customerRegistration, {
+      ...(process.env.EMA_NEW_MOBILE ? { mobile: process.env.EMA_NEW_MOBILE } : {}),
+      ...(process.env.EMA_GROUP_TYPE ? { group: { type: process.env.EMA_GROUP_TYPE, ...(process.env.EMA_GROUP_MOBILE ? { mobile: process.env.EMA_GROUP_MOBILE } : {}) } } : {}),
+    });
     state.writeState({ customerName, customerMobile, customerCode });
     expect(customerRegistration.printPreviewError, 'print template preview').toBeFalsy();
   });
 
-  test('TC-EMA-01 Kakkanad: EMA enrollment (Weight-Based 2LAKH PLAN, 100000, Cash) - Submit', async ({ loginPage, emaEnrollment, page }) => {
+  test(`TC-EMA-01 ${HEAD_OFFICE}: EMA enrollment (Weight-Based 2LAKH PLAN, 100000, Cash) - Submit`, async ({ loginPage, emaEnrollment, page }) => {
     test.setTimeout(600_000);
     const { customerName, customerMobile, customerCode } = state.readState();
     expect(customerName && customerMobile, 'run TC-EMA-00 first').toBeTruthy();
@@ -119,7 +125,8 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     await emaEnrollment.openAddForm(emaEnrollment.select('customerID'));
 
     const { salesmanCode, financials, groupAmountPicked } = await emaEnrollment.fillEnrollment(d);
-    expect(salesmanCode, 'Salesman ID back-filled from Salesman Name').toBe(d.expectedSalesmanCode);
+    if (d.expectedSalesmanCode) expect(salesmanCode, 'Salesman ID back-filled from Salesman Name').toBe(d.expectedSalesmanCode);
+    else expect(salesmanCode, 'Salesman ID back-filled from Salesman Name').toBeTruthy();
     expect(financials.amount, 'Amount = Group Amount').toBe(groupAmountPicked);
     // the plan's automatic discount: 2 % on the 2LAKH PLAN, 5 % on the 5 Lakh Plan
     // (14-11-2026) - a whole percentage of the amount; EMA_DISCOUNT_PCT pins it
@@ -158,7 +165,7 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     await emaEnrollment.verifyRowInList(memberNo, { which: 'Enrollment' });
   });
 
-  test('TC-EMA-02 Kakkanad: EMA collections until the plan is fully paid (one installment per collection, Cash) - Submit', async ({ loginPage, emaEnrollment }) => {
+  test(`TC-EMA-02 ${HEAD_OFFICE}: EMA collections until the plan is fully paid (one installment per collection, Cash) - Submit`, async ({ loginPage, emaEnrollment }) => {
     test.setTimeout(3_600_000); // 11 collections on the 12-installment 2LAKH PLAN, ~1.5 min each
     const { memberNo, installments } = state.readState();
     expect(memberNo, 'run TC-EMA-01 first').toBeTruthy();
@@ -224,7 +231,7 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     await emaEnrollment.verifyRowInList(memberNo, { which: 'Enrollment' }).catch((e) => console.log(`enrollment list check skipped: ${String(e).split('\n')[0]}`));
   });
 
-  test('TC-EMA-03 Kakkanad: metal inward for the tag the member will buy', async ({ loginPage, metalInward, page }) => {
+  test(`TC-EMA-03 ${HEAD_OFFICE}: metal inward for the tag the member will buy`, async ({ loginPage, metalInward, page }) => {
     test.setTimeout(600_000);
     const { memberNo } = state.readState();
     expect(memberNo, 'run TC-EMA-01 first').toBeTruthy();
@@ -249,7 +256,7 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
   });
 
-  test('TC-EMA-04 Kakkanad: generate a lot from the inward', async ({ loginPage, lotGeneration }) => {
+  test(`TC-EMA-04 ${HEAD_OFFICE}: generate a lot from the inward`, async ({ loginPage, lotGeneration }) => {
     test.setTimeout(600_000);
     const { inwardVoucherNo } = state.readState();
     expect(inwardVoucherNo, 'run TC-EMA-03 first').toBeTruthy();
@@ -260,7 +267,7 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     console.log(`Lot generated: ${lotNo}`);
   });
 
-  test('TC-EMA-05 Kakkanad: generate the barcode tag for the lot (as suja)', async ({ loginPage, barcodeGeneration }) => {
+  test(`TC-EMA-05 ${HEAD_OFFICE}: generate the barcode tag for the lot (as suja)`, async ({ loginPage, barcodeGeneration }) => {
     test.setTimeout(600_000);
     const { lotNo } = state.readState();
     expect(lotNo, 'run TC-EMA-04 first').toBeTruthy();
@@ -273,7 +280,7 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     console.log(`Barcode tag generated: ${tagNo}`);
   });
 
-  test('TC-EMA-06 Kakkanad: estimation (Sales Type EMA) for the new member, the tag added - Submit', async ({ loginPage, estimationSalesType, page }) => {
+  test(`TC-EMA-06 ${HEAD_OFFICE}: estimation (Sales Type EMA) for the new member, the tag added - Submit`, async ({ loginPage, estimationSalesType, page }) => {
     test.setTimeout(600_000);
     const { memberNo, tagNo, mobile, installmentNo, installments, customerName } = state.readState();
     expect(memberNo && tagNo, 'run TC-EMA-05 first').toBeTruthy();
@@ -310,7 +317,7 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     console.log(`Estimation saved: ${estimationNo} (Sales Type EMA, member ${memberNo} ${d.plan}, EMA ${tiles.emaAmount}, tag ${tagNo})`);
   });
 
-  test('TC-EMA-07 Kakkanad: ADP closing of the member after the estimation (Closing & Payments > ADP Closing) - Add, Submit', async ({ loginPage, emaEnrollment }) => {
+  test(`TC-EMA-07 ${HEAD_OFFICE}: ADP closing of the member after the estimation (Closing & Payments > ADP Closing) - Add, Submit`, async ({ loginPage, emaEnrollment }) => {
     test.setTimeout(600_000);
     const { memberNo, estimationNo } = state.readState();
     expect(memberNo && estimationNo, 'run TC-EMA-06 first').toBeTruthy();
@@ -328,7 +335,7 @@ test.describe('EMA Enrollment - EMA Collection - Workflow', () => {
     expect(listed, `closing ${closingId} listed`).toBeTruthy();
   });
 
-  test('TC-EMA-08 Kakkanad: ADP payment of the closing (Closing & Payments > ADPPayment, cash) - Save & Disburse', async ({ loginPage, emaEnrollment }) => {
+  test(`TC-EMA-08 ${HEAD_OFFICE}: ADP payment of the closing (Closing & Payments > ADPPayment, cash) - Save & Disburse`, async ({ loginPage, emaEnrollment }) => {
     test.setTimeout(600_000);
     const { closingId, memberNo } = state.readState();
     expect(closingId, 'run TC-EMA-07 first').toBeTruthy();

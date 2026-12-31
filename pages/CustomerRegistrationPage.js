@@ -56,11 +56,39 @@ class CustomerRegistrationPage extends StockInwardBasePage {
     await this.page.keyboard.press('Escape'); // close the date-picker popup
   }
 
+  /**
+   * Group Info > "New Group (Primary)" (31-12-2026): the customer becomes the
+   * primary of a new group. Group Code is generated on save; Group Type, Group
+   * Mobile and Share Loyalty Points are filled here. Throws when a value did not
+   * take, so a run never falls back to a plain Individual unnoticed.
+   */
+  async fillNewGroup({ type, mobile, shareLoyalty = true }) {
+    await this.page.locator('button, label, a').filter({ hasText: /New Group \(Primary\)/ }).locator('visible=true').first().click({ timeout: 15_000 });
+    const typeSelect = this.page.locator('xpath=//label[normalize-space(.)="Group Type"]/following::ng-select[1]').locator('visible=true').first();
+    await typeSelect.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.settle(1_000);
+    const typeShown = async () => ((await typeSelect.locator('.ng-value').first().innerText({ timeout: 1_000 }).catch(() => '')) || '').replace(/[×✕]/g, '').trim();
+    if ((await typeShown()) !== type) {
+      await typeSelect.locator('.ng-select-container').click({ timeout: 15_000 });
+      await this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: new RegExp(`^\\s*${type}\\s*$`) }).first().click({ timeout: 15_000 });
+      await this.settle(500);
+    }
+    const mobileBox = this.page.locator('xpath=//label[normalize-space(.)="Group Mobile"]/following::input[@placeholder="Mobile number" or @type="tel" or @type="text"][not(@role="combobox")][1]').first();
+    await mobileBox.fill(String(mobile));
+    await mobileBox.blur();
+    const share = this.page.locator('xpath=//*[normalize-space(text())="Share Loyalty Points"]/following::input[@type="checkbox"][1]').first();
+    if ((await share.isChecked()) !== shareLoyalty) await share.click({ force: true });
+    const shown = { type: await typeShown(), mobile: (await mobileBox.inputValue()).replace(/\D/g, ''), shareLoyalty: await share.isChecked() };
+    console.log(`customer: New Group (Primary) ${JSON.stringify(shown)}`);
+    if (shown.type !== type || !shown.mobile.endsWith(String(mobile)) || shown.shareLoyalty !== shareLoyalty) throw new Error(`Customer group info did not take: ${JSON.stringify(shown)}`);
+  }
+
   async fillCustomer(d) {
     // kind selector (Individual is the default; click to be sure). Customer
     // Type is NOT touched in the recording - it defaults, so leave it unless
     // a value is explicitly provided.
-    if (d.kind) {
+    if (d.group) await this.fillNewGroup(d.group);
+    else if (d.kind) {
       await this.page.getByRole('button', { name: d.kind, exact: true }).click({ timeout: 3_000 }).catch(() => {});
       await this.settle(1_000);
     }
@@ -128,7 +156,7 @@ class CustomerRegistrationPage extends StockInwardBasePage {
     const addr = d.address || {};
     // "Door No / Street / Full Address" - a plain text input/textarea with
     // no controlname (the required "?" input in the diagnostics)
-    const line = addr.line || 'Door 12, MG Road';
+    const line = addr.line || '12 MG Road'; // Address Line 1 takes 12 characters at most (30-12-2026)
     const addrLine = this.page
       .locator('textarea, input[type="text"]')
       .filter({ hasNot: this.page.locator('[formcontrolname]') })
@@ -311,6 +339,8 @@ class CustomerRegistrationPage extends StockInwardBasePage {
       throw new Error(`Customer Register fired no save request - form silently blocked; ${JSON.stringify(await this.invalidDiag())}`);
     }
     const body = await r.json().catch(() => null);
+    const sent = r.request().postData() || '';
+    console.log('customer save sent group fields:', JSON.stringify((sent.match(/"[^"]*(?:group|loyalty)[^"]*":(?:"[^"]*"|[^,{}\[\]]*)/gi) || []).slice(0, 15)));
     console.log('customer save:', r.status(), r.url().split('/').pop(), JSON.stringify(body).slice(0, 200));
     if (r.status() >= 400 || (body && body.errorCode)) {
       throw new Error(`Customer save rejected (HTTP ${r.status()}): ${body ? body.error || '' : ''}`);

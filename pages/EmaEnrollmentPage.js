@@ -122,7 +122,13 @@ class EmaEnrollmentPage extends StockInwardBasePage {
     for (let attempt = 1; attempt <= 4; attempt++) {
       await this.closeStalePanels();
       await host.locator('.ng-select-container').click();
-      if (search) { await host.locator('input[role="combobox"]').fill(search); await this.settle(2_500); } // server search debounce
+      // 31-12-2026: the mobile number has already filtered the customer list - typing the
+      // name on top sometimes closes the panel (options []), so take a listed match first
+      const listed = async () => (await (await this.panelOptions(host)).allInnerTexts().catch(() => [])).some((t) => matches(t.replace(/\s+/g, ' ').trim()));
+      let ready = false;
+      for (let i = 0; search && i < 8 && !(ready = await listed()); i++) await this.page.waitForTimeout(250);
+      if (ready) await this.settle(300);
+      else if (search) { await host.locator('input[role="combobox"]').fill(search); await this.settle(2_500); } // server search debounce
       else await this.settle(1_200);
       const options = await this.panelOptions(host);
       await options.first().waitFor({ state: 'visible', timeout: attempt * 4_000 }).catch(() => {});

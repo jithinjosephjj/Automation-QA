@@ -72,7 +72,17 @@ class EstimationSalesTypePage extends OrderEstimationPage {
       await this.waitForIdle();
       await this.settle(2_500);
     }
-    await this.pick('customerID', name, { search: true, exact: true });
+    // 31-12-2026: the mobile number filters the list to its one customer and usually
+    // selects it too; opening and typing on top closes the panel (options []). Keep a
+    // selected match, else pick from the filtered list without typing first.
+    const wanted = String(name).toLowerCase();
+    let shown = '';
+    for (let i = 0; mobile && i < 12; i++) {
+      shown = ((await this.selectValue('customerID').catch(() => '')) || '').trim().toLowerCase();
+      if (shown === wanted) break;
+      await this.page.waitForTimeout(250);
+    }
+    if (shown !== wanted) await this.pick('customerID', name, { search: !mobile, exact: true });
     await this.settle(2_000);
     // Business Type is NOT pre-filled here (14-11-2026) and the Receipt No /
     // Old Bill lookups answer 501 "Business Type is Required." without it
@@ -268,6 +278,25 @@ class EstimationSalesTypePage extends OrderEstimationPage {
    * details fill in - then "Add Item" moves it into Scanned Tags. Returns the
    * summary counts after the add.
    */
+  /**
+   * "Select Offer" popup (Cochin, 31-12-2026): opens by itself a few seconds after
+   * the scan when the location has promotional offers that cannot be combined, and
+   * hides Add Item until Apply. Keeps the offer the app marks Default. Returns
+   * true when a popup was answered.
+   */
+  async applyDefaultOfferIfAsked() {
+    const title = this.page.getByText(/^\s*Select Offer\s*$/).locator('visible=true').first();
+    if (!(await title.isVisible().catch(() => false))) return false;
+    const picked = await this.page.locator('input[type="radio"]:checked').locator('visible=true').count();
+    if (!picked) await this.page.getByText('Default', { exact: true }).locator('visible=true').first().click({ timeout: T(5_000) });
+    await this.page.getByRole('button', { name: /^\s*Apply\s*$/ }).locator('visible=true').last().click({ timeout: T(10_000) });
+    await title.waitFor({ state: 'hidden', timeout: T(10_000) });
+    console.log('estimation: "Select Offer" popup - default offer applied');
+    await this.waitForIdle();
+    await this.settle(1_500);
+    return true;
+  }
+
   async scanAndAddTag(tagNo, { rfidNo, applyOffer = false } = {}) {
     if (rfidNo) await this.pick('masterDataValueID_ScanType', 'RFID', { exact: true }).catch(() => {});
     const scan = this.page.locator('input#scanValue').locator('visible=true').first();
@@ -297,9 +326,16 @@ class EstimationSalesTypePage extends OrderEstimationPage {
       } else console.log('estimation: no "Apply Offer" checkbox on the tag card');
     }
     const addItem = this.page.getByRole('button', { name: /Add Item/ }).locator('visible=true').last();
-    await addItem.click({ timeout: T(15_000) });
+    await this.applyDefaultOfferIfAsked();
+    try {
+      await addItem.click({ timeout: T(15_000) });
+    } catch (e) {
+      if (!(await this.applyDefaultOfferIfAsked())) throw e; // the popup opened after the check above
+      await addItem.click({ timeout: T(15_000) });
+    }
     await this.waitForIdle();
     await this.settle(2_500);
+    await this.applyDefaultOfferIfAsked();
     const row = this.page.locator('table tbody tr').locator('visible=true').filter({ hasText: String(tagNo) }).first();
     const staged = async () => (await this.summaryCounts()).items > before.items || (await row.isVisible().catch(() => false));
     let deadline = Date.now() + 15_000;

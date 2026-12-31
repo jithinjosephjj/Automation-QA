@@ -23,12 +23,14 @@ async function registerNewCustomer(customerRegistration, overrides = {}) {
   await customerRegistration.open();
   await customerRegistration.openAddForm();
   const customerName = nextCustomerName();
-  const customerMobile = uniqueMobileNumber();
+  const customerMobile = overrides.mobile || uniqueMobileNumber();
   const data = { ...DEFAULT_CUSTOMER, ...overrides };
   await customerRegistration.fillCustomer({
     ...data,
     name: customerName,
     contactNumber: customerMobile,
+    // New Group (Primary): the group mobile defaults to the customer's own number
+    group: data.group ? { mobile: customerMobile, ...data.group } : null,
     anniversary: businessDate(0).replace(/-/g, '/'),
     email: `qa${Date.now()}@example.com`,
     document: data.document, // Aadhar number = the fixed CustomerRegistrationPage default
