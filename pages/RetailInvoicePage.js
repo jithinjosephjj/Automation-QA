@@ -136,6 +136,13 @@ class RetailInvoicePage extends StockInwardBasePage {
    * echoes it; else keep the first offered and say so.
    */
   async pickSalesExecutive(name) {
+    // 31-12-2026: Sales Executive is its own select of NAMES beside the code list
+    if (name && (await this.select('salesExecutiveID').count())) {
+      await this.pickUnlessSet('salesExecutiveID', name);
+      const chosen = await this.selectValue('salesExecutiveID').catch(() => '');
+      console.log(`${this.tabName}: sales executive "${chosen}" (code "${await this.selectValue('salesExecutiveCode').catch(() => '')}")`);
+      return chosen;
+    }
     const echoed = async () => ((await this.input('salesExecutiveName').inputValue({ timeout: 2_000 }).catch(() => '')) || '').trim();
     const picked = await this.pickOrFirst('salesExecutiveCode', name);
     await this.settle(1_500);
@@ -224,7 +231,13 @@ class RetailInvoicePage extends StockInwardBasePage {
     }).catch(() => 0);
     const before = await itemsCount();
     const addItem = this.page.getByRole('button', { name: /Add Item/ }).locator('visible=true').last();
-    await addItem.click({ timeout: T(15_000) });
+    await this.applyDefaultOfferIfAsked();
+    try {
+      await addItem.click({ timeout: T(15_000) });
+    } catch (e) {
+      if (!(await this.applyDefaultOfferIfAsked())) throw e; // the popup opened after the check above
+      await addItem.click({ timeout: T(15_000) });
+    }
     await this.waitForIdle();
     await this.settle(2_500);
     const staged = async () => (await itemsCount()) > before || (await this.page.getByText(String(tagNo)).locator('visible=true').count().catch(() => 0)) >= 1 && !(await this.page.getByText(/No items added yet/).first().isVisible().catch(() => false));
@@ -262,7 +275,7 @@ class RetailInvoicePage extends StockInwardBasePage {
   async createDirectInvoice({
     customer, mobile, salesman, helper, supervisor, tagNo, rfidNo, metalRate = 6000,
     invoiceSource = 'Direct', additionalCharges = false, payment = { mode: 'Cash' },
-    salesType, order,
+    salesType, order, businessType = 'Retail',
   }) {
     await this.open();
     const newestBefore = await this.newestInvoiceNo();
@@ -270,7 +283,9 @@ class RetailInvoicePage extends StockInwardBasePage {
 
     // customer: the mobile number drives the lookup; the name select is the fallback
     if (mobile) {
-      const mob = this.input('mobileNumber').or(this.page.locator('input[placeholder="Mobile number"]').locator('visible=true').first()).first();
+      // 31-12-2026 (TC-RDI-05): input('mobileNumber') now matches the +91 dial-code combobox
+      // inside the same control first - take the number box by its own id.
+      const mob = this.page.locator('input#mobileNumber, input[placeholder="Mobile number"]').locator('visible=true').first();
       await mob.fill(String(mobile));
       await mob.blur();
       await this.waitForIdle();
@@ -280,6 +295,12 @@ class RetailInvoicePage extends StockInwardBasePage {
     await this.settle(2_000);
     console.log(`${this.tabName}: customer "${await this.selectValue('customerID').catch(() => '')}" mobile "${await this.page.locator('input[placeholder="Mobile number"]').locator('visible=true').first().inputValue().catch(() => '')}"`);
 
+    // Business Type [B2C | Retail] (31-12-2026): no longer pre-filled; the tag box stays
+    // disabled ("Choose a business type before scanning a tag") until it is set
+    if (businessType && (await this.select('masterDataValueID_BusinessType').count())) {
+      await this.pickUnlessSet('masterDataValueID_BusinessType', businessType);
+      await this.waitForIdle();
+    }
     await this.pickUnlessSet('masterDataValueID_InvoiceSource', invoiceSource);
     await this.settle(1_500);
     if (salesType) {

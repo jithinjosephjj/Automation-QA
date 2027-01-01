@@ -1,6 +1,13 @@
 {
-  "startedAt": "2026-11-23T13:34:24.430Z",
-  "inwardVoucherNo": "1030",
-  "updatedAt": "2026-11-23T13:35:33.176Z",
-  "lotNo": "NN157"
+  "startedAt": "2026-12-23T10:53:01.292Z",
+  "inwardVoucherNo": "1348",
+  "updatedAt": "2026-12-23T10:56:38.962Z",
+  "lotNo": "NN491",
+  "tagNo": "2026-07-2000002",
+  "allocationNo": "c240",
+  "rfidNo": "754E0FDA40594C31974653E9",
+  "requiresAcceptance": false,
+  "counterAccepted": true,
+  "counterTransferNo": "CC60",
+  "invoiceDocNo": "SS101"
 }

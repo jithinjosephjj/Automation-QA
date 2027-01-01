@@ -23,17 +23,18 @@ const state = makeState('e2e-metal-inward-rate-fix-state.json');
  *              an unfixed RC Number (nothing pending)
  *
  * Numbers chain through e2e-metal-inward-rate-fix-state.json.
+ * Another location: SIONIQ_USER / SIONIQ_PWD (login), CHAIN_BU, VENDOR, INWARD_ARTICLE, PURCHASER.
  * MUST run headed - see README (Device Radar gate + Local Network Access).
  */
 
-const HEAD_OFFICE = 'Kakkanad';
+const HEAD_OFFICE = process.env.CHAIN_BU || 'Kakkanad';
 const VENDOR = process.env.VENDOR || 'Celestia Jewels';
 
 const DATA = {
   item: {
     entryMode: 'SINGLE TAG',
     referenceType: 'Combination',
-    article: 'Tendulkar',
+    article: process.env.INWARD_ARTICLE || 'Tendulkar',
     purity: '91.60',
     noOfPcs: 1,
     grossWeightWithTare: 50,
@@ -44,7 +45,7 @@ const DATA = {
 const num = (text) => Number(String(text || '').replace(/[^0-9.-]/g, '') || NaN);
 
 test.describe('Metal Inward UnFix - Vendor Rate Fix - Workflow', () => {
-  test('TC-MRF-01 Kakkanad: metal inward with Rate Fix unticked', async ({ loginPage, metalInward }) => {
+  test(`TC-MRF-01 ${HEAD_OFFICE}: metal inward with Rate Fix unticked`, async ({ loginPage, metalInward }) => {
     test.setTimeout(600_000);
     state.reset();
     await loginPage.ensureLoggedIn({ bu: HEAD_OFFICE });
@@ -58,7 +59,7 @@ test.describe('Metal Inward UnFix - Vendor Rate Fix - Workflow', () => {
       inwardType: 'Stock',
       purchaseType: 'Direct',
       vendor: VENDOR,
-      purchaser: 'Ajin G',
+      purchaser: process.env.PURCHASER || 'Ajin G',
       invoiceNo,
     });
     await metalInward.setCheckbox('rateFix', false);
@@ -85,7 +86,7 @@ test.describe('Metal Inward UnFix - Vendor Rate Fix - Workflow', () => {
     await metalInward.closeVisibleDialog();
   });
 
-  test('TC-MRF-02 Kakkanad: vendor rate fix of the metal inward', async ({ loginPage, rateFix }) => {
+  test(`TC-MRF-02 ${HEAD_OFFICE}: vendor rate fix of the metal inward`, async ({ loginPage, rateFix }) => {
     test.setTimeout(600_000);
     const { inwardNo, pureWeight } = state.readState();
     expect(inwardNo, 'run TC-MRF-01 first').toBeTruthy();
@@ -99,7 +100,7 @@ test.describe('Metal Inward UnFix - Vendor Rate Fix - Workflow', () => {
     expect(result.pureWeight, 'the whole inward weight is fixed').toBeCloseTo(pureWeight, 2);
   });
 
-  test('TC-MRF-03 Kakkanad: list row and pending weight after the rate fix', async ({ loginPage, rateFix, page }) => {
+  test(`TC-MRF-03 ${HEAD_OFFICE}: list row and pending weight after the rate fix`, async ({ loginPage, rateFix, page }) => {
     test.setTimeout(600_000);
     const { inwardNo, rateFixNo, pureWeight, provisionalRate } = state.readState();
     expect(rateFixNo, 'run TC-MRF-02 first').toBeTruthy();

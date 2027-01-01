@@ -153,12 +153,7 @@ class AdvanceRegistrationPage extends StockInwardBasePage {
     // StockInwardBasePage - the mode is matched by substring because Kakkanad
     // offers "Cash Test Mode" / "Cash Test Mode 2" and no plain "Cash"
     // (02-11-2026); the balance due is paid unless `amount` says otherwise.
-    const dlgOpen = this.page.locator('.modal, [role="dialog"], ngb-modal-window').filter({ hasText: /Payment Collection|PAYMENT MODES/i }).locator('visible=true').last();
-    if (await dlgOpen.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      // "Proceed to Payment" was already pressed above - close and let the helper reopen it
-      await dlgOpen.getByRole('button', { name: /^Close$/i }).locator('visible=true').last().click({ timeout: 5_000 }).catch(() => {});
-      await this.settle(1_000);
-    }
+    // "Proceed to Payment" was already pressed above - the helper pays in the open dialog.
     const paid = await this.collectPayment({ mode: paymentMode || 'Cash', amount: amount !== undefined ? amount : undefined, what: 'advance registration' });
     if (!paid) throw new Error(`Advance Registration: no payment was collected (fields: ${JSON.stringify(await this.visibleFields()).slice(0, 600)})`);
     return this.submitAdvance({ panNo, what: 'advance registration' });
@@ -177,16 +172,28 @@ class AdvanceRegistrationPage extends StockInwardBasePage {
    * OrderAdvanceRegistration/SaveGeneralAdvanceRegistration (receiptNo "ADV-004KK").
    * Returns the save body.
    */
-  async registerGeneralAdvance({ customer, businessType = 'Retail', salesExecutive = 'Chandu', supervisor, amount, remarks, paymentMode = 'Cash', paymentAmount, panNo = 'ABCDE1234F' }) {
+  async registerGeneralAdvance({ customer, mobile, businessType = 'Retail', salesExecutive = 'Chandu', supervisor, amount, remarks, paymentMode = 'Cash', paymentAmount, panNo = 'ABCDE1234F' }) {
     if (!amount) throw new Error('registerGeneralAdvance: amount is required');
     await this.open();
     await this.openAddForm();
     await this.settle(2_000);
 
-    await this.pick('customerID', customer, { search: true });
-    await this.settle(2_000);
+    // Advance Type first - it switches the form to the General layout.
     await this.pick('advanceType', 'General', { exact: true });
-    await this.settle(1_500);
+    await this.settle(2_000);
+    // 01-01-2027 (TC-ADV-05): the Customer / Member list closes by itself on the first
+    // typed letter and never sends the search - the mobile number looks the customer up.
+    if (mobile) {
+      const mob = this.page.locator('input#mobileNumber, input[placeholder="Mobile number"]').locator('visible=true').first();
+      await mob.fill(String(mobile));
+      await mob.blur();
+      await this.waitForIdle();
+      await this.settle(2_500);
+    }
+    const shown = (await this.selectValue('customerID').catch(() => '')) || '';
+    if (shown.toLowerCase().includes(String(customer).toLowerCase())) console.log(`general advance: customer "${shown}" found by mobile number`);
+    else await this.pick('customerID', customer, { search: true });
+    await this.settle(2_000);
     const currentBt = (await this.selectValue('businessType').catch(() => '')) || '';
     if (currentBt.toLowerCase().includes(businessType.toLowerCase())) console.log(`general advance: businessType already "${currentBt}" - pick skipped`);
     else await this.pick('businessType', businessType, { exact: true });

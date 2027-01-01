@@ -104,7 +104,9 @@ class SampleWorkflowPage extends StockInwardBasePage {
     // Sample Ref Type is no longer preset (09-12-2026: opens "Please Select"
     // with B2B Order / B2C Order / Retail Order) - pick it first, it scopes
     // the RC No. list. pickByLabel skips when the value is already set.
-    await this.pickByLabel('Sample Ref Type', sampleRefType, { exact: true });
+    // 16-12-2026: the caption became "Sample Reference Type" (was "Sample Ref Type")
+    const refLabel = (await this.page.locator('label:text-is("Sample Reference Type")').count()) ? 'Sample Reference Type' : 'Sample Ref Type';
+    await this.pickByLabel(refLabel, sampleRefType, { exact: true });
     await this.settle(1_000);
 
     await this.pick('itemType', itemType, { exact: true });

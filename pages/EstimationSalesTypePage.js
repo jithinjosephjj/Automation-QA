@@ -278,25 +278,6 @@ class EstimationSalesTypePage extends OrderEstimationPage {
    * details fill in - then "Add Item" moves it into Scanned Tags. Returns the
    * summary counts after the add.
    */
-  /**
-   * "Select Offer" popup (Cochin, 31-12-2026): opens by itself a few seconds after
-   * the scan when the location has promotional offers that cannot be combined, and
-   * hides Add Item until Apply. Keeps the offer the app marks Default. Returns
-   * true when a popup was answered.
-   */
-  async applyDefaultOfferIfAsked() {
-    const title = this.page.getByText(/^\s*Select Offer\s*$/).locator('visible=true').first();
-    if (!(await title.isVisible().catch(() => false))) return false;
-    const picked = await this.page.locator('input[type="radio"]:checked').locator('visible=true').count();
-    if (!picked) await this.page.getByText('Default', { exact: true }).locator('visible=true').first().click({ timeout: T(5_000) });
-    await this.page.getByRole('button', { name: /^\s*Apply\s*$/ }).locator('visible=true').last().click({ timeout: T(10_000) });
-    await title.waitFor({ state: 'hidden', timeout: T(10_000) });
-    console.log('estimation: "Select Offer" popup - default offer applied');
-    await this.waitForIdle();
-    await this.settle(1_500);
-    return true;
-  }
-
   async scanAndAddTag(tagNo, { rfidNo, applyOffer = false } = {}) {
     if (rfidNo) await this.pick('masterDataValueID_ScanType', 'RFID', { exact: true }).catch(() => {});
     const scan = this.page.locator('input#scanValue').locator('visible=true').first();

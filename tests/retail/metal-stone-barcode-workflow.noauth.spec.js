@@ -17,13 +17,15 @@ const state = makeState('e2e-metal-stone-barcode-state.json');
  *              rate at Kakkanad: retail-stone-rate-add.noauth.spec.js)
  *
  * The vendor's stone rate list decides which stones are offered: RAJA has no
- * Topaz, Celestia has both. Env: VENDOR. MUST run headed.
+ * Topaz, Celestia has both. Env: VENDOR, STONE_ONLY. MUST run headed.
  */
 const BU = 'Kakkanad';
 const VENDOR = process.env.VENDOR || 'Celestia';
 const ARTICLE = 'Tendulkar';
 const GROSS = 100;
-const COMPONENTS = [{ article: ARTICLE, purity: '91.60', pcs: 1, grossWeight: 10 }];
+// STONE_ONLY=1: stones on the inward only - no component, nothing added on the barcode page
+const STONE_ONLY = !!process.env.STONE_ONLY;
+const COMPONENTS = STONE_ONLY ? [] : [{ article: ARTICLE, purity: '91.60', pcs: 1, grossWeight: 10 }];
 const STONES = [
   { article: 'Topaz Blue', pcs: 1, weight: 1 },
   { article: 'Black Diamond', pcs: 1, weight: 0.2 },
@@ -55,7 +57,7 @@ test.describe('Metal inward with stones - Lot - Barcode - Workflow', () => {
     await metalInward.clickNext();
     await metalInward.waitForIdle();
     await metalInward.fillItem({ entryMode: 'SINGLE TAG', referenceType: 'Combination', article: ARTICLE, purity: '91.60', noOfPcs: 1, grossWeightWithTare: GROSS, rate: 6000 });
-    const components = await metalInward.addComponents(COMPONENTS);
+    const components = COMPONENTS.length ? await metalInward.addComponents(COMPONENTS) : [];
     expect(components).toHaveLength(COMPONENTS.length);
     const rows = await metalInward.addStones(STONES);
     expect(rows).toHaveLength(STONES.length);
@@ -95,7 +97,7 @@ test.describe('Metal inward with stones - Lot - Barcode - Workflow', () => {
     logStonesSent(page, 'barcode');
     const saved = await barcodeGeneration.generateTag({
       stockIdentityType: 'Stock', vendor: VENDOR, lotNo, grossWeight: GROSS, pieces: 1, additionalCharges: true, counter: null, components: COMPONENTS,
-      stones: STONES.map((x) => ({ ...x, rate: RETAIL_RATES[x.article] })),
+      stones: STONE_ONLY ? [] : STONES.map((x) => ({ ...x, rate: RETAIL_RATES[x.article] })),
     });
     expect(JSON.stringify(saved)).toMatch(/success/i);
     const tagNo = barcodeGeneration.tagNoFromSave(saved) || await barcodeGeneration.verifyGeneratedTag(ARTICLE);

@@ -192,7 +192,11 @@ class StockInwardBasePage extends BasePage {
     let clickedButEmpty = 0;
     for (let attempt = 1; attempt <= 4; attempt++) {
       await this.closeStalePanels();
-      await host.locator('.ng-select-container').click();
+      // 16-12-2026 (TC-B2B-SRT-02): a slow qa request kept the ngx-spinner
+      // overlay over the lot item panel for more than 15 s and the default click
+      // timeout ran out on the Employee select - wait the overlay out first.
+      await this.page.locator('.ngx-spinner-overlay').last().waitFor({ state: 'hidden', timeout: 60_000 }).catch(() => {});
+      await host.locator('.ng-select-container').click({ timeout: 60_000 });
       if (search || attempt >= 2) {
         // attempt >= 2: the list may be virtual-scrolled past the option -
         // typing filters it into the rendered window
@@ -272,6 +276,25 @@ class StockInwardBasePage extends BasePage {
       await this.page.keyboard.press('Escape');
       await this.page.waitForTimeout(200);
     }
+  }
+
+  /**
+   * "Select Offer" popup (estimation at Cochin 31-12-2026, retail invoice at Kakkanad 01-01-2027): opens by itself a few seconds after
+   * the scan when the location has promotional offers that cannot be combined, and
+   * hides Add Item until Apply. Keeps the offer the app marks Default. Returns
+   * true when a popup was answered.
+   */
+  async applyDefaultOfferIfAsked() {
+    const title = this.page.getByText(/^\s*Select Offer\s*$/).locator('visible=true').first();
+    if (!(await title.isVisible().catch(() => false))) return false;
+    const picked = await this.page.locator('input[type="radio"]:checked').locator('visible=true').count();
+    if (!picked) await this.page.getByText('Default', { exact: true }).locator('visible=true').first().click({ timeout: T(5_000) });
+    await this.page.getByRole('button', { name: /^\s*Apply\s*$/ }).locator('visible=true').last().click({ timeout: T(10_000) });
+    await title.waitFor({ state: 'hidden', timeout: T(10_000) });
+    console.log(`${this.tabName || 'estimation'}: "Select Offer" popup - default offer applied`);
+    await this.waitForIdle();
+    await this.settle(1_500);
+    return true;
   }
 
   /**
@@ -712,11 +735,17 @@ class StockInwardBasePage extends BasePage {
   async collectPayment({ mode = 'Cash', amount, entries, what = this.tabName, ...extra } = {}) {
     // extra = mode-specific fields of a single entry (card machine / reference, credit days, ...)
     const list = entries && entries.length ? entries : [{ mode, amount, ...extra }];
-    const proceed = this.page.getByRole('button', { name: /Proceed To Payment/i }).locator('visible=true').last();
-    if (!(await proceed.isVisible({ timeout: 3_000 }).catch(() => false))) { console.log(`${what}: no "Proceed To Payment" button - payment skipped`); return ''; }
-    await proceed.click({ timeout: T(15_000) });
-    await this.waitForIdle();
-    await this.settle(3_000);
+    // the caller may have opened the dialog already - it cannot be closed and
+    // reopened: the app demands a minimum amount before closing (30-12-2026,
+    // "Please add at least ₹10,285.20 more before closing.")
+    const open = this.page.locator('.modal, [role="dialog"], ngb-modal-window, .offcanvas').filter({ hasText: /Payment Collection|PAYMENT MODES/i }).locator('visible=true').last();
+    if (!(await open.isVisible().catch(() => false))) {
+      const proceed = this.page.getByRole('button', { name: /Proceed To Payment/i }).locator('visible=true').last();
+      if (!(await proceed.isVisible({ timeout: 3_000 }).catch(() => false))) { console.log(`${what}: no "Proceed To Payment" button - payment skipped`); return ''; }
+      await proceed.click({ timeout: T(15_000) });
+      await this.waitForIdle();
+      await this.settle(3_000);
+    }
     const dlg = this.page.locator('.modal, [role="dialog"], ngb-modal-window, .offcanvas').filter({ hasText: /Payment Collection|PAYMENT MODES|BALANCE DUE/i }).locator('visible=true').last();
     if (!(await dlg.waitFor({ state: 'visible', timeout: T(15_000) }).then(() => true).catch(() => false))) {
       const toasts = (await this.page.locator('.toast, .toast-message, [role="alert"], .swal2-container').allTextContents().catch(() => [])).map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean);

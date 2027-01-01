@@ -1,17 +1,14 @@
 {
-  "startedAt": "2026-11-18T10:11:28.976Z",
-  "inwardVoucherNo": "M957",
-  "vendor": "Coral Jewelry",
-  "updatedAt": "2026-11-18T10:17:41.565Z",
-  "lotNo": "NNN85",
-  "tagNo": "2026-07-0200110",
-  "rateFixNo": "23",
-  "rateFixPureWeight": 9.16,
-  "rateFixNetPayable": 68586,
+  "startedAt": "2026-12-30T13:43:50.073Z",
+  "inwardVoucherNo": "1412",
+  "vendor": "SS Rajaa Jewelry HYD",
+  "updatedAt": "2026-12-30T13:46:21.530Z",
+  "lotNo": "NNNN2",
+  "tagNo": "2026-12-2800032",
+  "rateFixNo": "32",
+  "rateFixPureWeight": 0.834,
+  "rateFixNetPayable": 100625,
   "rateFixRecords": [
-    "M957 02/07/2026 M957 2026-07-0200110 Ring 22 Karat Gold 10.000 0.000 0.000 10.000 5.00% 9.160"
-  ],
-  "vendorInvoiceNo": "VRF-INV-MWLYOK9I-2",
-  "vendorInvoiceReceiptNo": "VRF-INV-MWLYOK9I-2",
-  "vendorInvoicePureWeight": 0
+    "1412 28/12/2026 1412 2026-12-2800032 Ring 22 Karat Gold 10.000 0.000 0.000 10.000 5.00% 0.834"
+  ]
 }

@@ -32,10 +32,11 @@ const state = makeState('e2e-vendor-rate-fix-state.json');
  *
  * Numbers chain through e2e-vendor-rate-fix-state.json; a rerun resumes at the
  * first step whose output is missing (TC-VRF-01 starts a fresh chain).
+ * Another location: SIONIQ_USER / SIONIQ_PWD (login), CHAIN_BU, VENDOR, INWARD_ARTICLE, PURCHASER, LOT_EMPLOYEE.
  * MUST run headed - see README (Device Radar gate + Local Network Access).
  */
 
-const HEAD_OFFICE = 'Kakkanad';
+const HEAD_OFFICE = process.env.CHAIN_BU || 'Kakkanad';
 const VENDOR = process.env.VENDOR || 'Coral Jewelry';
 
 const DATA = {
@@ -44,20 +45,20 @@ const DATA = {
     inwardType: 'Stock',
     purchaseType: 'Direct',
     vendor: VENDOR,
-    purchaser: 'Ajin G',
+    purchaser: process.env.PURCHASER || 'Ajin G',
     item: {
       entryMode: 'SINGLE TAG',
       referenceType: 'Combination',
-      article: 'Tendulkar',
+      article: process.env.INWARD_ARTICLE || 'Tendulkar',
       purity: '91.60',
       noOfPcs: 1,
       grossWeightWithTare: 60,
       // no rate: GRN goods come in unpriced (the item form has no Rate field)
     },
   },
-  lot: { employee: 'Ubaid', location: HEAD_OFFICE },
+  lot: { employee: process.env.LOT_EMPLOYEE || 'Ubaid', location: HEAD_OFFICE },
   barcode: {
-    user: { user: 'suja', pwd: '123', bu: HEAD_OFFICE }, // barcode is user-scoped: suja @ Kakkanad (admin sees no vendors)
+    user: process.env.CHAIN_BU ? { bu: HEAD_OFFICE } : { user: 'suja', pwd: '123', bu: HEAD_OFFICE }, // another location: its own login does every step. barcode is user-scoped: suja @ Kakkanad (admin sees no vendors)
     stockIdentityType: 'Stock', // purchase inwards land as plain Stock
     grossWeight: 10, // capped to the lot weight by the page object
     descriptions: { Descriptionttest: 'Test 2', Decsription2: 'Test', Testdoc: 'Doc' },
@@ -72,7 +73,7 @@ async function login(loginPage, creds = {}) {
 }
 
 test.describe('Vendor Rate Fix - GRN Metal Inward - Lot - Barcode - Rate Fix - Workflow', () => {
-  test('TC-VRF-01 Kakkanad: GRN metal inward (unpriced) from the vendor', async ({ loginPage, metalInward, page }) => {
+  test(`TC-VRF-01 ${HEAD_OFFICE}: GRN metal inward (unpriced) from the vendor`, async ({ loginPage, metalInward, page }) => {
     test.setTimeout(600_000);
     state.reset(); // a new inward starts a new chain
     await login(loginPage);
@@ -109,7 +110,7 @@ test.describe('Vendor Rate Fix - GRN Metal Inward - Lot - Barcode - Rate Fix - W
     await page.locator('.btn-close').locator('visible=true').last().click({ timeout: 3_000 }).catch(() => {});
   });
 
-  test('TC-VRF-02 Kakkanad: generate a lot from the GRN inward', async ({ loginPage, lotGeneration }) => {
+  test(`TC-VRF-02 ${HEAD_OFFICE}: generate a lot from the GRN inward`, async ({ loginPage, lotGeneration }) => {
     test.setTimeout(600_000);
     const { inwardVoucherNo } = state.readState();
     expect(inwardVoucherNo, 'run TC-VRF-01 first').toBeTruthy();
@@ -127,7 +128,7 @@ test.describe('Vendor Rate Fix - GRN Metal Inward - Lot - Barcode - Rate Fix - W
     console.log(`Lot generated: ${lotNo}`);
   });
 
-  test('TC-VRF-03 Kakkanad: generate barcode for the lot (as suja)', async ({ loginPage, barcodeGeneration }) => {
+  test(`TC-VRF-03 ${HEAD_OFFICE}: generate barcode for the lot (as suja)`, async ({ loginPage, barcodeGeneration }) => {
     test.setTimeout(600_000);
     const { lotNo } = state.readState();
     expect(lotNo, 'run TC-VRF-02 first').toBeTruthy();
@@ -154,7 +155,7 @@ test.describe('Vendor Rate Fix - GRN Metal Inward - Lot - Barcode - Rate Fix - W
     console.log(`Barcode tag generated: ${tagNo}`);
   });
 
-  test('TC-VRF-04 Kakkanad: vendor rate fix of the GRN inward (Convert Invoice)', async ({ loginPage, rateFix }) => {
+  test(`TC-VRF-04 ${HEAD_OFFICE}: vendor rate fix of the GRN inward (Convert Invoice)`, async ({ loginPage, rateFix }) => {
     test.setTimeout(600_000);
     const { inwardVoucherNo, tagNo } = state.readState();
     expect(inwardVoucherNo && tagNo, 'run TC-VRF-03 first').toBeTruthy();
@@ -172,7 +173,10 @@ test.describe('Vendor Rate Fix - GRN Metal Inward - Lot - Barcode - Rate Fix - W
     expect(JSON.stringify(result.body)).toMatch(/success/i);
     // the fixed pure weight is the tag's: 10 g x 91.60 % = 9.16 g (the inward's 60 g balance stays open)
     expect(result.pureWeight, 'fixed pure weight').toBeGreaterThan(0);
-    expect(result.metalAmount, 'metal amount = pure weight x rate').toBeCloseTo(result.pureWeight * DATA.rateFix.rate, 0);
+    // the form shows the weight at 3 decimals but prices the unrounded one (30-12-2026
+    // Hyderabad: 0.834 g shown, 5833.33 = 0.8333 g x 7000) - allow one display step
+    expect(Math.abs(result.metalAmount - result.pureWeight * DATA.rateFix.rate), `metal amount ${result.metalAmount} = pure weight ${result.pureWeight} x rate`)
+      .toBeLessThanOrEqual(0.001 * DATA.rateFix.rate + 0.5);
     const rateFixNo = result.receiptNo;
     state.writeState({ rateFixNo, rateFixPureWeight: result.pureWeight, rateFixNetPayable: result.netPayable, rateFixRecords: result.records });
     console.log(`Vendor rate fix saved: receipt ${rateFixNo || '(no number in the save body)'} - ${DATA.inward.vendor} / ${inwardVoucherNo} / ${result.pureWeight} g @ ${DATA.rateFix.rate} = ${result.metalAmount}`);
@@ -182,7 +186,7 @@ test.describe('Vendor Rate Fix - GRN Metal Inward - Lot - Barcode - Rate Fix - W
     const listed = await rateFix.verifyListed([DATA.inward.vendor, inwardVoucherNo, ...(rateFixNo ? [rateFixNo] : [])]);
     expect(listed, `rate fix of ${inwardVoucherNo} listed on the Vendor tab`).toBeTruthy();
   });
-  test('TC-VRF-05 Kakkanad: generate the vendor invoice for the fixed rate (Invoice Generation)', async ({ loginPage, rateFix }) => {
+  test(`TC-VRF-05 ${HEAD_OFFICE}: generate the vendor invoice for the fixed rate (Invoice Generation)`, async ({ loginPage, rateFix }) => {
     test.setTimeout(600_000);
     const { inwardVoucherNo, rateFixNo, rateFixPureWeight } = state.readState();
     expect(inwardVoucherNo && rateFixPureWeight, 'run TC-VRF-04 first').toBeTruthy();

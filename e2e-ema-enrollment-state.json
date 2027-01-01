@@ -1,3 +1,81 @@
 {
-  "startedAt": "2026-12-14T06:28:20.711Z"
+  "startedAt": "2026-12-31T12:14:29.538Z",
+  "customerName": "SioniqCustomeronehundredeighteen",
+  "customerMobile": "9717097152",
+  "customerCode": "ffcde9b9-7796-4abf-9c21-f8247ab66868",
+  "updatedAt": "2026-12-31T12:30:47.047Z",
+  "memberNo": "WB041KKD",
+  "plan": "2LAKH PLAN",
+  "groupAmount": 100000,
+  "mobile": "9717097152",
+  "customer": "SioniqCustomeronehundredeighteen ",
+  "enrollmentPaid": 98000,
+  "installments": 12,
+  "collectionReceiptNo": "EE361",
+  "collectionPaid": 100000,
+  "installmentNo": 12,
+  "collections": [
+    {
+      "installmentNo": 2,
+      "paid": 100000,
+      "receiptNo": "EE351"
+    },
+    {
+      "installmentNo": 3,
+      "paid": 100000,
+      "receiptNo": "EE352"
+    },
+    {
+      "installmentNo": 4,
+      "paid": 100000,
+      "receiptNo": "EE353"
+    },
+    {
+      "installmentNo": 5,
+      "paid": 100000,
+      "receiptNo": "EE354"
+    },
+    {
+      "installmentNo": 6,
+      "paid": 100000,
+      "receiptNo": "EE355"
+    },
+    {
+      "installmentNo": 7,
+      "paid": 100000,
+      "receiptNo": "EE356"
+    },
+    {
+      "installmentNo": 8,
+      "paid": 100000,
+      "receiptNo": "EE357"
+    },
+    {
+      "installmentNo": 9,
+      "paid": 100000,
+      "receiptNo": "EE358"
+    },
+    {
+      "installmentNo": 10,
+      "paid": 100000,
+      "receiptNo": "EE359"
+    },
+    {
+      "installmentNo": 11,
+      "paid": 100000,
+      "receiptNo": "EE360"
+    },
+    {
+      "installmentNo": 12,
+      "paid": 100000,
+      "receiptNo": "EE361"
+    }
+  ],
+  "inwardVoucherNo": "1417",
+  "lotNo": "NNNN5",
+  "tagNo": "2026-07-2200004",
+  "estimationNo": "EST-1169",
+  "emaAmount": 1200000,
+  "estimationAmount": 864334.8,
+  "closureType": "Weight Based"
 }

@@ -2,6 +2,7 @@ const { test, expect } = require('../../fixtures/test-fixtures');
 const { makeState } = require('../../utils/e2e-state');
 const { businessDate, uniqueInvoiceNo } = require('../../utils/unique');
 const sessionCache = require('../../utils/session-cache');
+const { watchDeliveryNote } = require('../../utils/delivery-note-watch');
 const { OrderEstimationPage } = require('../../pages/OrderEstimationPage');
 const { AdvanceRegistrationPage } = require('../../pages/AdvanceRegistrationPage');
 const { RetailInvoicePage } = require('../../pages/RetailInvoicePage');
@@ -64,6 +65,7 @@ const DATA = {
     businessType: 'Retail',
     transactionType: 'Job Work', // Transaction Type [Regular | Job Work] - the order is made by outsource job work
     salesExecutive: 'Chandu', // Kakkanad sales executive (QA lead 27-10-2026)
+    deliveryNote: process.env.DELIVERY_NOTE || 'Urgent', // Order Delivery Note (user 30-12-2026)
     item: { referenceType: 'Combination', groupCategory: 'Gold', category: 'Ring', article: 'Tendulkar', purity: '91.60', pieces: 1, grossWeight: 60 },
   },
   // a partial cash advance (the full balance would trip the PAN rule - the page object
@@ -99,6 +101,23 @@ async function freshPosLogin(loginPage, page) {
 }
 
 test.describe('Retail Order Estimation - Advance (Order) - Job Work - Inward - Lot - Barcode - Invoice - Workflow', () => {
+  // delivery note status of every step (user 30-12-2026): logged as [DELIVERY-NOTE], never fails a step
+  const NUMBER_OF = { '01': 'estimationNo', '02': 'advanceNo', '03': 'jobWorkNo', '04': 'inwardVoucherNo', '05': 'lotNo', '06': 'tagNo', '07': 'invoiceDocNo' };
+  let note;
+  test.beforeEach(async ({ page }, testInfo) => {
+    note = watchDeliveryNote(page, testInfo.title.slice(0, 10));
+  });
+  test.afterEach(async ({ production, page }, testInfo) => {
+    const number = testInfo.status === 'passed' ? state.readState()[NUMBER_OF[testInfo.title.slice(8, 10)]] : '';
+    if (number && !page.isClosed()) {
+      // the job work list has a Delivery Note column - make sure the list is what we read
+      if (testInfo.title.startsWith('TC-ROE-03')) await production.openRoute('/prc/view-samplejobwork-issue').catch(() => {});
+      await production.waitForSpinner().catch(() => {});
+      await page.getByRole('row').filter({ hasText: String(number) }).locator('visible=true').first().waitFor({ state: 'visible', timeout: testInfo.title.startsWith('TC-ROE-03') ? 30_000 : 8_000 }).catch(() => {});
+    }
+    await note.stop(number);
+  });
+
   test('TC-ROE-01 Kakkanad: order estimation (Job Work, Tendulkar 91.60)', async ({ loginPage, orderEstimation, page }) => {
     test.setTimeout(600_000);
     state.reset(); // a new estimation starts a new chain

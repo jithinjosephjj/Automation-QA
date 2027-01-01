@@ -1,16 +1,16 @@
 {
-  "startedAt": "2026-12-09T14:30:24.762Z",
-  "inwardVoucherNo": "1275",
-  "updatedAt": "2026-12-09T14:37:30.134Z",
-  "lotNo": "NN421",
-  "tagNo": "2026-07-1400100",
-  "allocationNo": "c220",
-  "rfidNo": "850628A134A347718EE56EB7",
+  "startedAt": "2026-12-16T13:20:27.989Z",
+  "inwardVoucherNo": "1305",
+  "updatedAt": "2026-12-16T13:31:06.386Z",
+  "lotNo": "NN442",
+  "tagNo": "2026-07-1500005",
+  "allocationNo": "c226",
+  "rfidNo": "DFC1050780654BC78D23CFA5",
   "requiresAcceptance": false,
   "counterAccepted": true,
-  "counterTransferNo": "CC52",
-  "orderNo": "B419",
-  "sampleNo": "EN6QU8",
+  "counterTransferNo": "CC53",
+  "orderNo": "B423",
+  "sampleNo": "FMFE8F",
   "issueNo": "",
-  "receiptNo": "19"
+  "receiptNo": "20"
 }

@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const { StockInwardBasePage } = require('./StockInwardBasePage');
 const { T } = require('../utils/timeouts');
 
@@ -49,7 +50,9 @@ class OrderEstimationPage extends StockInwardBasePage {
     // tab waited out its whole 60 s timeout on every open (02-11-2026) - click
     // only a tab that is there and not already selected.
     const tab = this.page.getByRole('tab', { name: /^Order\s*(Estimation)?$/i }).locator('visible=true').first();
-    if (await tab.isVisible({ timeout: 2_000 }).catch(() => false)) {
+    // 01-01-2027 (TC-ROE-01): the page now opens on the "Estimation" tab and the strip
+    // paints late - isVisible() does not wait, so wait for the tab itself.
+    if (await tab.waitFor({ state: 'visible', timeout: T(15_000) }).then(() => true).catch(() => false)) {
       const selected = (await tab.getAttribute('aria-selected').catch(() => '')) === 'true' || /\bactive\b/.test((await tab.getAttribute('class').catch(() => '')) || '');
       if (!selected) {
         await tab.click({ timeout: T(15_000) }).catch(() => {});
@@ -59,6 +62,31 @@ class OrderEstimationPage extends StockInwardBasePage {
       console.log(`${this.tabName}: no "Order" / "OrderEstimation" tab on the page - using the default view`);
     }
     await this.settle(1_500);
+  }
+
+  /**
+   * Order Delivery Note - a dropdown or a text box, whichever the form renders
+   * after the label. Verifies the value landed and throws when it did not.
+   */
+  async fillDeliveryNote(value) {
+    const label = this.page.locator('label').filter({ hasText: /Delivery\s*Note/i }).locator('visible=true').first();
+    await label.waitFor({ state: 'visible', timeout: T(15_000) });
+    const field = label.locator('xpath=following::*[self::ng-select or self::textarea or self::input][1]');
+    const isSelect = (await field.evaluate((el) => el.tagName)) === 'NG-SELECT';
+    if (isSelect) {
+      await this.closeStalePanels();
+      await field.locator('.ng-select-container').click({ timeout: T(15_000) });
+      const options = await this.panelOptions(field);
+      await options.first().waitFor({ state: 'visible', timeout: T(15_000) });
+      console.log(`estimation: delivery note options ${JSON.stringify((await options.allInnerTexts()).map((s) => s.trim()))}`);
+      await options.filter({ hasText: value }).first().click({ timeout: T(10_000) });
+      await expect(field.locator('.ng-value')).toContainText(value, { timeout: T(5_000) });
+    } else {
+      await field.fill(String(value));
+      await field.blur();
+      await expect(field).toHaveValue(String(value), { timeout: T(5_000) });
+    }
+    console.log(`estimation: delivery note "${value}" set (${isSelect ? 'dropdown' : 'text box'})`);
   }
 
   /** Fill the configuration, one metal item (Add Item) and Submit. Returns the save body. */
@@ -94,7 +122,7 @@ class OrderEstimationPage extends StockInwardBasePage {
     await this.settle(1_500);
     if (supervisor) await this.pick('supervisorID', supervisor, { search: true });
     if (helper) await this.pick('helperID', helper, { search: true });
-    if (deliveryNote) await this.fillByLabel('Order Delivery Note', deliveryNote).catch(() => {});
+    if (deliveryNote) await this.fillDeliveryNote(deliveryNote);
 
     // item entry (metal only)
     await this.pick('referenceType', referenceType, { exact: true });
@@ -175,6 +203,7 @@ class OrderEstimationPage extends StockInwardBasePage {
       throw new Error(`Order Estimation Submit fired no save request - invalid: ${JSON.stringify(diag)}; alerts: ${JSON.stringify(alerts)}`);
     }
     const body = await r.json().catch(() => null);
+    if (deliveryNote) console.log('estimation: delivery note sent -', (String(r.request().postData() || '').match(/"[^"]*DeliveryNote[^"]*":("[^"]*"|null)/gi) || ['not in the request']).join(', '));
     console.log('estimation save:', r.status(), r.url().split('/').slice(-2).join('/'), JSON.stringify(body).slice(0, 300));
     await this.reportSaveToast('order estimation', toast).catch(() => {});
     if (r.status() >= 400 || (body && body.errorCode)) throw new Error(`Order Estimation rejected (HTTP ${r.status()}): ${body ? body.error || body.message || '' : ''}`);

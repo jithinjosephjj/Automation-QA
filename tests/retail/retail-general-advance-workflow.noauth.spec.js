@@ -221,7 +221,7 @@ test.describe('Retail General Advance - Invoice - Workflow', () => {
     expect(customerName, 'run TC-ADV-04 first').toBeTruthy();
     await freshPosLogin(loginPage, page);
 
-    const body = await advanceRegistration.registerGeneralAdvance({ customer: customerName, ...DATA.advance });
+    const body = await advanceRegistration.registerGeneralAdvance({ customer: customerName, mobile: customerMobile, ...DATA.advance });
     expect(JSON.stringify(body)).toMatch(/success|saved|1001/i);
     const advanceNo = AdvanceRegistrationPage.numberOf(body);
     expect(advanceNo, `advance receipt number in the save body: ${JSON.stringify(body).slice(0, 300)}`).toBeTruthy();
